@@ -74,6 +74,7 @@ const base = import.meta.env.BASE_URL.endsWith("/")
 
 <script>
     import { getPortfolioData } from "../../lib/supabase";
+    import { optimizeImageUrl, buildCloudinarySrcSet } from "../../lib/imageOptimizer";
 
     // Scroll Animations
     document.addEventListener("DOMContentLoaded", () => {
@@ -130,9 +131,20 @@ const base = import.meta.env.BASE_URL.endsWith("/")
             "about-image-element",
         ) as HTMLImageElement;
         if (imgElement && data.about.image) {
-            imgElement.src = data.about.image.startsWith("http")
-                ? data.about.image
-                : `/${data.about.image}`;
+            imgElement.src = optimizeImageUrl(data.about.image, {
+                width: 520,
+                height: 520,
+                crop: "fill",
+                gravity: "face",
+            });
+            const srcSet = buildCloudinarySrcSet(data.about.image, [320, 520, 800], {
+                crop: "fill",
+                gravity: "face",
+            });
+            if (srcSet) {
+                imgElement.srcset = srcSet;
+                imgElement.sizes = "(max-width: 768px) 300px, 400px";
+            }
         }
     }
 

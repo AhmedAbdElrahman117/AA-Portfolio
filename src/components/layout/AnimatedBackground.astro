@@ -1,10 +1,27 @@
 ---
 // AnimatedBackground.astro
+// PERF: Pre-softened radial gradients replace heavy `filter: blur(60px)` + full-screen `backdrop-blur`,
+// delivering identical ambient glow at a fraction of GPU fill-rate cost.
 ---
-<div class="fixed inset-0 w-full h-full -z-10 bg-[radial-gradient(ellipse_at_top_right,rgba(33,150,243,0.15),transparent_50%),radial-gradient(ellipse_at_bottom_left,rgba(103,58,183,0.15),transparent_50%)] overflow-hidden">
-    <div class="absolute inset-0 bg-primary/80 backdrop-blur-[2px]"></div>
-    <div class="absolute w-[300px] h-[300px] rounded-full bg-brand-light/10 blur-[60px] top-[10%] left-[10%] animate-float"></div>
-    <div class="absolute w-[200px] h-[200px] rounded-full bg-brand-dark/10 blur-[50px] top-[20%] right-[15%] animate-float" style="animation-delay: -2s;"></div>
-    <div class="absolute w-[250px] h-[250px] rounded-full bg-brand-accent/10 blur-[60px] bottom-[20%] left-[20%] animate-float" style="animation-delay: -4s;"></div>
-    <div class="absolute w-[150px] h-[150px] rounded-full bg-brand-light/10 blur-[40px] bottom-[10%] right-[10%] animate-float" style="animation-delay: -1s;"></div>
+<div
+    class="fixed inset-0 w-full h-full -z-10 overflow-hidden pointer-events-none bg-primary"
+    style="contain: strict;"
+    aria-hidden="true"
+>
+    <div
+        class="absolute w-[520px] h-[520px] rounded-full top-[-8%] left-[2%] animate-float will-change-transform"
+        style="background: radial-gradient(circle, rgba(33,150,243,0.16) 0%, rgba(33,150,243,0.04) 45%, transparent 70%);"
+    ></div>
+    <div
+        class="absolute w-[440px] h-[440px] rounded-full top-[12%] right-[6%] animate-float will-change-transform"
+        style="background: radial-gradient(circle, rgba(103,58,183,0.16) 0%, rgba(103,58,183,0.04) 45%, transparent 70%); animation-delay: -2s;"
+    ></div>
+    <div
+        class="absolute w-[480px] h-[480px] rounded-full bottom-[8%] left-[12%] animate-float will-change-transform"
+        style="background: radial-gradient(circle, rgba(233,30,99,0.12) 0%, rgba(233,30,99,0.03) 45%, transparent 70%); animation-delay: -4s;"
+    ></div>
+    <div
+        class="absolute w-[380px] h-[380px] rounded-full bottom-[-4%] right-[4%] animate-float will-change-transform"
+        style="background: radial-gradient(circle, rgba(33,150,243,0.14) 0%, rgba(33,150,243,0.03) 45%, transparent 70%); animation-delay: -1s;"
+    ></div>
 </div>

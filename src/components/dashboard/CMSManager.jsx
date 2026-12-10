@@ -109,8 +109,12 @@ export default function CMSManager({ user }) {
 
             {/* Main Content */}
             <main className="flex-1 flex flex-col h-[100dvh] relative bg-primary w-full max-w-full overflow-x-hidden">
-                {/* Background ambient glow matching original login/dashboard */}
-                <div className="absolute top-[-150px] left-[20%] w-[500px] h-[500px] bg-brand-light/10 rounded-full blur-[120px] pointer-events-none"></div>
+                {/* Background ambient glow (zero-blur radial gradient for smooth 60fps dialogs & scrolling) */}
+                <div
+                    className="absolute top-[-180px] left-[16%] w-[620px] h-[620px] rounded-full pointer-events-none"
+                    style={{ background: 'radial-gradient(circle, rgba(33,150,243,0.12) 0%, rgba(33,150,243,0.03) 45%, transparent 70%)' }}
+                    aria-hidden="true"
+                ></div>
 
                 <header className="h-[70px] bg-primary/80 backdrop-blur-xl border-b border-white/10 flex justify-between items-center px-4 md:px-lg sticky top-0 z-30">
                     <div className="md:hidden flex items-center gap-4">

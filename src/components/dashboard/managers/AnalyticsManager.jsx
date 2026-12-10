@@ -23,13 +23,13 @@ export default function AnalyticsManager() {
         let sessionsChannel = null;
         let cancelled = false;
 
-        const formatYMD = (d) => {
-            const tzOffset = d.getTimezoneOffset() * 60000;
-            return new Date(d.getTime() - tzOffset).toISOString().split('T')[0];
-        };
+        const startOfLocalDayIso = (d) =>
+            new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0).toISOString();
+        const endOfLocalDayIso = (d) =>
+            new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999).toISOString();
 
-        const rangeStartIso = filterActive && startDate && endDate ? `${formatYMD(startDate)}T00:00:00.000Z` : null;
-        const rangeEndIso = filterActive && startDate && endDate ? `${formatYMD(endDate)}T23:59:59.999Z` : null;
+        const rangeStartIso = filterActive && startDate && endDate ? startOfLocalDayIso(startDate) : null;
+        const rangeEndIso = filterActive && startDate && endDate ? endOfLocalDayIso(endDate) : null;
 
         const matchesDateRange = (timestamp) => {
             if (!rangeStartIso || !rangeEndIso) return true;
@@ -192,11 +192,17 @@ export default function AnalyticsManager() {
             byDay: {}, byMonth: {}
         };
 
-        // Initialize last 7 days
+        const toLocalYMD = (d) => {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        };
+
+        // Initialize last 7 days (in local timezone)
         for (let i = 6; i >= 0; i--) {
             const date = new Date(today.getTime() - i * 24 * 60 * 60 * 1000);
-            const key = date.toISOString().split('T')[0];
-            newStats.byDay[key] = 0;
+            newStats.byDay[toLocalYMD(date)] = 0;
         }
 
         // Initialize all months of current year
@@ -212,9 +218,9 @@ export default function AnalyticsManager() {
             if (visitDay >= weekAgo) newStats.week++;
             if (visitDay >= monthStart) newStats.month++;
 
-            // By day
-            const dayKey = visit.timestamp.split('T')[0];
-            if (newStats.byDay.hasOwnProperty(dayKey)) {
+            // By day (local timezone key)
+            const dayKey = toLocalYMD(visitDate);
+            if (Object.prototype.hasOwnProperty.call(newStats.byDay, dayKey)) {
                 newStats.byDay[dayKey]++;
             }
 

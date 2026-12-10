@@ -495,7 +495,7 @@ export default function DateRangePicker({
                 <div
                     role="dialog"
                     aria-label="Filter visits by date range"
-                    className="absolute right-0 top-[calc(100%+10px)] z-50 rounded-2xl bg-[#0e1015]/95 backdrop-blur-2xl border border-white/12 shadow-[0_24px_70px_-12px_rgba(0,0,0,0.85),0_0_0_1px_rgba(255,255,255,0.06)] overflow-hidden animate-toastIn"
+                    className="absolute right-0 top-[calc(100%+10px)] z-50 rounded-2xl bg-[#0e1015] border border-white/12 shadow-[0_24px_70px_-12px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.06)] overflow-hidden transform-gpu will-change-[transform,opacity] animate-toastIn"
                 >
                     {pickerContent}
                 </div>
@@ -508,14 +508,14 @@ export default function DateRangePicker({
                 createPortal(
                     <div className="fixed inset-0 z-[100] flex items-end justify-center">
                         <div
-                            className="fixed inset-0 bg-black/75 backdrop-blur-md"
+                            className="fixed inset-0 bg-black/80"
                             aria-hidden="true"
                         />
                         <div
                             role="dialog"
                             aria-modal="true"
                             aria-label="Filter visits by date range"
-                            className="relative z-10 w-full max-h-[92dvh] flex flex-col bg-[#0e1015]/98 backdrop-blur-2xl border-t border-x border-white/12 rounded-t-[26px] shadow-[0_-20px_60px_rgba(0,0,0,0.85)] overflow-hidden animate-slideUp"
+                            className="relative z-10 w-full max-h-[92dvh] flex flex-col bg-[#0e1015] border-t border-x border-white/12 rounded-t-[26px] shadow-[0_-20px_60px_rgba(0,0,0,0.9)] overflow-hidden transform-gpu will-change-[transform,opacity] animate-slideUp"
                         >
                             {pickerContent}
                         </div>

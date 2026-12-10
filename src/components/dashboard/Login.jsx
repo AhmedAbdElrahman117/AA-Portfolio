@@ -62,10 +62,16 @@ export default function Login() {
 
     return (
         <div className="min-h-screen bg-primary flex items-center justify-center p-md relative overflow-hidden">
-            {/* Background elements simulating original login design */}
-            <div className="absolute inset-0 pointer-events-none">
-                <div className="absolute w-[400px] h-[400px] bg-brand-light/20 rounded-full blur-[80px] top-[-100px] right-[-100px] animate-pulse-slow"></div>
-                <div className="absolute w-[300px] h-[300px] bg-brand-dark/20 rounded-full blur-[60px] bottom-[-50px] left-[-50px] animate-pulse-slow" style={{ animationDelay: '2s' }}></div>
+            {/* Ambient background glow (zero-blur radial gradients for low GPU overhead) */}
+            <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+                <div
+                    className="absolute w-[520px] h-[520px] rounded-full top-[-140px] right-[-140px]"
+                    style={{ background: 'radial-gradient(circle, rgba(33,150,243,0.22) 0%, rgba(33,150,243,0.05) 45%, transparent 70%)' }}
+                ></div>
+                <div
+                    className="absolute w-[420px] h-[420px] rounded-full bottom-[-100px] left-[-100px]"
+                    style={{ background: 'radial-gradient(circle, rgba(103,58,183,0.22) 0%, rgba(103,58,183,0.05) 45%, transparent 70%)' }}
+                ></div>
             </div>
 
             <div className="glass-effect w-full max-w-[420px] p-2xl rounded-2xl relative z-10 shadow-2xl border-t border-white/10">

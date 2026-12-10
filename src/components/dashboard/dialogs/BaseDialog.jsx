@@ -46,49 +46,56 @@ export default function BaseDialog({
 
     const canDismiss = dismissible && !busy;
 
-    // Handle mount / enter / exit animation lifecycle
+    // Handle mount / enter / exit animation lifecycle (proper RAF cleanup for jitter-free frames)
     useEffect(() => {
+        let raf1 = 0;
+        let raf2 = 0;
+        let closeTimer = 0;
+
         if (open) {
             previousFocusRef.current = document.activeElement;
             setMounted(true);
-            const raf1 = requestAnimationFrame(() => {
-                const raf2 = requestAnimationFrame(() => {
+            raf1 = requestAnimationFrame(() => {
+                raf2 = requestAnimationFrame(() => {
                     setVisible(true);
                 });
-                return () => cancelAnimationFrame(raf2);
             });
-            return () => cancelAnimationFrame(raf1);
         } else {
             setVisible(false);
-            const timer = setTimeout(() => {
+            closeTimer = window.setTimeout(() => {
                 setMounted(false);
                 if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
-                    previousFocusRef.current.focus();
+                    previousFocusRef.current.focus({ preventScroll: true });
                 }
-            }, 220);
-            return () => clearTimeout(timer);
+            }, 210);
         }
+
+        return () => {
+            if (raf1) cancelAnimationFrame(raf1);
+            if (raf2) cancelAnimationFrame(raf2);
+            if (closeTimer) clearTimeout(closeTimer);
+        };
     }, [open]);
 
     // Focus management & keyboard navigation (Escape + Tab trap)
     useEffect(() => {
         if (!mounted || !open) return;
 
-        // Focus first interactive element inside dialog on open
-        const focusTimer = setTimeout(() => {
+        // Wait until enter animation settles so focusing never causes mid-frame scroll/layout jank
+        const focusTimer = window.setTimeout(() => {
             if (!dialogRef.current) return;
             const focusables = getFocusableElements(dialogRef.current);
             const preferred = focusables.find(
                 (el) => el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT'
             );
             if (preferred) {
-                preferred.focus();
+                preferred.focus({ preventScroll: true });
             } else if (focusables.length > 0) {
-                focusables[0].focus();
+                focusables[0].focus({ preventScroll: true });
             } else {
-                dialogRef.current.focus();
+                dialogRef.current.focus({ preventScroll: true });
             }
-        }, 60);
+        }, 210);
 
         const handleKeyDown = (e) => {
             if (e.key === 'Escape') {
@@ -146,14 +153,14 @@ export default function BaseDialog({
 
     return createPortal(
         <div
-            className={`fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-6 md:p-8 transition-opacity duration-200 ease-out ${
+            className={`fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-6 md:p-8 transition-opacity duration-200 ease-out will-change-[opacity] ${
                 visible ? 'opacity-100' : 'opacity-0 pointer-events-none'
             }`}
             aria-hidden={!open}
         >
-            {/* Backdrop (locked: clicking outside does not close the dialog) */}
+            {/* Backdrop (locked: clicking outside does not close the dialog; solid scrim avoids GPU blur stutter) */}
             <div
-                className="fixed inset-0 bg-black/75 backdrop-blur-md transition-opacity duration-200"
+                className="fixed inset-0 bg-black/80"
                 aria-hidden="true"
             />
 
@@ -165,10 +172,11 @@ export default function BaseDialog({
                 aria-labelledby={title ? titleId : undefined}
                 aria-describedby={subtitle ? descId : undefined}
                 tabIndex={-1}
-                className={`relative z-10 w-full ${SIZE_CLASSES[size] || SIZE_CLASSES.md} flex flex-col max-h-[92dvh] sm:max-h-[88dvh] bg-[#0e1015]/95 backdrop-blur-2xl border border-white/12 rounded-t-[26px] sm:rounded-2xl shadow-[0_24px_80px_-12px_rgba(0,0,0,0.85),0_0_0_1px_rgba(255,255,255,0.06)] overflow-hidden outline-none transform transition-all duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                style={{ contain: 'layout style' }}
+                className={`relative z-10 w-full ${SIZE_CLASSES[size] || SIZE_CLASSES.md} flex flex-col max-h-[92dvh] sm:max-h-[88dvh] bg-[#0e1015] border border-white/12 rounded-t-[26px] sm:rounded-2xl shadow-[0_24px_70px_-12px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.06)] overflow-hidden outline-none transform-gpu will-change-[transform,opacity] transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     visible
                         ? 'translate-y-0 sm:scale-100 opacity-100'
-                        : 'translate-y-full sm:translate-y-4 sm:scale-[0.96] opacity-0'
+                        : 'translate-y-12 sm:translate-y-3 sm:scale-[0.97] opacity-0'
                 }`}
             >
                 {/* Top Accent Hairline */}

@@ -71,18 +71,14 @@ const base = import.meta.env.BASE_URL.endsWith("/")
                 class="flex justify-center items-center order-1 md:order-2 w-full home-intro-lottie"
                 id="home-anim"
             >
-                <lottie-player
-                    src={`${base}assets/ProgrammingComputer.json`}
-                    background="transparent"
-                    speed="1"
-                    style="width: 100%; max-width: 480px; height: auto; aspect-ratio: 1;"
+                <div
+                    id="home-lottie-container"
+                    data-src={`${base}assets/ProgrammingComputer.json`}
+                    style="width: 100%; max-width: 480px; aspect-ratio: 1;"
                     class="w-[220px] md:w-full"
                     role="img"
                     aria-label="Programming animation showing a developer at a computer"
-                    loop
-                    autoplay
-                >
-                </lottie-player>
+                ></div>
             </div>
         </div>
     </div>
@@ -191,8 +187,55 @@ const base = import.meta.env.BASE_URL.endsWith("/")
         }
     }
 
+    // Lazy-load lightweight lottie-web/lottie_light and auto-pause when scrolled off-screen
+    async function initLightweightLottie() {
+        const container = document.getElementById("home-lottie-container");
+        if (!container) return;
+        const src = container.getAttribute("data-src");
+        if (!src) return;
+
+        try {
+            const [{ default: lottie }, res] = await Promise.all([
+                import("lottie-web/build/player/lottie_light"),
+                fetch(src),
+            ]);
+            if (!res.ok) return;
+            const animationData = await res.json();
+
+            const anim = lottie.loadAnimation({
+                container,
+                renderer: "svg",
+                loop: true,
+                autoplay: true,
+                animationData,
+                rendererSettings: {
+                    progressiveLoad: true,
+                    hideOnTransparent: true,
+                },
+            });
+
+            // Pause Lottie when #home scrolls out of viewport (0% CPU off-screen)
+            const homeSection = document.getElementById("home");
+            if (homeSection && "IntersectionObserver" in window) {
+                const lottieObserver = new IntersectionObserver(
+                    (entries) => {
+                        entries.forEach((entry) => {
+                            if (entry.isIntersecting) anim.play();
+                            else anim.pause();
+                        });
+                    },
+                    { threshold: 0.05 },
+                );
+                lottieObserver.observe(homeSection);
+            }
+        } catch (err) {
+            console.warn("Lottie animation skipped:", err);
+        }
+    }
+
     // Trigger animations on load — class-based so resize never re-triggers them
     document.addEventListener("DOMContentLoaded", async () => {
+        initLightweightLottie();
         await initHomeData();
 
         setTimeout(() => {
@@ -204,7 +247,7 @@ const base = import.meta.env.BASE_URL.endsWith("/")
             // Start typewriter
             currentTypewriterInstance++;
             startTypewriterLoop(currentTypewriterInstance);
-        }, 1000); // Wait for splash screen
+        }, 550); // Synced with faster splash fade
 
         // Setup CV Download
         const downloadBtn = document.getElementById("downloadCvBtn");

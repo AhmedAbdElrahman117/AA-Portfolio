@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { fetchOrderedList, syncOrderedList, deleteListItem } from '../../../lib/supabase';
+import { optimizeImageUrl } from '../../../lib/imageOptimizer';
 import DraggableList from '../DraggableList';
 import { useDialog } from '../dialogs/DialogContext';
 import SkillFormDialog from '../dialogs/SkillFormDialog';
@@ -16,10 +17,20 @@ export default function SkillsManager() {
     const [techSkills, setTechSkills] = useState([]);
     const [softSkills, setSoftSkills] = useState([]);
     const [langSkills, setLangSkills] = useState([]);
+    const savedOrdersRef = useRef({ tech: [], soft: [], lang: [] });
 
-    // Clear order changed state when switching tabs to prevent accidental cross-tab saves
+    const getOrderIds = (list) => list.map((item, i) => String(item.id ?? i));
+    const isOrderDifferent = (tab, list) => {
+        const current = getOrderIds(list);
+        const saved = savedOrdersRef.current[tab] || [];
+        if (current.length !== saved.length) return true;
+        return current.some((id, idx) => id !== saved[idx]);
+    };
+
+    // Recompute orderChanged accurately when switching tabs
     useEffect(() => {
-        setOrderChanged(false);
+        const list = activeTab === 'tech' ? techSkills : activeTab === 'soft' ? softSkills : langSkills;
+        setOrderChanged(isOrderDifferent(activeTab, list));
     }, [activeTab]);
 
     useEffect(() => {
@@ -37,6 +48,12 @@ export default function SkillsManager() {
             setTechSkills(techRows);
             setSoftSkills(softRows);
             setLangSkills(langRows);
+            savedOrdersRef.current = {
+                tech: getOrderIds(techRows),
+                soft: getOrderIds(softRows),
+                lang: getOrderIds(langRows),
+            };
+            setOrderChanged(false);
         } catch (error) {
             alert({ variant: 'error', title: 'Load Failed', description: error.message });
         } finally {
@@ -48,13 +65,14 @@ export default function SkillsManager() {
         if (activeTab === 'tech') setTechSkills(newItems);
         else if (activeTab === 'soft') setSoftSkills(newItems);
         else if (activeTab === 'lang') setLangSkills(newItems);
-        setOrderChanged(true);
+        setOrderChanged(isOrderDifferent(activeTab, newItems));
     };
 
     const saveOrder = async () => {
         setSaving(true);
         const currentList = activeTab === 'tech' ? techSkills : (activeTab === 'soft' ? softSkills : langSkills);
         await saveSkills(activeTab, currentList);
+        savedOrdersRef.current[activeTab] = getOrderIds(currentList);
         setOrderChanged(false);
         setSaving(false);
         notify({ variant: 'success', title: 'Order Saved', description: 'Skill order updated.' });
@@ -103,6 +121,8 @@ export default function SkillsManager() {
             try {
                 if (target?.id != null) await deleteListItem(getTableForTab(activeTab), target.id);
                 await saveSkills(activeTab, updated);
+                savedOrdersRef.current[activeTab] = getOrderIds(updated);
+                setOrderChanged(false);
                 notify({ variant: 'success', title: 'Deleted', description: 'Skill removed successfully.' });
             } catch (error) {
                 alert({ variant: 'error', title: 'Delete Failed', description: error.message });
@@ -131,6 +151,8 @@ export default function SkillsManager() {
             else updated.unshift(updatedSkill);
             setter(updated);
             await saveSkills(tabName, updated);
+            savedOrdersRef.current[tabName] = getOrderIds(updated);
+            setOrderChanged(false);
         };
 
         if (activeTab === 'tech') await updateList(techSkills, setTechSkills, 'tech');
@@ -182,7 +204,15 @@ export default function SkillsManager() {
                             <div className="bg-white/5 border border-white/10 rounded-xl p-4 flex items-center gap-4 hover:border-brand-light/50 transition-all duration-300">
                                 <div className="w-[50px] h-[50px] shrink-0">
                                     {skill.image ? (
-                                        <img src={skill.image.startsWith('http') ? skill.image : `/${skill.image}`} alt={skill.name} className="w-full h-full object-contain drop-shadow-lg" />
+                                        <img
+                                            src={optimizeImageUrl(skill.image, { width: 120 })}
+                                            alt={skill.name}
+                                            width="50"
+                                            height="50"
+                                            loading="lazy"
+                                            decoding="async"
+                                            className="w-full h-full object-contain drop-shadow-lg"
+                                        />
                                     ) : (
                                         <div className="w-full h-full flex items-center justify-center bg-black/50 text-white/20 rounded-lg">
                                             <i className="fas fa-code text-lg"></i>

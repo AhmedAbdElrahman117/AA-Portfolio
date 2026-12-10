@@ -16,6 +16,7 @@ import {
     verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { optimizeImageUrl } from '../../../lib/imageOptimizer';
 
 export function FieldLabel({ htmlFor, children, hint, required }) {
     return (
@@ -77,7 +78,11 @@ export function ImagePickerField({
     disabled,
     aspect = 'square',
 }) {
-    const resolvedPreview = previewUrl || (value ? (value.startsWith('http') || value.startsWith('blob:') ? value : `/${value}`) : '');
+    const resolvedPreview = previewUrl
+        ? previewUrl
+        : value
+        ? optimizeImageUrl(value, { width: 160, height: aspect === 'wide' ? 120 : 160, crop: 'fill', gravity: 'auto' })
+        : '';
 
     return (
         <div>

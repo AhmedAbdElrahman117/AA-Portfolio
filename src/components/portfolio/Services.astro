@@ -32,9 +32,10 @@ import SectionHeader from '../common/SectionHeader.astro';
         border-radius: 1rem; /* var(--radius-lg) */
         padding: 2rem; /* var(--spacing-xl) */
         text-align: center;
-        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
         position: relative;
         overflow: hidden;
+        contain: layout style paint;
     }
 
     .service-card::before {
@@ -168,11 +169,16 @@ import SectionHeader from '../common/SectionHeader.astro';
         });
     }
 
+    let lastServicesSig = '';
+
     async function loadServices() {
         const data = await getPortfolioData();
         const grid = document.getElementById('services-grid');
         
         if(!grid || !data || !data.services) return;
+        const sig = JSON.stringify(data.services.map((s: any) => s.id ?? s.title));
+        if (sig === lastServicesSig) return;
+        lastServicesSig = sig;
         grid.innerHTML = '';
         
         data.services.forEach((service: any, index: number) => {

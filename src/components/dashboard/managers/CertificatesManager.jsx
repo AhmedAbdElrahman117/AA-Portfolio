@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { fetchOrderedList, syncOrderedList, deleteListItem } from '../../../lib/supabase';
+import { optimizeImageUrl } from '../../../lib/imageOptimizer';
 import DraggableList from '../DraggableList';
 import { useDialog } from '../dialogs/DialogContext';
 import CertificateFormDialog from '../dialogs/CertificateFormDialog';
@@ -11,6 +12,15 @@ export default function CertificatesManager() {
     const [saving, setSaving] = useState(false);
     const [orderChanged, setOrderChanged] = useState(false);
     const [modalState, setModalState] = useState({ open: false, index: -1 });
+    const savedOrderRef = useRef([]);
+
+    const getOrderIds = (list) => list.map((item, i) => String(item.id ?? i));
+    const isOrderDifferent = (list) => {
+        const current = getOrderIds(list);
+        const saved = savedOrderRef.current;
+        if (current.length !== saved.length) return true;
+        return current.some((id, idx) => id !== saved[idx]);
+    };
 
     useEffect(() => {
         loadCertificates();
@@ -20,6 +30,8 @@ export default function CertificatesManager() {
         try {
             const rows = await fetchOrderedList('certificates');
             setCertificates(rows);
+            savedOrderRef.current = getOrderIds(rows);
+            setOrderChanged(false);
         } catch (error) {
             console.error("Error loading certificates:", error);
             alert({ variant: 'error', title: 'Load Failed', description: error.message });
@@ -45,12 +57,13 @@ export default function CertificatesManager() {
 
     const handleReorder = (newItems) => {
         setCertificates(newItems);
-        setOrderChanged(true);
+        setOrderChanged(isOrderDifferent(newItems));
     };
 
     const saveOrder = async () => {
         setSaving(true);
         await saveCertificates(certificates);
+        savedOrderRef.current = getOrderIds(certificates);
         setOrderChanged(false);
         setSaving(false);
         notify({ variant: 'success', title: 'Order Saved', description: 'Certificate order updated.' });
@@ -73,6 +86,8 @@ export default function CertificatesManager() {
             try {
                 if (target?.id != null) await deleteListItem('certificates', target.id);
                 await saveCertificates(updated);
+                savedOrderRef.current = getOrderIds(updated);
+                setOrderChanged(false);
                 notify({ variant: 'success', title: 'Deleted', description: 'Certificate removed successfully.' });
             } catch (error) {
                 alert({ variant: 'error', title: 'Delete Failed', description: error.message });
@@ -101,6 +116,8 @@ export default function CertificatesManager() {
         }
         setCertificates(updated);
         await saveCertificates(updated);
+        savedOrderRef.current = getOrderIds(updated);
+        setOrderChanged(false);
         notify({ variant: 'success', title: 'Saved', description: 'Certificate saved successfully.' });
     };
 
@@ -130,7 +147,15 @@ export default function CertificatesManager() {
                     <div className="bg-white/5 border border-white/10 rounded-xl p-4 flex items-center gap-4 hover:border-brand-light/50 transition-all duration-300">
                         <div className="w-[80px] h-[60px] shrink-0 bg-black/40 rounded overflow-hidden">
                             {cert.image ? (
-                                <img src={cert.image.startsWith('http') ? cert.image : `/${cert.image}`} alt={cert.title || 'Certificate'} className="w-full h-full object-cover" />
+                                <img
+                                    src={optimizeImageUrl(cert.image, { width: 200, height: 150, crop: 'fill', gravity: 'auto' })}
+                                    alt={cert.title || 'Certificate'}
+                                    width="80"
+                                    height="60"
+                                    loading="lazy"
+                                    decoding="async"
+                                    className="w-full h-full object-cover"
+                                />
                             ) : (
                                 <div className="w-full h-full flex flex-col items-center justify-center text-white/20">
                                     <i className="fas fa-certificate text-2xl"></i>

@@ -88,25 +88,26 @@ const base = import.meta.env.BASE_URL.endsWith("/")
 
     function hideSplashScreen() {
         if (!splashActive) return;
+        splashActive = false;
         const splash = document.getElementById("splash-screen");
+        document.documentElement.classList.remove("overflow-hidden");
         if (splash) {
             splash.style.opacity = "0";
+            splash.style.pointerEvents = "none";
             setTimeout(() => {
-                splash.style.display = "none";
-                document.documentElement.classList.remove("overflow-hidden");
-            }, 1000); // Wait for transition (1s matches legacy CSS)
+                // Remove completely from DOM so background CSS keyframes consume 0% GPU
+                splash.remove();
+            }, 480);
         }
-        splashActive = false;
     }
 
-    // Wait for the data to load from Firebase before hiding
+    // Wait for data to load before hiding (short crisp dwell)
     window.addEventListener('portfolioDataLoaded', () => {
-        // Minimum time (e.g. 1.5s) so the animation is fully visible before hiding
-        setTimeout(hideSplashScreen, 1500); 
-    });
+        setTimeout(hideSplashScreen, 450);
+    }, { once: true });
 
-    // Failsafe wait 6 seconds max
-    setTimeout(hideSplashScreen, 6000);
+    // Failsafe wait 3.5 seconds max
+    setTimeout(hideSplashScreen, 3500);
 </script>
 
 <style is:global>
@@ -150,35 +151,32 @@ const base = import.meta.env.BASE_URL.endsWith("/")
     .splash-orb {
         position: absolute;
         border-radius: 50%;
-        filter: blur(80px);
-        opacity: 0.6;
+        opacity: 0.65;
         animation: orbFloat 8s ease-in-out infinite;
         will-change: transform;
-        -webkit-backface-visibility: hidden;
-        backface-visibility: hidden;
         transform: translateZ(0);
     }
 
     .splash-orb.orb-1 {
-        width: 400px;
-        height: 400px;
-        background: linear-gradient(135deg, #2196f3, #673ab7);
-        top: -100px;
-        left: -100px;
+        width: 480px;
+        height: 480px;
+        background: radial-gradient(circle, rgba(33, 150, 243, 0.45) 0%, rgba(103, 58, 183, 0.2) 45%, transparent 72%);
+        top: -120px;
+        left: -120px;
         animation-delay: 0s;
     }
     .splash-orb.orb-2 {
-        width: 350px;
-        height: 350px;
-        background: linear-gradient(135deg, #673ab7, #e91e63);
-        bottom: -80px;
-        right: -80px;
+        width: 420px;
+        height: 420px;
+        background: radial-gradient(circle, rgba(103, 58, 183, 0.45) 0%, rgba(233, 30, 99, 0.2) 45%, transparent 72%);
+        bottom: -100px;
+        right: -100px;
         animation-delay: -2s;
     }
     .splash-orb.orb-3 {
-        width: 250px;
-        height: 250px;
-        background: linear-gradient(135deg, #00bcd4, #2196f3);
+        width: 340px;
+        height: 340px;
+        background: radial-gradient(circle, rgba(0, 188, 212, 0.4) 0%, rgba(33, 150, 243, 0.16) 45%, transparent 72%);
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);

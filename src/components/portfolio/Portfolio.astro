@@ -81,11 +81,9 @@ import SectionHeader from "../common/SectionHeader.astro";
         grid-template-rows: 200px 1fr;
         min-height: 400px;
         transition:
-            transform 0.5s cubic-bezier(0.23, 1, 0.32, 1),
-            box-shadow 0.5s ease,
-            border-color 0.5s ease;
-        transform: translateZ(0);
-        will-change: transform, box-shadow;
+            transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 0.3s ease;
+        contain: layout style paint;
     }
 
     .project-card::before {
@@ -392,23 +390,20 @@ import SectionHeader from "../common/SectionHeader.astro";
     .project-card.animate-lazy-card,
     .certificate-card.animate-lazy-card {
         opacity: 0;
-        transition-delay: calc(var(--stagger, 0) * 100ms);
-        transform: translateY(60px) scale(0.9);
+        transition-delay: calc(var(--stagger, 0) * 80ms);
+        transform: translate3d(0, 36px, 0) scale(0.96);
         transition:
-            opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1),
-            transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-        will-change: transform, opacity;
+            opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+            transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .project-card.animate-lazy-card.visible,
     .certificate-card.animate-lazy-card.visible {
         opacity: 1;
-        transform: translateY(0) scale(1);
-        /* Resume normal hover effects after entry */
+        transform: translate3d(0, 0, 0) scale(1);
         transition:
-            transform 0.5s cubic-bezier(0.23, 1, 0.32, 1),
-            box-shadow 0.5s ease,
-            border-color 0.5s ease;
+            transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 0.3s ease;
         transition-delay: 0s;
     }
 </style>
@@ -471,29 +466,85 @@ import SectionHeader from "../common/SectionHeader.astro";
     </div>
 </section>
 
-<!-- Modal for Project Details -->
+<!-- Modal for Project Details (Matches Dashboard Dialog System) -->
 <div
     id="project-modal"
-    class="fixed inset-0 z-[1100] bg-black/80 backdrop-blur-[5px] flex items-center justify-center pt-[90px] pb-[20px] px-4 opacity-0 invisible transition-all duration-300"
+    class="fixed inset-0 z-[1100] flex items-end sm:items-center justify-center sm:p-6 md:p-8 opacity-0 invisible pointer-events-none transition-opacity duration-200 ease-out will-change-[opacity]"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="project-modal-title"
 >
+    <!-- Locked Backdrop Scrim (No GPU blur stutter) -->
+    <div class="fixed inset-0 bg-black/80" aria-hidden="true"></div>
+
+    <!-- Dialog Surface: Bottom Sheet on Mobile, Centered Elevated Modal on Tablet/Desktop -->
     <div
-        class="bg-primary border border-border rounded-2xl w-full max-w-[800px] max-h-[calc(100vh-110px)] overflow-y-auto transform scale-95 transition-transform duration-300 relative shadow-2xl"
         id="modal-content"
+        style="contain: layout style;"
+        class="relative z-10 w-full sm:max-w-[820px] max-h-[92dvh] sm:max-h-[88dvh] flex flex-col bg-[#0e1015] border border-white/12 rounded-t-[26px] sm:rounded-2xl shadow-[0_24px_70px_-12px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.06)] overflow-hidden transform-gpu will-change-[transform,opacity] transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] translate-y-12 sm:translate-y-3 sm:scale-[0.97] opacity-0"
     >
-        <button
-            id="close-modal"
-            class="absolute top-4 right-4 w-10 h-10 bg-black/50 hover:bg-red-500/80 text-white rounded-full flex items-center justify-center transition-all duration-300 z-10 border border-white/20 hover:scale-110 hover:rotate-90 hover:border-red-500 shadow-lg"
+        <!-- Top Accent Hairline -->
+        <div
+            class="h-[2px] w-full bg-gradient-to-r from-brand-light via-brand-dark to-brand-accent opacity-90 shrink-0"
         >
-            <i class="fas fa-times" aria-hidden="true"></i>
-        </button>
-        <div id="modal-body" class="p-0">
+        </div>
+
+        <!-- Mobile Drag Handle Indicator -->
+        <div class="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0" aria-hidden="true">
+            <div class="w-10 h-1 rounded-full bg-white/20"></div>
+        </div>
+
+        <!-- Sticky Header -->
+        <div
+            class="flex items-center justify-between gap-4 px-5 sm:px-6 pt-3 sm:pt-5 pb-4 border-b border-white/[0.08] shrink-0"
+        >
+            <div class="flex items-center gap-3.5 min-w-0">
+                <div
+                    class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-light/20 to-brand-dark/25 text-brand-light border border-brand-light/30 flex items-center justify-center shrink-0"
+                >
+                    <i class="fas fa-folder-open text-base" aria-hidden="true"></i>
+                </div>
+                <div class="min-w-0">
+                    <h2
+                        id="project-modal-title"
+                        class="text-lg sm:text-[19px] font-semibold text-white tracking-tight leading-snug truncate"
+                    >
+                        Project Details
+                    </h2>
+                </div>
+            </div>
+
+            <button
+                id="close-modal"
+                type="button"
+                aria-label="Close project details"
+                class="w-9 h-9 rounded-xl bg-white/[0.04] hover:bg-red-500 border border-white/[0.08] hover:border-red-500 text-text-secondary hover:text-white flex items-center justify-center transition-all duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+            >
+                <i class="fas fa-times text-sm" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <!-- Scrollable Body -->
+        <div
+            id="modal-body"
+            class="flex-1 overflow-y-auto overscroll-contain px-5 sm:px-6 py-5 dialog-scroll"
+        >
             <!-- Modal Content Injected Here -->
+        </div>
+
+        <!-- Sticky Footer -->
+        <div
+            id="modal-footer"
+            class="px-5 sm:px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:py-4 border-t border-white/[0.08] bg-black/30 shrink-0"
+        >
+            <!-- Action Links Injected Here -->
         </div>
     </div>
 </div>
 
 <script>
     import { getPortfolioData } from "../../lib/supabase";
+    import { optimizeImageUrl, buildCloudinarySrcSet } from "../../lib/imageOptimizer";
 
     interface Screenshot {
         image?: string;
@@ -522,14 +573,14 @@ import SectionHeader from "../common/SectionHeader.astro";
         link?: string;
     }
 
-    /**
-     * PERF: Optimize Cloudinary URLs with auto-format (WebP/AVIF), auto-quality,
-     * and width resize. Saves ~903KB on image delivery per Lighthouse.
-     */
-    function optimizeCloudinaryUrl(url: string, width: number = 400): string {
-        if (!url.includes("res.cloudinary.com")) return url;
-        // Insert f_auto,q_auto,w_N after /upload/
-        return url.replace("/upload/", `/upload/f_auto,q_auto,w_${width}/`);
+    function escapeHtml(value: unknown): string {
+        if (!value) return "";
+        return String(value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
     }
 
     // Scroll Animation Observer Setup
@@ -552,17 +603,27 @@ import SectionHeader from "../common/SectionHeader.astro";
         if (tabs) observer.observe(tabs);
     });
 
+    let lastRenderedSignature = "";
+
     async function loadPortfolioSection() {
         const data = await getPortfolioData();
+        if (!data) return;
+
+        // Avoid redundant DOM rebuilds when both DOMContentLoaded and portfolioDataLoaded fire
+        const signature = JSON.stringify({
+            p: (data.projects || []).map((p: Project) => p.id),
+            c: (data.certificates || []).map((c: Certificate) => c.title),
+        });
+        if (signature === lastRenderedSignature) return;
+        lastRenderedSignature = signature;
 
         // 1. Setup Projects
         const projectsGrid = document.getElementById("projects-grid");
-        if (projectsGrid && data && data.projects) {
+        if (projectsGrid && data.projects) {
             projectsGrid.innerHTML = "";
             data.projects.forEach((project: Project, i: number) => {
-                const imgSrc = project.image.startsWith("http")
-                    ? optimizeCloudinaryUrl(project.image, 600)
-                    : `/${project.image}`;
+                const imgSrc = optimizeImageUrl(project.image, { width: 600, crop: "fill", gravity: "auto" });
+                const imgSrcSet = buildCloudinarySrcSet(project.image, [360, 600, 900], { crop: "fill", gravity: "auto" });
                 const shortDesc =
                     project.description.length > 100
                         ? project.description.substring(0, 100) + "..."
@@ -574,62 +635,81 @@ import SectionHeader from "../common/SectionHeader.astro";
                 card.setAttribute("data-index", String(i));
                 card.innerHTML = `
                     <div class="project-image">
-                        <img src="${imgSrc}" alt="${project.title}" loading="lazy" crossorigin="anonymous">
+                        <img
+                            src="${imgSrc}"
+                            ${imgSrcSet ? `srcset="${imgSrcSet}" sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 360px"` : ""}
+                            alt="${escapeHtml(project.title)}"
+                            width="600"
+                            height="375"
+                            loading="lazy"
+                            decoding="async"
+                            crossorigin="anonymous"
+                        >
                     </div>
                     <div class="project-info">
-                        <h3>${project.title.split(" - ")[0]}</h3>
+                        <h3>${escapeHtml(project.title.split(" - ")[0])}</h3>
                         ${
-                            project.technologies
+                            project.technologies && project.technologies.length > 0
                                 ? `<div class="project-tags">
                             ${project.technologies
                                 .slice(0, 3)
-                                .map((tech) => `<span>${tech}</span>`)
+                                .map((tech) => `<span>${escapeHtml(tech)}</span>`)
                                 .join("")}
                         </div>`
                                 : ""
                         }
-                        <p class="project-description">${shortDesc}</p>
-                        <button class="btn view-project view-details-btn" data-index="${i}">View Details</button>
+                        <p class="project-description">${escapeHtml(shortDesc)}</p>
+                        <button type="button" class="btn view-project view-details-btn" data-index="${i}">View Details</button>
                     </div>
                 `;
                 projectsGrid.appendChild(card);
             });
-
-            // Proactively decode all project images in the background right now.
-            // By the time the user clicks "Details", the images are already decoded
-            // in browser memory — the modal hero will appear instantly.
-            data.projects.forEach((project: Project) => {
-                if (!project.image) return;
-                const src = project.image.startsWith("http")
-                    ? optimizeCloudinaryUrl(project.image, 600)
-                    : `/${project.image}`;
-                const img = new Image();
-                img.src = src;
-                img.decode().catch(() => {}); // fire-and-forget, silent on error
-            });
         }
 
-        // 2. Setup Certificates
+        // 2. Setup Certificates — only show "View Certificate" button when a real redirect link exists
         const certsGrid = document.getElementById("certificates-grid");
-        if (certsGrid && data && data.certificates) {
+        if (certsGrid && data.certificates) {
             certsGrid.innerHTML = "";
             data.certificates.forEach((cert: Certificate, i: number) => {
-                const imgSrc = cert.image.startsWith("http")
-                    ? optimizeCloudinaryUrl(cert.image, 400)
-                    : `/${cert.image}`;
-                const linkUrl = cert.url || cert.link || "#";
+                const imgSrc = optimizeImageUrl(cert.image, { width: 520, crop: "fill", gravity: "auto" });
+                const imgSrcSet = buildCloudinarySrcSet(cert.image, [360, 520, 780], { crop: "fill", gravity: "auto" });
+                const fullImgSrc = optimizeImageUrl(cert.image, { width: 1400 });
+                const rawUrl = (cert.url || cert.link || "").trim();
+                const hasLink = rawUrl.length > 0 && rawUrl !== "#";
 
-                const card = document.createElement("a");
-                card.href = linkUrl;
-                card.target = "_blank";
-                card.className = `certificate-card animate-lazy-card`;
+                const card = document.createElement(hasLink ? "a" : "div");
+                if (hasLink) {
+                    (card as HTMLAnchorElement).href = rawUrl;
+                    (card as HTMLAnchorElement).target = "_blank";
+                    (card as HTMLAnchorElement).rel = "noopener noreferrer";
+                } else {
+                    card.setAttribute("data-cert-preview", fullImgSrc);
+                    card.setAttribute("role", "button");
+                    card.setAttribute("tabindex", "0");
+                    card.setAttribute("aria-label", `Preview certificate: ${cert.title}`);
+                }
+
+                card.className = `certificate-card animate-lazy-card ${hasLink ? "" : "cursor-pointer"}`;
                 card.style.setProperty("--stagger", String(i % 3));
                 card.innerHTML = `
                     <div class="certificate-image">
-                        <img src="${imgSrc}" alt="${cert.title}" loading="lazy" crossorigin="anonymous">
+                        <img
+                            src="${imgSrc}"
+                            ${imgSrcSet ? `srcset="${imgSrcSet}" sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 360px"` : ""}
+                            alt="${escapeHtml(cert.title)}"
+                            width="520"
+                            height="325"
+                            loading="lazy"
+                            decoding="async"
+                            crossorigin="anonymous"
+                        >
                         <div class="certificate-overlay">
-                            <span>${cert.title}</span>
-                            <span class="view-btn">View Certificate <i class="fas fa-external-link-alt" aria-hidden="true"></i></span>
+                            <span class="px-4">${escapeHtml(cert.title)}</span>
+                            ${
+                                hasLink
+                                    ? `<span class="view-btn">View Certificate <i class="fas fa-external-link-alt ml-1" aria-hidden="true"></i></span>`
+                                    : ""
+                            }
                         </div>
                     </div>
                 `;
@@ -637,14 +717,12 @@ import SectionHeader from "../common/SectionHeader.astro";
             });
         }
 
-        // Setup Observers & Tab interactions
         setupCardAnimations();
         setupTabs();
-        setupModals(data?.projects || []);
+        setupModals(data.projects || []);
     }
 
     function setupCardAnimations() {
-        // Disconnect previous if any
         if ((window as any).portfolioObserver) {
             (window as any).portfolioObserver.disconnect();
         }
@@ -653,9 +731,9 @@ import SectionHeader from "../common/SectionHeader.astro";
             (entries) => {
                 entries.forEach((entry) => {
                     if (entry.isIntersecting) {
-                        setTimeout(() => {
+                        requestAnimationFrame(() => {
                             entry.target.classList.add("visible");
-                        }, 50);
+                        });
                         observer.unobserve(entry.target);
                     }
                 });
@@ -669,7 +747,11 @@ import SectionHeader from "../common/SectionHeader.astro";
             .forEach((card) => observer.observe(card));
     }
 
+    let tabsInitialized = false;
     function setupTabs() {
+        if (tabsInitialized) return;
+        tabsInitialized = true;
+
         const tabBtns = document.querySelectorAll(".tab-btn");
         const tabContents = document.querySelectorAll(".tab-content");
 
@@ -677,7 +759,6 @@ import SectionHeader from "../common/SectionHeader.astro";
             btn.addEventListener("click", () => {
                 const targetTab = btn.getAttribute("data-tab");
 
-                // Update active button + ARIA
                 tabBtns.forEach((b) => {
                     b.classList.remove("active");
                     b.setAttribute("aria-selected", "false");
@@ -685,11 +766,9 @@ import SectionHeader from "../common/SectionHeader.astro";
                 btn.classList.add("active");
                 btn.setAttribute("aria-selected", "true");
 
-                // Update tab content
                 tabContents.forEach((content) => {
                     if (content.id === `${targetTab}-tab`) {
                         content.classList.add("active");
-                        // Reset staggering cards for nice re-entry animation
                         const cards = content.querySelectorAll(
                             ".project-card, .certificate-card",
                         );
@@ -699,9 +778,11 @@ import SectionHeader from "../common/SectionHeader.astro";
                                 "--stagger",
                                 String(index % 3),
                             );
-                            setTimeout(() => {
-                                card.classList.add("visible");
-                            }, 50);
+                            requestAnimationFrame(() => {
+                                requestAnimationFrame(() => {
+                                    card.classList.add("visible");
+                                });
+                            });
                         });
                     } else {
                         content.classList.remove("active");
@@ -711,158 +792,226 @@ import SectionHeader from "../common/SectionHeader.astro";
         });
     }
 
+    let currentProjects: Project[] = [];
+    let modalsInitialized = false;
+
     function setupModals(projects: Project[]) {
+        currentProjects = projects;
+        if (modalsInitialized) return;
+        modalsInitialized = true;
+
         const modal = document.getElementById("project-modal");
         const modalContent = document.getElementById("modal-content");
+        const modalTitle = document.getElementById("project-modal-title");
         const modalBody = document.getElementById("modal-body");
+        const modalFooter = document.getElementById("modal-footer");
         const closeBtn = document.getElementById("close-modal");
 
-        if (!modal || !modalBody || !closeBtn) return;
+        if (!modal || !modalContent || !modalBody || !closeBtn) return;
+
+        let closeTimer = 0;
 
         const openModal = (project: Project) => {
-            // Use the EXACT same URL the card's <img> already downloaded (w_600)
-            // so the browser serves it instantly from its decoded image cache.
-            const thumbSrc = project.image.startsWith("http")
-                ? optimizeCloudinaryUrl(project.image, 600)
-                : `/${project.image}`;
-            // Higher-res version we'll swap in silently once decoded
-            const fullSrc = project.image.startsWith("http")
-                ? optimizeCloudinaryUrl(project.image, 800)
-                : thumbSrc;
+            if (closeTimer) window.clearTimeout(closeTimer);
+
+            const thumbSrc = optimizeImageUrl(project.image, { width: 600, crop: "fill", gravity: "auto" });
+            const fullSrc = optimizeImageUrl(project.image, { width: 960 });
+
+            if (modalTitle) {
+                modalTitle.textContent = project.title || "Project Details";
+            }
+
+            const tags = project.technologies || project.tags || [];
+            const features = project.features || [];
+            const packages = project.packages || [];
+            const screenshots = project.screenshots || [];
 
             modalBody.innerHTML = `
-                <div class="w-full h-[300px] relative">
-                    <img id="modal-hero-img" src="${thumbSrc}" class="w-full h-full object-cover" fetchpriority="high">
-                    <div class="absolute inset-0 bg-gradient-to-t from-primary to-transparent"></div>
-                </div>
-                <div class="p-xl -mt-10 relative z-10">
-                    <h2 class="text-3xl font-bold text-white mb-2">${project.title}</h2>
-                    <div class="flex flex-wrap gap-2 mb-6">
-                        ${(project.tags || project.technologies || []).map((tag: string) => `<span class="px-3 py-1 bg-brand-light/20 text-brand-light rounded-full text-sm font-medium">${tag}</span>`).join("")}
-                    </div>
-                    <div class="prose prose-invert max-w-none text-text-muted">
-                        <p class="mb-6 whitespace-pre-line">${project.details || project.description}</p>
-
-                        <div class="flex flex-wrap gap-4 mb-8">
-                            ${
-                                project.github && project.github !== "#"
-                                    ? `
-                            <a href="${project.github}" target="_blank" class="inline-flex items-center gap-2 px-6 py-3 bg-white/10 hover:bg-brand-light text-white rounded-full transition-colors font-medium">
-                                <i class="fab fa-github"></i> View Source Code
-                            </a>`
-                                    : ""
-                            }
-                            
-                            ${
-                                project.store && project.store !== "#"
-                                    ? `
-                            <a href="${project.store}" target="_blank" class="inline-flex items-center gap-2 px-6 py-3 bg-brand-light/10 hover:bg-brand-light border border-brand-light/30 text-brand-light hover:text-white rounded-full transition-colors font-medium">
-                                <i class="fas fa-store"></i> Store
-                            </a>`
-                                    : ""
-                            }
-                        </div>
-
-                        ${
-                            project.features && project.features.length > 0
-                                ? `
-                        <h3 class="text-white text-lg font-semibold mt-6 mb-3 border-b border-white/10 pb-2"><i class="fas fa-star text-brand-light mr-2"></i> Key Features</h3>
-                        <ul class="list-none space-y-2 mb-6">
-                            ${project.features.map((f: string) => `<li class="flex items-start gap-2"><i class="fas fa-check-circle text-green-500 mt-1"></i> <span>${f}</span></li>`).join("")}
-                        </ul>`
-                                : ""
-                        }
-
-                        ${
-                            project.packages && project.packages.length > 0
-                                ? `
-                        <h3 class="text-white text-lg font-semibold mt-6 mb-3 border-b border-white/10 pb-2"><i class="fas fa-cube text-brand-light mr-2"></i> Packages & Tools</h3>
-                        <div class="flex flex-wrap gap-2 mb-6">
-                            ${project.packages.map((p: string) => `<span class="px-3 py-1 bg-white/5 border border-white/10 text-text-secondary rounded-lg text-sm">${p}</span>`).join("")}
-                        </div>`
-                                : ""
-                        }
-                        
-                        ${
-                            project.screenshots &&
-                            project.screenshots.length > 0
-                                ? `
-                        <h3 class="text-white text-lg font-semibold mt-6 mb-3 border-b border-white/10 pb-2"><i class="fas fa-images text-brand-light mr-2"></i> Screenshots</h3>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-                            ${project.screenshots
-                                .map((screenshot: string | Screenshot) => {
-                                    let url =
-                                        typeof screenshot === "string"
-                                            ? screenshot
-                                            : screenshot.image ||
-                                              screenshot.url ||
-                                              "";
-                                    if (url) {
-                                        return (
-                                            '<img src="' +
-                                            (url.startsWith("http")
-                                                ? url
-                                                : "/" + url) +
-                                            '" alt="Screenshot" class="w-full h-auto rounded-lg border border-white/10 hover:border-brand-light transition-all duration-300 object-cover aspect-video bg-black/20 cursor-pointer hover:shadow-glow hover:scale-[1.02] screenshot-img">'
-                                        );
-                                    }
-                                    return "";
-                                })
-                                .join("")}
-                        </div>`
-                                : ""
-                        }
+                <div class="flex flex-col gap-6">
+                    <!-- Hero Image -->
+                    <div class="w-full h-[210px] sm:h-[290px] rounded-2xl overflow-hidden relative border border-white/10 bg-black/40">
+                        <img
+                            id="modal-hero-img"
+                            src="${thumbSrc}"
+                            alt="${escapeHtml(project.title)}"
+                            class="w-full h-full object-cover"
+                            fetchpriority="high"
+                            decoding="async"
+                        >
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#0e1015]/80 via-transparent to-transparent pointer-events-none"></div>
                     </div>
 
-                    </div>
+                    <!-- Technologies -->
+                    ${
+                        tags.length > 0
+                            ? `<div class="flex flex-wrap gap-2">
+                                ${tags
+                                    .map(
+                                        (tag: string) =>
+                                            `<span class="px-3 py-1 rounded-full bg-brand-light/15 border border-brand-light/25 text-brand-light text-xs sm:text-[13px] font-medium">${escapeHtml(tag)}</span>`,
+                                    )
+                                    .join("")}
+                            </div>`
+                            : ""
+                    }
+
+                    <!-- Overview Description -->
+                    <p class="text-sm sm:text-[15px] text-white/80 leading-relaxed whitespace-pre-line m-0">${escapeHtml(project.details || project.description)}</p>
+
+                    <!-- Key Features -->
+                    ${
+                        features.length > 0
+                            ? `<div class="pt-4 border-t border-white/[0.08]">
+                                <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3.5 flex items-center gap-2">
+                                    <i class="fas fa-star text-brand-light text-xs" aria-hidden="true"></i>
+                                    Key Features
+                                </h3>
+                                <ul class="list-none p-0 m-0 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    ${features
+                                        .map(
+                                            (f: string) =>
+                                                `<li class="flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.07] text-xs sm:text-sm text-white/85">
+                                                    <i class="fas fa-check-circle text-emerald-400 mt-0.5 shrink-0" aria-hidden="true"></i>
+                                                    <span>${escapeHtml(f)}</span>
+                                                </li>`,
+                                        )
+                                        .join("")}
+                                </ul>
+                            </div>`
+                            : ""
+                    }
+
+                    <!-- Packages & Tools -->
+                    ${
+                        packages.length > 0
+                            ? `<div class="pt-4 border-t border-white/[0.08]">
+                                <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3 flex items-center gap-2">
+                                    <i class="fas fa-cube text-brand-light text-xs" aria-hidden="true"></i>
+                                    Packages & Tools
+                                </h3>
+                                <div class="flex flex-wrap gap-2">
+                                    ${packages
+                                        .map(
+                                            (p: string) =>
+                                                `<span class="px-3 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-text-secondary text-xs font-mono">${escapeHtml(p)}</span>`,
+                                        )
+                                        .join("")}
+                                </div>
+                            </div>`
+                            : ""
+                    }
+
+                    <!-- Screenshots -->
+                    ${
+                        screenshots.length > 0
+                            ? `<div class="pt-4 border-t border-white/[0.08]">
+                                <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-3.5 flex items-center gap-2">
+                                    <i class="fas fa-images text-brand-light text-xs" aria-hidden="true"></i>
+                                    Screenshots
+                                    <span class="text-[11px] font-normal normal-case text-text-muted ml-1">(Click to enlarge)</span>
+                                </h3>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                    ${screenshots
+                                        .map((screenshot: string | Screenshot, idx: number) => {
+                                            const raw =
+                                                typeof screenshot === "string"
+                                                    ? screenshot
+                                                    : screenshot.image || screenshot.url || "";
+                                            if (!raw) return "";
+                                            const thumb = optimizeImageUrl(raw, { width: 640, crop: "fill", gravity: "auto" });
+                                            const full = optimizeImageUrl(raw, { width: 1400 });
+                                            return `<button type="button" data-full-src="${full}" class="screenshot-img group relative rounded-xl overflow-hidden border border-white/10 hover:border-brand-light/70 bg-black/40 aspect-video cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light">
+                                                <img src="${thumb}" alt="Screenshot ${idx + 1}" width="640" height="360" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
+                                            </button>`;
+                                        })
+                                        .join("")}
+                                </div>
+                            </div>`
+                            : ""
+                    }
                 </div>
             `;
 
-            modal.classList.remove("opacity-0", "invisible");
-            setTimeout(() => {
-                modalContent?.classList.remove("scale-95");
-                modalContent?.classList.add("scale-100");
-            }, 50);
+            if (modalFooter) {
+                const hasGithub = project.github && project.github !== "#";
+                const hasStore = project.store && project.store !== "#";
+                modalFooter.innerHTML = `
+                    <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            ${
+                                hasGithub
+                                    ? `<a href="${escapeHtml(project.github)}" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto min-h-[42px] sm:min-h-[40px] px-5 py-2 rounded-xl bg-gradient-to-r from-brand-light to-brand-dark hover:brightness-110 text-white text-sm font-medium shadow-[0_6px_20px_-4px_rgba(33,150,243,0.45)] transition-all flex items-center justify-center gap-2 no-underline">
+                                        <i class="fab fa-github" aria-hidden="true"></i> View Source Code
+                                    </a>`
+                                    : ""
+                            }
+                            ${
+                                hasStore
+                                    ? `<a href="${escapeHtml(project.store)}" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto min-h-[42px] sm:min-h-[40px] px-5 py-2 rounded-xl bg-brand-light/15 hover:bg-brand-light border border-brand-light/30 text-brand-light hover:text-white text-sm font-medium transition-all flex items-center justify-center gap-2 no-underline">
+                                        <i class="fas fa-store" aria-hidden="true"></i> Store
+                                    </a>`
+                                    : ""
+                            }
+                        </div>
+                        <button
+                            type="button"
+                            id="footer-close-modal"
+                            class="w-full sm:w-auto min-h-[42px] sm:min-h-[40px] px-5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white text-sm font-medium transition-colors cursor-pointer"
+                        >
+                            Close
+                        </button>
+                    </div>
+                `;
+                document.getElementById("footer-close-modal")?.addEventListener("click", closeModalFunc);
+            }
+
+            modalBody.scrollTop = 0;
+            modal.classList.remove("invisible", "pointer-events-none");
             document.body.style.overflow = "hidden";
             document.documentElement.style.overflow = "hidden";
 
-            // Silently upgrade to the higher-res image once decoded.
-            // Since we're already showing thumbSrc, the user sees no blank period.
-            if (fullSrc !== thumbSrc) {
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    modal.classList.remove("opacity-0");
+                    modal.classList.add("opacity-100");
+                    modalContent.classList.remove("translate-y-12", "sm:translate-y-3", "sm:scale-[0.97]", "opacity-0");
+                    modalContent.classList.add("translate-y-0", "sm:scale-100", "opacity-100");
+                });
+            });
+
+            // Silently upgrade hero to higher-res Cloudinary image once decoded
+            if (fullSrc && fullSrc !== thumbSrc) {
                 const hiRes = new Image();
                 hiRes.src = fullSrc;
                 hiRes
                     .decode()
                     .then(() => {
-                        const heroImg = document.getElementById(
-                            "modal-hero-img",
-                        ) as HTMLImageElement | null;
+                        const heroImg = document.getElementById("modal-hero-img") as HTMLImageElement | null;
                         if (heroImg) heroImg.src = fullSrc;
                     })
-                    .catch(() => {
-                        /* silently keep the thumbnail */
-                    });
+                    .catch(() => {});
             }
         };
 
         const closeModalFunc = () => {
-            modalContent?.classList.remove("scale-100");
-            modalContent?.classList.add("scale-95");
-            setTimeout(() => {
-                modal.classList.add("opacity-0", "invisible");
+            modal.classList.remove("opacity-100");
+            modal.classList.add("opacity-0");
+            modalContent.classList.remove("translate-y-0", "sm:scale-100", "opacity-100");
+            modalContent.classList.add("translate-y-12", "sm:translate-y-3", "sm:scale-[0.97]", "opacity-0");
+
+            closeTimer = window.setTimeout(() => {
+                modal.classList.add("invisible", "pointer-events-none");
                 if (
                     document
                         .getElementById("image-preview-modal")
                         ?.classList.contains("invisible")
                 ) {
-                    // Only re-enable window scroll if the image preview overlay isn't open
                     document.body.style.overflow = "";
                     document.documentElement.style.overflow = "";
                 }
-            }, 300);
+            }, 210);
         };
 
-        // Click handler for opening image preview
         const openImagePreview = (imgSrc: string) => {
             const previewModal = document.getElementById("image-preview-modal");
             const previewImg = document.getElementById(
@@ -871,6 +1020,8 @@ import SectionHeader from "../common/SectionHeader.astro";
             if (previewModal && previewImg) {
                 previewImg.src = imgSrc;
                 previewModal.classList.remove("opacity-0", "invisible");
+                document.body.style.overflow = "hidden";
+                document.documentElement.style.overflow = "hidden";
             }
         };
 
@@ -879,41 +1030,36 @@ import SectionHeader from "../common/SectionHeader.astro";
             if (previewModal) {
                 previewModal.classList.add("opacity-0", "invisible");
                 if (modal.classList.contains("invisible")) {
-                    // Only unlock scroll if the main project modal is also closed
                     document.body.style.overflow = "";
                     document.documentElement.style.overflow = "";
                 }
             }
         };
 
-        // Define click handler once to prevent duplicates
         const handleGlobalClick = (e: MouseEvent) => {
             const target = e.target as HTMLElement;
             const viewBtn = target.closest(".view-details-btn");
             const projectCard = target.closest(".project-card");
-            const screenshotImage = target.closest(".screenshot-img");
+            const screenshotBtn = target.closest(".screenshot-img");
+            const certPreviewCard = target.closest("[data-cert-preview]");
             const closePreviewBtn = target.closest("#close-preview-modal");
             const previewOverlay = target.closest("#image-preview-modal");
 
-            // Handle clicking the "Details" button OR the card itself
             if (viewBtn || projectCard) {
                 const element = viewBtn || projectCard;
                 if (element) {
                     const idx = parseInt(element.getAttribute("data-index") || "-1", 10);
-                    if (idx >= 0 && idx < projects.length) {
-                        openModal(projects[idx]);
+                    if (idx >= 0 && idx < currentProjects.length) {
+                        openModal(currentProjects[idx]);
                     }
                 }
-            }
-            // Handle clicking a screenshot inside the modal
-            else if (screenshotImage) {
-                const src = screenshotImage.getAttribute("src");
-                if (src) {
-                    openImagePreview(src);
-                }
-            }
-            // Handle closing the image preview
-            else if (
+            } else if (screenshotBtn) {
+                const fullSrc = screenshotBtn.getAttribute("data-full-src");
+                if (fullSrc) openImagePreview(fullSrc);
+            } else if (certPreviewCard) {
+                const previewSrc = certPreviewCard.getAttribute("data-cert-preview");
+                if (previewSrc) openImagePreview(previewSrc);
+            } else if (
                 closePreviewBtn ||
                 (previewOverlay && e.target === previewOverlay)
             ) {
@@ -921,18 +1067,18 @@ import SectionHeader from "../common/SectionHeader.astro";
             }
         };
 
-        // Remove the old listener if it exists so we don't stack them,
-        // and so we capture the LATEST `projects` array in this closure.
-        if ((window as any).portfolioClickHandler) {
-            document.removeEventListener("click", (window as any).portfolioClickHandler);
-        }
-        
         document.addEventListener("click", handleGlobalClick as EventListener);
-        (window as any).portfolioClickHandler = handleGlobalClick;
-
         closeBtn.addEventListener("click", closeModalFunc);
-        modal.addEventListener("click", (e) => {
-            if (e.target === modal) closeModalFunc();
+
+        document.addEventListener("keydown", (e: KeyboardEvent) => {
+            if (e.key === "Escape") {
+                const previewModal = document.getElementById("image-preview-modal");
+                if (previewModal && !previewModal.classList.contains("invisible")) {
+                    closeImagePreview();
+                } else if (!modal.classList.contains("invisible")) {
+                    closeModalFunc();
+                }
+            }
         });
     }
 

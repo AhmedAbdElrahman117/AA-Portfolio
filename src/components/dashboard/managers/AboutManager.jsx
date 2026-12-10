@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { fetchSingleton, saveSingleton } from '../../../lib/supabase';
 import { UploadService } from '../../../lib/uploadService';
+import { optimizeImageUrl } from '../../../lib/imageOptimizer';
 import { useDialog } from '../dialogs/DialogContext';
 
 export default function AboutManager() {
@@ -139,7 +140,15 @@ export default function AboutManager() {
                     <div className="flex flex-col md:flex-row gap-6 items-start">
                         <div className="w-[120px] h-[120px] rounded-lg bg-black/20 border border-white/10 flex items-center justify-center overflow-hidden shrink-0 mt-7">
                             {previewImage ? (
-                                <img src={previewImage} alt="Preview" className="w-full h-full object-cover" />
+                                <img
+                                    src={optimizeImageUrl(previewImage, { width: 240, height: 240, crop: 'fill', gravity: 'face' })}
+                                    alt="Preview"
+                                    width="120"
+                                    height="120"
+                                    loading="lazy"
+                                    decoding="async"
+                                    className="w-full h-full object-cover"
+                                />
                             ) : (
                                 <i className="fas fa-user text-4xl text-white/20"></i>
                             )}

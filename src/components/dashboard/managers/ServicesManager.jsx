@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { fetchOrderedList, syncOrderedList, deleteListItem } from '../../../lib/supabase';
 import DraggableList from '../DraggableList';
 import { useDialog } from '../dialogs/DialogContext';
@@ -11,6 +11,15 @@ export default function ServicesManager() {
     const [saving, setSaving] = useState(false);
     const [orderChanged, setOrderChanged] = useState(false);
     const [modalState, setModalState] = useState({ open: false, index: -1 });
+    const savedOrderRef = useRef([]);
+
+    const getOrderIds = (list) => list.map((item, i) => String(item.id ?? i));
+    const isOrderDifferent = (list) => {
+        const current = getOrderIds(list);
+        const saved = savedOrderRef.current;
+        if (current.length !== saved.length) return true;
+        return current.some((id, idx) => id !== saved[idx]);
+    };
 
     useEffect(() => {
         loadServices();
@@ -20,6 +29,8 @@ export default function ServicesManager() {
         try {
             const rows = await fetchOrderedList('services');
             setServices(rows);
+            savedOrderRef.current = getOrderIds(rows);
+            setOrderChanged(false);
         } catch (error) {
             console.error("Error loading services:", error);
             alert({ variant: 'error', title: 'Load Failed', description: error.message });
@@ -45,12 +56,13 @@ export default function ServicesManager() {
 
     const handleReorder = (newItems) => {
         setServices(newItems);
-        setOrderChanged(true);
+        setOrderChanged(isOrderDifferent(newItems));
     };
 
     const saveOrder = async () => {
         setSaving(true);
         await saveServices(services);
+        savedOrderRef.current = getOrderIds(services);
         setOrderChanged(false);
         setSaving(false);
         notify({ variant: 'success', title: 'Order Saved', description: 'Service order updated.' });
@@ -73,6 +85,8 @@ export default function ServicesManager() {
             try {
                 if (target?.id != null) await deleteListItem('services', target.id);
                 await saveServices(updated);
+                savedOrderRef.current = getOrderIds(updated);
+                setOrderChanged(false);
                 notify({ variant: 'success', title: 'Deleted', description: 'Service removed successfully.' });
             } catch (error) {
                 alert({ variant: 'error', title: 'Delete Failed', description: error.message });
@@ -101,6 +115,8 @@ export default function ServicesManager() {
         }
         setServices(updated);
         await saveServices(updated);
+        savedOrderRef.current = getOrderIds(updated);
+        setOrderChanged(false);
         notify({ variant: 'success', title: 'Saved', description: 'Service saved successfully.' });
     };
 

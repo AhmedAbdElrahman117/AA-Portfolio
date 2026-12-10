@@ -34,12 +34,12 @@ import Contact from '../components/portfolio/Contact.astro';
     import { recordVisitor, setupSessionDurationTracking } from '../lib/utils';
     
     // Initialize data fetch and analytics when page starts running
-    document.addEventListener('DOMContentLoaded', async () => {
-         // This triggers the fetch and dispatches the 'portfolioDataLoaded' event
-         await getPortfolioData();
-         
-         // Trigger Analytics
+    document.addEventListener('DOMContentLoaded', () => {
+         // Start analytics immediately so visit + session timer begin accurately on arrival
          recordVisitor();
          setupSessionDurationTracking();
+
+         // Trigger portfolio data fetch and dispatch 'portfolioDataLoaded'
+         getPortfolioData();
     });
 </script>

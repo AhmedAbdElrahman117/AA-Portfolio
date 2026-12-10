@@ -5,11 +5,11 @@ import {
     TextInput,
     TextArea,
     ImagePickerField,
-    DynamicTextList,
     SortableDynamicTextList,
     ValidationBanner,
 } from './FormFields';
 import { UploadService } from '../../../lib/uploadService';
+import { optimizeImageUrl } from '../../../lib/imageOptimizer';
 
 const toSortableItems = (arr, prefix) =>
     arr.length > 0
@@ -25,7 +25,7 @@ export default function ProjectFormDialog({ open, onClose, initialProject, isEdi
 
     const [technologies, setTechnologies] = useState([{ id: 'tech_init', value: '' }]);
     const [packages, setPackages] = useState([{ id: 'pkg_init', value: '' }]);
-    const [features, setFeatures] = useState(['']);
+    const [features, setFeatures] = useState([{ id: 'feat_init', value: '' }]);
     // Each screenshot: { id, value, previewUrl, uploadId, pending }
     const [screenshots, setScreenshots] = useState([]);
 
@@ -72,12 +72,12 @@ export default function ProjectFormDialog({ open, onClose, initialProject, isEdi
 
         setTechnologies(toSortableItems(initTech, 'tech'));
         setPackages(toSortableItems(initPkg, 'pkg'));
-        setFeatures(initFeat.length > 0 ? [...initFeat] : ['']);
+        setFeatures(toSortableItems(initFeat, 'feat'));
         setScreenshots(
             initShots.map((src, idx) => ({
                 id: `existing_${idx}_${Date.now()}`,
                 value: src,
-                previewUrl: src.startsWith('http') ? src : `/${src}`,
+                previewUrl: optimizeImageUrl(src, { width: 160, height: 120, crop: 'fill', gravity: 'auto' }),
                 uploadId: null,
                 pending: false,
             }))
@@ -156,7 +156,7 @@ export default function ProjectFormDialog({ open, onClose, initialProject, isEdi
 
         const cleanTechnologies = technologies.map((t) => t.value.trim()).filter(Boolean);
         const cleanPackages = packages.map((p) => p.value.trim()).filter(Boolean);
-        const cleanFeatures = features.map((f) => f.trim()).filter(Boolean);
+        const cleanFeatures = features.map((f) => f.value.trim()).filter(Boolean);
 
         if (cleanTechnologies.length === 0) {
             setError('At least 1 Technology is required.');
@@ -269,7 +269,7 @@ export default function ProjectFormDialog({ open, onClose, initialProject, isEdi
                 </div>
             }
         >
-            <form id="project-dialog-form" onSubmit={handleSubmit} className="flex flex-col gap-5">
+            <form id="project-dialog-form" onSubmit={handleSubmit} className="flex flex-col gap-7">
                 <ValidationBanner message={error} />
 
                 <div>
@@ -297,7 +297,7 @@ export default function ProjectFormDialog({ open, onClose, initialProject, isEdi
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
                         placeholder="Describe what this project does..."
-                        className="min-h-[100px]"
+                        className="min-h-[110px]"
                         disabled={submitting}
                     />
                 </div>
@@ -316,7 +316,7 @@ export default function ProjectFormDialog({ open, onClose, initialProject, isEdi
                 />
 
                 {/* Links */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1 border-t border-white/[0.06]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-5 border-t border-white/[0.08]">
                     <div>
                         <FieldLabel htmlFor="project-github">GitHub URL</FieldLabel>
                         <TextInput
@@ -346,7 +346,7 @@ export default function ProjectFormDialog({ open, onClose, initialProject, isEdi
                 </div>
 
                 {/* Technologies & Packages (drag to reorder) */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1 border-t border-white/[0.06]">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-5 border-t border-white/[0.08]">
                     <SortableDynamicTextList
                         label="Technologies"
                         hint="Drag ⠿ to reorder • ≥1 required"
@@ -369,10 +369,11 @@ export default function ProjectFormDialog({ open, onClose, initialProject, isEdi
                     />
                 </div>
 
-                <div className="pt-1 border-t border-white/[0.06]">
-                    <DynamicTextList
+                {/* Key Features (drag to reorder) */}
+                <div className="pt-5 border-t border-white/[0.08]">
+                    <SortableDynamicTextList
                         label="Key Features"
-                        hint="At least 1 required"
+                        hint="Drag ⠿ to reorder • ≥1 required"
                         required
                         items={features}
                         onChange={setFeatures}
@@ -383,7 +384,7 @@ export default function ProjectFormDialog({ open, onClose, initialProject, isEdi
                 </div>
 
                 {/* Screenshots */}
-                <div className="pt-1 border-t border-white/[0.06]">
+                <div className="pt-5 border-t border-white/[0.08]">
                     <FieldLabel hint="Optional • Multi-select supported">Screenshots</FieldLabel>
                     {screenshots.length > 0 && (
                         <div className="flex flex-col gap-2 mb-2.5">

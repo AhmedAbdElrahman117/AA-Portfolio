@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig, sharpImageService } from 'astro/config';
 
 import tailwindcss from '@tailwindcss/vite';
 import react from '@astrojs/react';
@@ -8,6 +8,12 @@ import react from '@astrojs/react';
 export default defineConfig({
   site: 'https://ahmedabdelrahman117.github.io',
   base: '/AA-Portfolio/',
+
+  // PERF: Sharp-powered image processing for local & remote optimized images
+  image: {
+    service: sharpImageService(),
+    domains: ['res.cloudinary.com'],
+  },
 
   // PERF: Minify HTML output — removes whitespace, comments, collapses attributes
   compressHTML: true,
