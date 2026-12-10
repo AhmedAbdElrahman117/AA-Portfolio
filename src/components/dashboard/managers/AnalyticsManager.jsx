@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { collection, query, orderBy, onSnapshot, where } from 'firebase/firestore';
 import { initFirebase } from '../../../lib/firebase';
-import Swal from 'sweetalert2';
-import DatePicker from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css';
+import DateRangePicker from '../DateRangePicker';
 
 export default function AnalyticsManager() {
     const [visits, setVisits] = useState([]);
@@ -212,40 +210,22 @@ export default function AnalyticsManager() {
                 <h3 className="text-xl font-bold text-white tracking-wide">Visitor Analytics</h3>
 
                 {/* Date Filter Controls */}
-                <div className="flex flex-wrap items-center gap-3">
-                    <DatePicker
-                        selectsRange={true}
+                <div className="w-full md:w-auto flex items-center justify-end">
+                    <DateRangePicker
                         startDate={startDate}
                         endDate={endDate}
-                        onChange={(update) => setDateRange(update)}
-                        isClearable={false}
-                        placeholderText="Select Date Range"
-                        className="bg-black/40 border border-white/10 rounded-lg px-4 py-2 text-white text-sm focus:outline-none focus:border-brand-light transition-colors min-w-[220px]"
-                        dateFormat="yyyy-MM-dd"
-                    />
-                    <button
-                        onClick={() => {
-                            if (startDate && endDate) {
-                                setFilterActive(true);
-                                setFilterTrigger(prev => prev + 1);
-                            } else {
-                                Swal.fire({ icon: 'warning', title: 'Missing Dates', text: 'Please select both a start and end date in the calendar to apply the filter.', background: '#1a1a1a', color: '#fff' });
-                            }
+                        filterActive={filterActive}
+                        onApply={([newStart, newEnd]) => {
+                            setDateRange([newStart, newEnd]);
+                            setFilterActive(true);
+                            setFilterTrigger(prev => prev + 1);
                         }}
-                        className="px-4 py-2 bg-brand-light/20 text-brand-light border border-brand-light/30 rounded-lg text-sm font-medium hover:bg-brand-light hover:text-white transition-all shadow-[0_4px_15px_rgba(33,150,243,0.15)] hover:shadow-[0_4px_20px_rgba(33,150,243,0.4)] ml-1">
-                        Filter
-                    </button>
-                    {(filterActive || startDate || endDate) && (
-                        <button
-                            onClick={() => {
-                                setDateRange([null, null]);
-                                setFilterActive(false);
-                                setFilterTrigger(prev => prev + 1);
-                            }}
-                            className="px-4 py-2 bg-white/10 text-white border border-white/20 rounded-lg text-sm font-medium hover:bg-white/20 transition-all">
-                            Clear
-                        </button>
-                    )}
+                        onClear={() => {
+                            setDateRange([null, null]);
+                            setFilterActive(false);
+                            setFilterTrigger(prev => prev + 1);
+                        }}
+                    />
                 </div>
             </div>
 

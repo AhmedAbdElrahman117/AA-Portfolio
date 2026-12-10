@@ -1,37 +1,32 @@
 import React, { useState } from 'react';
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import Swal from 'sweetalert2';
 import { initFirebase } from '../../lib/firebase';
+import { useDialog } from './dialogs/DialogContext';
 
 export default function Login() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
+    const { alert, notify } = useDialog();
 
     const handleLogin = async (e) => {
         e.preventDefault();
 
         if (!email || !password) {
-            Swal.fire({
-                icon: 'error',
+            await alert({
+                variant: 'error',
                 title: 'Validation Error',
-                text: 'Please enter both email and password.',
-                background: '#1a1a1a',
-                color: '#fff',
-                confirmButtonColor: '#2196F3'
+                description: 'Please enter both email and password.',
             });
             return;
         }
 
         // Domain validation from original code
         if (!email.endsWith('@aa.com')) {
-            Swal.fire({
-                icon: 'error',
+            await alert({
+                variant: 'error',
                 title: 'Access Denied',
-                text: 'Only authorized administrators can access the dashboard.',
-                background: '#1a1a1a',
-                color: '#fff',
-                confirmButtonColor: '#2196F3'
+                description: 'Only authorized administrators can access the dashboard.',
             });
             return;
         }
@@ -41,29 +36,22 @@ export default function Login() {
 
         try {
             await signInWithEmailAndPassword(auth, email, password);
-            Swal.fire({
-                icon: 'success',
+            notify({
+                variant: 'success',
                 title: 'Login Successful',
-                text: 'Welcome back to the dashboard!',
-                background: '#1a1a1a',
-                color: '#fff',
-                confirmButtonColor: '#2196F3',
-                timer: 1500,
-                showConfirmButton: false
+                description: 'Welcome back to the dashboard!',
+                duration: 2000,
             });
             // State will be handled by the parent App component (onAuthStateChanged)
         } catch (error) {
             console.error("Login mapping error", error);
             let message = error.message || 'Invalid email or password.';
 
-            Swal.fire({
-                icon: 'error',
+            await alert({
+                variant: 'error',
                 title: 'Login Failed',
-                text: message,
+                description: message,
                 footer: `Error code: ${error.code || 'Unknown'}`,
-                background: '#1a1a1a',
-                color: '#fff',
-                confirmButtonColor: '#2196F3'
             });
         } finally {
             setLoading(false);

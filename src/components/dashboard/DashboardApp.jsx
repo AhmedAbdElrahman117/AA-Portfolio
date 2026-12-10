@@ -4,6 +4,7 @@ import { initFirebase } from '../../lib/firebase';
 import Login from './Login';
 import CMSManager from './CMSManager';
 import { ErrorBoundary } from './ErrorBoundary';
+import { DialogProvider } from './dialogs/DialogContext';
 
 export default function DashboardApp() {
     const [user, setUser] = useState(null);
@@ -44,7 +45,9 @@ export default function DashboardApp() {
     // Pass the user context down if authenticated
     return (
         <ErrorBoundary>
-            {user ? <CMSManager user={user} /> : <Login />}
+            <DialogProvider>
+                {user ? <CMSManager user={user} /> : <Login />}
+            </DialogProvider>
         </ErrorBoundary>
     );
 }

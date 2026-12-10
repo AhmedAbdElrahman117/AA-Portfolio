@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { initFirebase } from '../../../lib/firebase';
-import Swal from 'sweetalert2';
 import { UploadService } from '../../../lib/uploadService';
+import { useDialog } from '../dialogs/DialogContext';
 
 export default function AboutManager() {
+    const { alert, notify, showLoading, hideLoading } = useDialog();
     const [profile, setProfile] = useState({ profileImage: '', fullName: '', paragraphs: [] });
     const [previewImage, setPreviewImage] = useState(''); // local object URL for instant preview
     const [loading, setLoading] = useState(true);
@@ -38,7 +39,7 @@ export default function AboutManager() {
                 setPreviewImage(loadedImage);
             }
         } catch (error) {
-            Swal.fire({ icon: 'error', title: 'Load Failed', text: error.message, background: '#1a1a1a', color: '#fff' });
+            alert({ variant: 'error', title: 'Load Failed', description: error.message });
         } finally {
             setLoading(false);
         }
@@ -65,12 +66,9 @@ export default function AboutManager() {
             const pendingFile = UploadService.getPendingFile('about_profile');
 
             if (pendingFile) {
-                Swal.fire({
+                showLoading({
                     title: 'Uploading...',
-                    text: 'Uploading profile image to Cloudinary...',
-                    allowOutsideClick: false,
-                    didOpen: () => Swal.showLoading(),
-                    background: '#1a1a1a', color: '#fff'
+                    description: 'Uploading profile image to Cloudinary...',
                 });
 
                 // Delete the old image from Cloudinary before uploading the new one
@@ -94,12 +92,11 @@ export default function AboutManager() {
             }
             setPreviewImage(finalImage);
 
-            Swal.fire({
-                icon: 'success', title: 'Saved!', text: 'About section updated.',
-                background: '#1a1a1a', color: '#fff', confirmButtonColor: '#2196F3', timer: 1500
-            });
+            hideLoading();
+            notify({ variant: 'success', title: 'Saved!', description: 'About section updated.' });
         } catch (error) {
-            Swal.fire({ icon: 'error', title: 'Save Failed', text: error.message, background: '#1a1a1a', color: '#fff' });
+            hideLoading();
+            alert({ variant: 'error', title: 'Save Failed', description: error.message });
         } finally {
             setSaving(false);
         }

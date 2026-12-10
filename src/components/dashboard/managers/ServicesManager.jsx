@@ -1,14 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { initFirebase } from '../../../lib/firebase';
-import Swal from 'sweetalert2';
 import DraggableList from '../DraggableList';
+import { useDialog } from '../dialogs/DialogContext';
+import ServiceFormDialog from '../dialogs/ServiceFormDialog';
 
 export default function ServicesManager() {
+    const { confirm, alert, notify } = useDialog();
     const [services, setServices] = useState([]);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [orderChanged, setOrderChanged] = useState(false);
+    const [modalState, setModalState] = useState({ open: false, index: -1 });
 
     useEffect(() => {
         loadServices();
@@ -33,10 +36,7 @@ export default function ServicesManager() {
             }
         } catch (error) {
             console.error("Error loading services:", error);
-            Swal.fire({
-                icon: 'error', title: 'Load Failed', text: error.message,
-                background: '#1a1a1a', color: '#fff', confirmButtonColor: '#2196F3'
-            });
+            alert({ variant: 'error', title: 'Load Failed', description: error.message });
         } finally {
             setLoading(false);
         }
@@ -49,10 +49,7 @@ export default function ServicesManager() {
             await setDoc(docRef, { data: updatedServices }, { merge: true });
         } catch (error) {
             console.error("Error saving services:", error);
-            Swal.fire({
-                icon: 'error', title: 'Save Failed', text: error.message,
-                background: '#1a1a1a', color: '#fff', confirmButtonColor: '#2196F3'
-            });
+            alert({ variant: 'error', title: 'Save Failed', description: error.message });
         }
     };
 
@@ -66,97 +63,49 @@ export default function ServicesManager() {
         await saveToFirebase(services);
         setOrderChanged(false);
         setSaving(false);
-        Swal.fire({ icon: 'success', title: 'Order Saved', text: 'Service order updated.', background: '#1a1a1a', color: '#fff', timer: 1000 });
+        notify({ variant: 'success', title: 'Order Saved', description: 'Service order updated.' });
     };
 
-    const deleteService = (index) => {
-        Swal.fire({
+    const deleteService = async (index) => {
+        const confirmed = await confirm({
             title: 'Delete Service?',
-            text: "This cannot be undone.",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#f44336',
-            cancelButtonColor: '#2196F3',
-            background: '#1a1a1a',
-            color: '#fff',
-            customClass: {
-                popup: 'rounded-2xl border border-white/10 shadow-2xl bg-black/90 backdrop-blur-xl',
-                confirmButton: 'rounded-lg px-6',
-                cancelButton: 'rounded-lg px-6 bg-[#333333]'
-            }
-        }).then(async (result) => {
-            if (result.isConfirmed) {
-                const updated = [...services];
-                updated.splice(index, 1);
-                setServices(updated);
-                await saveToFirebase(updated);
-                Swal.fire({ icon: 'success', title: 'Deleted', text: 'Service removed successfully.', background: '#1a1a1a', color: '#fff', timer: 1000 });
-            }
+            description: 'This cannot be undone.',
+            confirmLabel: 'Delete',
+            cancelLabel: 'Cancel',
+            variant: 'danger',
         });
+
+        if (confirmed) {
+            const updated = [...services];
+            updated.splice(index, 1);
+            setServices(updated);
+            await saveToFirebase(updated);
+            notify({ variant: 'success', title: 'Deleted', description: 'Service removed successfully.' });
+        }
     };
 
     const openServiceModal = (index = -1) => {
-        const isEdit = index >= 0;
-        const svc = isEdit ? services[index] : {
-            title: '', description: '', icon: 'fas fa-star'
+        setModalState({ open: true, index });
+    };
+
+    const handleSaveService = async (formData) => {
+        const isEdit = modalState.index >= 0;
+        const existing = isEdit ? services[modalState.index] : {};
+        const updated = [...services];
+        const updatedSvc = {
+            ...existing,
+            ...formData,
+            id: isEdit ? existing.id : Date.now(),
         };
 
-        Swal.fire({
-            title: isEdit ? 'Edit Service' : 'Add Service',
-            html: `
-                <div class="flex flex-col gap-5 text-left mt-4">
-                    <div>
-                        <label class="block text-xs text-text-muted mb-2 uppercase tracking-wider font-medium">Service Title</label>
-                        <input id="swal-title" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-brand-light transition-all" value="${svc.title || ''}" placeholder="e.g. Mobile App Development">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-text-muted mb-2 uppercase tracking-wider font-medium">Font Awesome Icon Class</label>
-                        <input id="swal-icon" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-brand-light transition-all" value="${svc.icon || 'fas fa-star'}" placeholder="fas fa-mobile-alt">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-text-muted mb-2 uppercase tracking-wider font-medium">Description</label>
-                        <textarea id="swal-desc" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-brand-light transition-all min-h-[120px]">${svc.description || ''}</textarea>
-                    </div>
-                </div>
-            `,
-            background: '#1a1a1a',
-            color: '#fff',
-            showCancelButton: true,
-            confirmButtonText: 'Save',
-            confirmButtonColor: '#2196F3',
-            cancelButtonColor: '#333333',
-            customClass: {
-                popup: 'rounded-2xl border border-white/10 shadow-2xl bg-black/90 backdrop-blur-xl',
-                htmlContainer: 'overflow-visible text-left',
-                confirmButton: 'rounded-lg px-6',
-                cancelButton: 'rounded-lg px-6'
-            },
-            preConfirm: () => {
-                return {
-                    title: document.getElementById('swal-title').value,
-                    icon: document.getElementById('swal-icon').value,
-                    description: document.getElementById('swal-desc').value,
-                };
-            }
-        }).then(async (result) => {
-            if (result.isConfirmed) {
-                const updated = [...services];
-                const updatedSvc = {
-                    ...svc,
-                    ...result.value,
-                    id: isEdit ? svc.id : Date.now()
-                };
-
-                if (isEdit) {
-                    updated[index] = updatedSvc;
-                } else {
-                    updated.unshift(updatedSvc);
-                }
-                setServices(updated);
-                await saveToFirebase(updated);
-                Swal.fire({ icon: 'success', title: 'Saved', text: 'Service saved successfully.', background: '#1a1a1a', color: '#fff', timer: 1000 });
-            }
-        });
+        if (isEdit) {
+            updated[modalState.index] = updatedSvc;
+        } else {
+            updated.unshift(updatedSvc);
+        }
+        setServices(updated);
+        await saveToFirebase(updated);
+        notify({ variant: 'success', title: 'Saved', description: 'Service saved successfully.' });
     };
 
     if (loading) return <div className="p-8 text-center text-text-muted"><i className="fas fa-spinner fa-spin text-2xl"></i> Loading...</div>;
@@ -207,6 +156,14 @@ export default function ServicesManager() {
                     <p className="text-sm">No services added yet.</p>
                 </div>
             )}
+
+            <ServiceFormDialog
+                open={modalState.open}
+                onClose={() => setModalState({ open: false, index: -1 })}
+                isEdit={modalState.index >= 0}
+                initialService={modalState.index >= 0 ? services[modalState.index] : null}
+                onSave={handleSaveService}
+            />
         </div>
     );
 }

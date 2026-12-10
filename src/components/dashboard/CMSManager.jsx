@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { signOut } from 'firebase/auth';
-import Swal from 'sweetalert2';
 import { initFirebase } from '../../lib/firebase';
+import { useDialog } from './dialogs/DialogContext';
 import AnalyticsManager from './managers/AnalyticsManager';
 import ProjectsManager from './managers/ProjectsManager';
 import HomeManager from './managers/HomeManager';
@@ -14,21 +14,19 @@ import ContactManager from './managers/ContactManager';
 export default function CMSManager({ user }) {
     const [activeTab, setActiveTab] = useState('analytics');
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const { confirm } = useDialog();
 
     const handleLogout = async () => {
-        const result = await Swal.fire({
+        const confirmed = await confirm({
             title: 'Logout?',
-            text: "Are you sure you want to end your session?",
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonColor: '#f44336',
-            cancelButtonColor: '#2196F3',
-            confirmButtonText: 'Logout',
-            background: '#1a1a1a',
-            color: '#fff'
+            description: 'Are you sure you want to end your session?',
+            confirmLabel: 'Logout',
+            cancelLabel: 'Stay Signed In',
+            variant: 'danger',
+            icon: 'fas fa-sign-out-alt',
         });
 
-        if (result.isConfirmed) {
+        if (confirmed) {
             const { auth } = await initFirebase();
             try {
                 await signOut(auth);

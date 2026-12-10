@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { initFirebase } from '../../../lib/firebase';
-import Swal from 'sweetalert2';
 import { UploadService } from '../../../lib/uploadService';
+import { useDialog } from '../dialogs/DialogContext';
 
 export default function HomeManager() {
+    const { alert, notify, showLoading, hideLoading } = useDialog();
     const [activeTab, setActiveTab] = useState('typewriter');
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -56,7 +57,7 @@ export default function HomeManager() {
                 });
             }
         } catch (error) {
-            Swal.fire({ icon: 'error', title: 'Load Failed', text: error.message, background: '#1a1a1a', color: '#fff' });
+            alert({ variant: 'error', title: 'Load Failed', description: error.message });
         } finally {
             setLoading(false);
         }
@@ -67,9 +68,9 @@ export default function HomeManager() {
         const { db } = await initFirebase();
         try {
             await setDoc(doc(db, "portfolio", "about"), { data: { typewriterTexts } }, { merge: true });
-            Swal.fire({ icon: 'success', title: 'Saved!', text: 'Typewriter texts updated.', background: '#1a1a1a', color: '#fff', timer: 1500 });
+            notify({ variant: 'success', title: 'Saved!', description: 'Typewriter texts updated.' });
         } catch (error) {
-            Swal.fire({ icon: 'error', title: 'Save Failed', text: error.message, background: '#1a1a1a', color: '#fff' });
+            alert({ variant: 'error', title: 'Save Failed', description: error.message });
         } finally {
             setSaving(false);
         }
@@ -80,9 +81,9 @@ export default function HomeManager() {
         const { db } = await initFirebase();
         try {
             await setDoc(doc(db, "portfolio", "social"), { data: social }, { merge: true });
-            Swal.fire({ icon: 'success', title: 'Saved!', text: 'Social links updated.', background: '#1a1a1a', color: '#fff', timer: 1500 });
+            notify({ variant: 'success', title: 'Saved!', description: 'Social links updated.' });
         } catch (error) {
-            Swal.fire({ icon: 'error', title: 'Save Failed', text: error.message, background: '#1a1a1a', color: '#fff' });
+            alert({ variant: 'error', title: 'Save Failed', description: error.message });
         } finally {
             setSaving(false);
         }
@@ -102,21 +103,20 @@ export default function HomeManager() {
             let finalPath = cv.path;
             const pendingFile = UploadService.getPendingFile('cv_upload');
             if (pendingFile) {
-                Swal.fire({
+                showLoading({
                     title: 'Uploading...',
-                    text: 'Uploading CV to Cloudinary...',
-                    allowOutsideClick: false,
-                    didOpen: () => Swal.showLoading(),
-                    background: '#1a1a1a', color: '#fff'
+                    description: 'Uploading CV to Cloudinary...',
                 });
                 finalPath = await UploadService.uploadPendingFile('cv_upload', 'portfolio');
                 setCv(prev => ({ ...prev, path: finalPath }));
             }
 
             await setDoc(doc(db, "portfolio", "cv"), { data: { ...cv, path: finalPath } }, { merge: true });
-            Swal.fire({ icon: 'success', title: 'Saved!', text: 'CV settings updated.', background: '#1a1a1a', color: '#fff', timer: 1500 });
+            hideLoading();
+            notify({ variant: 'success', title: 'Saved!', description: 'CV settings updated.' });
         } catch (error) {
-            Swal.fire({ icon: 'error', title: 'Save Failed', text: error.message, background: '#1a1a1a', color: '#fff' });
+            hideLoading();
+            alert({ variant: 'error', title: 'Save Failed', description: error.message });
         } finally {
             setSaving(false);
         }
@@ -138,14 +138,14 @@ export default function HomeManager() {
 
     const testCvDownload = () => {
         if (!cv.path) {
-            Swal.fire({ icon: 'error', title: 'Missing Path', text: 'Please enter a CV path first.', background: '#1a1a1a', color: '#fff' });
+            alert({ variant: 'error', title: 'Missing Path', description: 'Please enter a CV path first.' });
             return;
         }
         const link = document.createElement('a');
         link.href = cv.path.startsWith('http') ? cv.path : `/${cv.path}`;
         link.download = cv.filename || 'CV.pdf';
         link.click();
-        Swal.fire({ icon: 'success', title: 'Download Triggered', text: 'Your file download started.', backdrop: false, timer: 1500, background: '#1a1a1a', color: '#fff', showConfirmButton: false });
+        notify({ variant: 'success', title: 'Download Triggered', description: 'Your file download started.' });
     };
 
     if (loading) return <div className="p-8 text-center text-text-muted"><i className="fas fa-spinner fa-spin text-2xl"></i> Loading...</div>;

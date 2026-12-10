@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { doc, getDoc, updateDoc, setDoc } from 'firebase/firestore';
 import { initFirebase } from '../../../lib/firebase';
-import Swal from 'sweetalert2';
+import { useDialog } from '../dialogs/DialogContext';
 
 export default function ContactManager() {
+    const { alert, notify } = useDialog();
     const [contact, setContact] = useState({ address: '', phone: '', email: '' });
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -29,10 +30,7 @@ export default function ContactManager() {
             }
         } catch (error) {
             console.error("Error loading contact:", error);
-            Swal.fire({
-                icon: 'error', title: 'Load Failed', text: error.message,
-                background: '#1a1a1a', color: '#fff', confirmButtonColor: '#2196F3'
-            });
+            alert({ variant: 'error', title: 'Load Failed', description: error.message });
         } finally {
             setLoading(false);
         }
@@ -46,16 +44,10 @@ export default function ContactManager() {
             const docRef = doc(db, "portfolio", "contact");
             await setDoc(docRef, { data: contact }, { merge: true });
 
-            Swal.fire({
-                icon: 'success', title: 'Saved!', text: 'Contact info updated successfully.',
-                background: '#1a1a1a', color: '#fff', confirmButtonColor: '#2196F3', timer: 1500
-            });
+            notify({ variant: 'success', title: 'Saved!', description: 'Contact info updated successfully.' });
         } catch (error) {
             console.error("Error saving contact:", error);
-            Swal.fire({
-                icon: 'error', title: 'Save Failed', text: error.message,
-                background: '#1a1a1a', color: '#fff', confirmButtonColor: '#2196F3'
-            });
+            alert({ variant: 'error', title: 'Save Failed', description: error.message });
         } finally {
             setSaving(false);
         }
