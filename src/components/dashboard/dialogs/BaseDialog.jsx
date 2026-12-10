@@ -173,7 +173,7 @@ export default function BaseDialog({
                 aria-describedby={subtitle ? descId : undefined}
                 tabIndex={-1}
                 style={{ contain: 'layout style' }}
-                className={`relative z-10 w-full ${SIZE_CLASSES[size] || SIZE_CLASSES.md} flex flex-col max-h-[92dvh] sm:max-h-[88dvh] bg-[#0e1015] border border-white/12 rounded-t-[26px] sm:rounded-2xl shadow-[0_24px_70px_-12px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.06)] overflow-hidden outline-none transform-gpu will-change-[transform,opacity] transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`app-dialog-surface relative z-10 w-full ${SIZE_CLASSES[size] || SIZE_CLASSES.md} flex flex-col max-h-[92dvh] sm:max-h-[88dvh] bg-[#0e1015] border border-white/12 rounded-t-[26px] sm:rounded-2xl shadow-[0_24px_70px_-12px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.06)] overflow-hidden outline-none transform-gpu will-change-[transform,opacity] transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     visible
                         ? 'translate-y-0 sm:scale-100 opacity-100'
                         : 'translate-y-12 sm:translate-y-3 sm:scale-[0.97] opacity-0'
@@ -246,7 +246,7 @@ export default function BaseDialog({
 
                 {/* Sticky Footer */}
                 {footer && (
-                    <div className="px-5 sm:px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:py-4 border-t border-white/[0.08] bg-black/30 shrink-0">
+                    <div className="app-dialog-footer px-5 sm:px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:py-4 border-t border-white/[0.08] bg-black/30 shrink-0">
                         {footer}
                     </div>
                 )}

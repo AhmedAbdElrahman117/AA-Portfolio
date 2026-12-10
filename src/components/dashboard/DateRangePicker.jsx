@@ -227,9 +227,9 @@ export default function DateRangePicker({
                                     key={preset.id}
                                     type="button"
                                     onClick={() => handlePresetClick(preset)}
-                                    className={`whitespace-nowrap text-left px-3 py-2 rounded-xl text-xs font-medium transition-all duration-150 shrink-0 ${
+                                    className={`calendar-preset-btn whitespace-nowrap text-left px-3 py-2 rounded-xl text-xs font-medium transition-all duration-150 shrink-0 ${
                                         active
-                                            ? 'bg-gradient-to-r from-brand-light/25 to-brand-dark/25 text-white border border-brand-light/40 shadow-[0_0_12px_rgba(33,150,243,0.2)]'
+                                            ? 'calendar-preset-active bg-gradient-to-r from-brand-light/25 to-brand-dark/25 text-white border border-brand-light/40 shadow-[0_0_12px_rgba(33,150,243,0.2)]'
                                             : 'text-text-secondary hover:text-white hover:bg-white/[0.06] border border-transparent'
                                     }`}
                                 >
@@ -357,14 +357,14 @@ export default function DateRangePicker({
                                         }}
                                         aria-label={format(day, 'EEEE, MMMM d, yyyy')}
                                         aria-pressed={Boolean(isStart || isEnd)}
-                                        className={`w-10 h-10 sm:w-9 sm:h-9 rounded-xl text-xs font-medium flex items-center justify-center transition-all duration-150 relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${
+                                        className={`calendar-day-btn w-10 h-10 sm:w-9 sm:h-9 rounded-xl text-xs font-medium flex items-center justify-center transition-all duration-150 relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${
                                             isStart || isEnd
-                                                ? 'bg-gradient-to-br from-brand-light to-brand-dark text-white font-semibold shadow-[0_4px_14px_rgba(33,150,243,0.45)] scale-[1.03]'
+                                                ? 'calendar-day-selected keep-white bg-gradient-to-br from-brand-light to-brand-dark text-white font-semibold shadow-[0_4px_14px_rgba(33,150,243,0.45)] scale-[1.03]'
                                                 : isInRange
                                                 ? 'text-white hover:bg-brand-light/25'
                                                 : inCurrentMonth
                                                 ? 'text-white/90 hover:bg-white/[0.08]'
-                                                : 'text-white/25 hover:text-white/50 hover:bg-white/[0.04]'
+                                                : 'calendar-day-outside text-white/25 hover:text-white/50 hover:bg-white/[0.04]'
                                         } ${
                                             isTodayDate && !isStart && !isEnd
                                                 ? 'ring-1 ring-brand-light/60 text-brand-light font-semibold'
@@ -391,7 +391,7 @@ export default function DateRangePicker({
             </div>
 
             {/* Footer Summary & Actions */}
-            <div className="px-4 sm:px-5 pt-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:py-3.5 border-t border-white/[0.08] bg-black/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="calendar-popover-footer px-4 sm:px-5 pt-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:py-3.5 border-t border-white/[0.08] bg-black/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-xs min-w-0">
                     {draftStart ? (
                         <>
@@ -495,7 +495,7 @@ export default function DateRangePicker({
                 <div
                     role="dialog"
                     aria-label="Filter visits by date range"
-                    className="absolute right-0 top-[calc(100%+10px)] z-50 rounded-2xl bg-[#0e1015] border border-white/12 shadow-[0_24px_70px_-12px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.06)] overflow-hidden transform-gpu will-change-[transform,opacity] animate-toastIn"
+                    className="calendar-popover-surface absolute right-0 top-[calc(100%+10px)] z-50 rounded-2xl bg-[#0e1015] border border-white/12 shadow-[0_24px_70px_-12px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.06)] overflow-hidden transform-gpu will-change-[transform,opacity] animate-toastIn"
                 >
                     {pickerContent}
                 </div>
@@ -515,7 +515,7 @@ export default function DateRangePicker({
                             role="dialog"
                             aria-modal="true"
                             aria-label="Filter visits by date range"
-                            className="relative z-10 w-full max-h-[92dvh] flex flex-col bg-[#0e1015] border-t border-x border-white/12 rounded-t-[26px] shadow-[0_-20px_60px_rgba(0,0,0,0.9)] overflow-hidden transform-gpu will-change-[transform,opacity] animate-slideUp"
+                            className="calendar-popover-surface relative z-10 w-full max-h-[92dvh] flex flex-col bg-[#0e1015] border-t border-x border-white/12 rounded-t-[26px] shadow-[0_-20px_60px_rgba(0,0,0,0.9)] overflow-hidden transform-gpu will-change-[transform,opacity] animate-slideUp"
                         >
                             {pickerContent}
                         </div>

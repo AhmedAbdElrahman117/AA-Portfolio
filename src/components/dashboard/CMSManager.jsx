@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { initSupabase } from '../../lib/supabase';
 import { useDialog } from './dialogs/DialogContext';
+import ThemeToggle from './ThemeToggle';
 import AnalyticsManager from './managers/AnalyticsManager';
 import ProjectsManager from './managers/ProjectsManager';
 import HomeManager from './managers/HomeManager';
@@ -47,30 +48,41 @@ export default function CMSManager({ user }) {
     ];
 
     return (
-        <div className="min-h-screen bg-primary text-text-primary flex overflow-hidden font-sans relative">
+        <div className="dashboard-root h-[100dvh] w-full bg-primary text-text-primary flex overflow-hidden font-sans relative">
             {/* Mobile Sidebar Overlay */}
             {isSidebarOpen && (
                 <div
-                    className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 md:hidden animate-fadeIn"
+                    className="fixed inset-0 bg-black/50 z-40 md:hidden animate-fadeIn"
                     onClick={() => setIsSidebarOpen(false)}
                 ></div>
             )}
 
-            {/* Sidebar */}
-            <aside className={`fixed md:relative top-0 left-0 h-full w-[260px] bg-[#0a0a0a] border-r border-white/10 flex flex-col z-50 transform transition-transform duration-300 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
-                <div className="h-[70px] flex items-center justify-between md:justify-center gap-3 px-lg border-b border-white/10">
-                    <div className="flex items-center gap-3">
-                        <div className="flex gap-1 animate-scaleIn">
-                            <span className="text-3xl font-bold bg-gradient-to-br from-brand-light to-brand-dark bg-clip-text text-transparent">A</span>
-                            <span className="text-3xl font-bold bg-gradient-to-br from-brand-light to-brand-dark bg-clip-text text-transparent transform translate-y-1">A</span>
+            {/* Full-Height Sidebar — Collapsed Icon Rail on md+, Expands Smoothly ONLY on Hover */}
+            <aside
+                className={`dashboard-sidebar group/sidebar fixed inset-y-0 left-0 h-[100dvh] w-[260px] md:w-[76px] md:hover:w-[260px] bg-[#0a0a0a] border-r border-white/10 flex flex-col z-50 overflow-hidden transition-[width,transform,box-shadow] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] md:hover:shadow-[12px_0_40px_rgba(0,0,0,0.35)] ${
+                    isSidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+                }`}
+            >
+                <div className="h-[70px] shrink-0 flex items-center justify-between px-4 border-b border-white/10 overflow-hidden">
+                    <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-[44px] flex items-center justify-center gap-0.5 shrink-0 animate-scaleIn">
+                            <span className="text-3xl font-bold bg-gradient-to-br from-brand-light to-brand-dark bg-clip-text text-transparent leading-none">A</span>
+                            <span className="text-3xl font-bold bg-gradient-to-br from-brand-light to-brand-dark bg-clip-text text-transparent leading-none transform translate-y-1">A</span>
                         </div>
-                        <span className="text-lg font-semibold text-white tracking-wide">Dashboard</span>
+                        <span className="text-lg font-semibold text-white tracking-wide whitespace-nowrap md:opacity-0 md:group-hover/sidebar:opacity-100 transition-opacity duration-200">
+                            Dashboard
+                        </span>
                     </div>
-                    <button className="md:hidden text-white/70 hover:text-white" onClick={() => setIsSidebarOpen(false)}>
+                    <button
+                        className="md:hidden text-white/70 hover:text-white p-1.5"
+                        onClick={() => setIsSidebarOpen(false)}
+                        aria-label="Close navigation"
+                    >
                         <i className="fas fa-times text-xl"></i>
                     </button>
                 </div>
-                <nav className="flex-1 overflow-y-auto py-md px-3">
+
+                <nav className="flex-1 overflow-y-auto overflow-x-hidden py-md px-2.5 dialog-scroll">
                     <ul className="flex flex-col gap-1">
                         {navItems.map(item => {
                             const isActive = activeTab === item.id;
@@ -79,36 +91,62 @@ export default function CMSManager({ user }) {
                                     <button
                                         onClick={() => {
                                             setActiveTab(item.id);
-                                            // Close sidebar automatically on mobile after specific navigation
                                             if (window.innerWidth < 768) {
                                                 setIsSidebarOpen(false);
                                             }
                                         }}
-                                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all duration-300 ${isActive ? 'bg-gradient-to-r from-brand-light/20 to-brand-dark/20 text-white border-l-4 border-brand-light' : 'text-text-muted hover:bg-white/5 hover:text-white border-l-4 border-transparent'}`}
+                                        title={item.label}
+                                        className={`w-full flex items-center gap-3.5 px-3 py-3 rounded-lg font-medium transition-colors duration-200 overflow-hidden whitespace-nowrap ${
+                                            isActive
+                                                ? 'nav-tab-active bg-gradient-to-r from-brand-light/20 to-brand-dark/20 text-white border-l-4 border-brand-light'
+                                                : 'text-text-muted hover:bg-white/5 hover:text-white border-l-4 border-transparent'
+                                        }`}
                                     >
-                                        <div className="w-6 flex justify-center"><i className={`fas ${item.icon} ${isActive ? 'text-brand-light drop-shadow-[0_0_8px_rgba(33,150,243,0.8)]' : ''}`}></i></div>
-                                        {item.label}
+                                        <div className="w-6 shrink-0 flex justify-center">
+                                            <i className={`fas ${item.icon} ${isActive ? 'text-brand-light drop-shadow-[0_0_8px_rgba(33,150,243,0.8)]' : ''}`}></i>
+                                        </div>
+                                        <span className="md:opacity-0 md:group-hover/sidebar:opacity-100 transition-opacity duration-200 truncate">
+                                            {item.label}
+                                        </span>
                                     </button>
                                 </li>
                             );
                         })}
                     </ul>
                 </nav>
-                <div className="p-4 border-t border-white/10 flex flex-col gap-2">
-                    <a href="/" target="_blank" className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-white/10 text-text-primary hover:bg-white/5 hover:border-brand-light transition-all duration-300 font-medium text-sm">
-                        <i className="fas fa-external-link-alt"></i> View Portfolio
+
+                <div className="p-3 border-t border-white/10 flex flex-col gap-2 shrink-0 overflow-hidden">
+                    <a
+                        href={import.meta.env.BASE_URL || '/'}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="View Portfolio"
+                        className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg border border-white/10 text-text-primary hover:bg-white/5 hover:border-brand-light transition-colors duration-200 font-medium text-sm whitespace-nowrap overflow-hidden"
+                    >
+                        <div className="w-5 shrink-0 flex justify-center">
+                            <i className="fas fa-external-link-alt"></i>
+                        </div>
+                        <span className="md:opacity-0 md:group-hover/sidebar:opacity-100 transition-opacity duration-200">
+                            View Portfolio
+                        </span>
                     </a>
                     <button
                         onClick={handleLogout}
-                        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-red-500 text-white hover:bg-red-600 shadow-[0_4px_10px_rgba(244,67,54,0.3)] hover:shadow-[0_6px_15px_rgba(244,67,54,0.5)] transition-all duration-300 font-medium text-sm"
+                        title="Logout"
+                        className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg bg-red-500 text-white hover:bg-red-600 shadow-[0_4px_10px_rgba(244,67,54,0.3)] hover:shadow-[0_6px_15px_rgba(244,67,54,0.5)] transition-colors duration-200 font-medium text-sm whitespace-nowrap overflow-hidden"
                     >
-                        <i className="fas fa-sign-out-alt"></i> Logout
+                        <div className="w-5 shrink-0 flex justify-center">
+                            <i className="fas fa-sign-out-alt"></i>
+                        </div>
+                        <span className="md:opacity-0 md:group-hover/sidebar:opacity-100 transition-opacity duration-200">
+                            Logout
+                        </span>
                     </button>
                 </div>
             </aside>
 
-            {/* Main Content */}
-            <main className="flex-1 flex flex-col h-[100dvh] relative bg-primary w-full max-w-full overflow-x-hidden">
+            {/* Main Content (offset by collapsed 76px rail on md+ so hover expansion never shifts layout) */}
+            <main className="flex-1 md:pl-[76px] flex flex-col h-[100dvh] relative bg-primary w-full max-w-full overflow-x-hidden">
                 {/* Background ambient glow (zero-blur radial gradient for smooth 60fps dialogs & scrolling) */}
                 <div
                     className="absolute top-[-180px] left-[16%] w-[620px] h-[620px] rounded-full pointer-events-none"
@@ -116,9 +154,9 @@ export default function CMSManager({ user }) {
                     aria-hidden="true"
                 ></div>
 
-                <header className="h-[70px] bg-primary/80 backdrop-blur-xl border-b border-white/10 flex justify-between items-center px-4 md:px-lg sticky top-0 z-30">
-                    <div className="md:hidden flex items-center gap-4">
-                        <button className="text-white text-xl p-2" onClick={() => setIsSidebarOpen(true)}>
+                <header className="dashboard-header h-[70px] bg-primary/80 backdrop-blur-xl border-b border-white/10 flex justify-between items-center px-4 md:px-lg sticky top-0 z-30">
+                    <div className="md:hidden flex items-center gap-3">
+                        <button className="text-white text-xl p-2" onClick={() => setIsSidebarOpen(true)} aria-label="Open navigation">
                             <i className="fas fa-bars"></i>
                         </button>
                         <span className="font-bold text-lg capitalize">{activeTab}</span>
@@ -126,9 +164,10 @@ export default function CMSManager({ user }) {
                     <div className="hidden md:block">
                         <h2 className="text-xl font-semibold m-0 text-white capitalize">{activeTab} Management</h2>
                     </div>
-                    <div className="flex items-center gap-4">
-                        <span className="text-sm text-text-muted">Welcome, <span className="text-brand-light font-medium">{user.email.split('@')[0]}</span></span>
-                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-brand-light to-brand-dark flex items-center justify-center shadow-glow border border-white/20">
+                    <div className="flex items-center gap-3 sm:gap-4">
+                        <ThemeToggle />
+                        <span className="hidden sm:inline text-sm text-text-muted">Welcome, <span className="text-brand-light font-medium">{user.email.split('@')[0]}</span></span>
+                        <div className="keep-white w-8 h-8 rounded-full bg-gradient-to-br from-brand-light to-brand-dark flex items-center justify-center shadow-glow border border-white/20 shrink-0">
                             <i className="fas fa-user text-white text-xs"></i>
                         </div>
                     </div>

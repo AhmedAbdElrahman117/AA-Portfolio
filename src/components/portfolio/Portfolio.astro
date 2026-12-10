@@ -809,6 +809,11 @@ import SectionHeader from "../common/SectionHeader.astro";
 
         if (!modal || !modalContent || !modalBody || !closeBtn) return;
 
+        // Hoist modal to document.body so it sits cleanly above the fixed #navbar stacking context
+        if (modal.parentElement !== document.body) {
+            document.body.appendChild(modal);
+        }
+
         let closeTimer = 0;
 
         const openModal = (project: Project) => {
@@ -838,7 +843,7 @@ import SectionHeader from "../common/SectionHeader.astro";
                             fetchpriority="high"
                             decoding="async"
                         >
-                        <div class="absolute inset-0 bg-gradient-to-t from-[#0e1015]/80 via-transparent to-transparent pointer-events-none"></div>
+                        <div class="modal-hero-vignette absolute inset-0 bg-gradient-to-t from-[#0e1015]/80 via-transparent to-transparent pointer-events-none"></div>
                     </div>
 
                     <!-- Technologies -->

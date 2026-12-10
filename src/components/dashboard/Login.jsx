@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { initSupabase } from '../../lib/supabase';
 import { useDialog } from './dialogs/DialogContext';
+import ThemeToggle from './ThemeToggle';
 
 export default function Login() {
     const [email, setEmail] = useState('');
@@ -61,7 +62,11 @@ export default function Login() {
     };
 
     return (
-        <div className="min-h-screen bg-primary flex items-center justify-center p-md relative overflow-hidden">
+        <div className="dashboard-login min-h-screen bg-primary flex items-center justify-center p-md relative overflow-hidden">
+            {/* Theme toggle in top-right corner */}
+            <div className="fixed top-4 right-4 z-20">
+                <ThemeToggle />
+            </div>
             {/* Ambient background glow (zero-blur radial gradients for low GPU overhead) */}
             <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
                 <div

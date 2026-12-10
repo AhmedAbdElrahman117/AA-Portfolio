@@ -290,7 +290,7 @@ export function DialogProvider({ children }) {
                                 <div
                                     key={toast.id}
                                     role="status"
-                                    className={`pointer-events-auto relative overflow-hidden rounded-2xl bg-[#11131a]/95 backdrop-blur-xl border ${style.border} shadow-[0_16px_40px_-8px_rgba(0,0,0,0.75)] px-4 py-3.5 flex items-start gap-3 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                                    className={`app-toast-card pointer-events-auto relative overflow-hidden rounded-2xl bg-[#11131a]/95 backdrop-blur-xl border ${style.border} shadow-[0_16px_40px_-8px_rgba(0,0,0,0.75)] px-4 py-3.5 flex items-start gap-3 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                                         toast.exiting
                                             ? 'opacity-0 -translate-y-2 sm:translate-y-0 sm:translate-x-4 scale-95'
                                             : 'opacity-100 translate-y-0 sm:translate-x-0 scale-100 animate-toastIn'

@@ -20,7 +20,23 @@ const base = import.meta.env.BASE_URL.endsWith("/")
             content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
         />
         <meta name="description" content={description} />
+        <meta name="theme-color" content="#000000" />
         <title>{title}</title>
+        <script is:inline>
+            (function () {
+                try {
+                    var t = localStorage.getItem('aa-theme');
+                    if (t !== 'light' && t !== 'dark') {
+                        t = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+                        localStorage.setItem('aa-theme', t);
+                    }
+                    document.documentElement.dataset.theme = t;
+                    document.documentElement.style.colorScheme = t;
+                    var m = document.querySelector('meta[name="theme-color"]');
+                    if (m) m.setAttribute('content', t === 'light' ? '#f8fafc' : '#000000');
+                } catch (e) {}
+            })();
+        </script>
 
         {/* Favicon */}
         <link rel="icon" type="image/png" href={`${base}icons/portfolio.png`} />
