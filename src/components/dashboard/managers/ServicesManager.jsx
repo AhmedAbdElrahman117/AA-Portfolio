@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { initFirebase } from '../../../lib/firebase';
+import { getPortfolioSection, upsertPortfolioSection } from '../../../lib/supabase';
 import DraggableList from '../DraggableList';
 import { useDialog } from '../dialogs/DialogContext';
 import ServiceFormDialog from '../dialogs/ServiceFormDialog';
@@ -18,14 +17,9 @@ export default function ServicesManager() {
     }, []);
 
     const loadServices = async () => {
-        const { db } = await initFirebase();
-        if (!db) return;
-
         try {
-            const docRef = doc(db, "portfolio", "services");
-            const docSnap = await getDoc(docRef);
-            if (docSnap.exists()) {
-                const fsData = docSnap.data().data || docSnap.data();
+            const fsData = await getPortfolioSection('services');
+            if (fsData) {
                 if (Array.isArray(fsData)) {
                     setServices(fsData);
                 } else if (fsData.services) {
@@ -42,11 +36,9 @@ export default function ServicesManager() {
         }
     };
 
-    const saveToFirebase = async (updatedServices) => {
-        const { db } = await initFirebase();
+    const saveServices = async (updatedServices) => {
         try {
-            const docRef = doc(db, "portfolio", "services");
-            await setDoc(docRef, { data: updatedServices }, { merge: true });
+            await upsertPortfolioSection('services', updatedServices);
         } catch (error) {
             console.error("Error saving services:", error);
             alert({ variant: 'error', title: 'Save Failed', description: error.message });
@@ -60,7 +52,7 @@ export default function ServicesManager() {
 
     const saveOrder = async () => {
         setSaving(true);
-        await saveToFirebase(services);
+        await saveServices(services);
         setOrderChanged(false);
         setSaving(false);
         notify({ variant: 'success', title: 'Order Saved', description: 'Service order updated.' });
@@ -79,7 +71,7 @@ export default function ServicesManager() {
             const updated = [...services];
             updated.splice(index, 1);
             setServices(updated);
-            await saveToFirebase(updated);
+            await saveServices(updated);
             notify({ variant: 'success', title: 'Deleted', description: 'Service removed successfully.' });
         }
     };
@@ -104,7 +96,7 @@ export default function ServicesManager() {
             updated.unshift(updatedSvc);
         }
         setServices(updated);
-        await saveToFirebase(updated);
+        await saveServices(updated);
         notify({ variant: 'success', title: 'Saved', description: 'Service saved successfully.' });
     };
 

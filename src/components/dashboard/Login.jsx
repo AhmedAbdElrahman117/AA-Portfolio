@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { signInWithEmailAndPassword } from 'firebase/auth';
-import { initFirebase } from '../../lib/firebase';
+import { initSupabase } from '../../lib/supabase';
 import { useDialog } from './dialogs/DialogContext';
 
 export default function Login() {
@@ -32,17 +31,20 @@ export default function Login() {
         }
 
         setLoading(true);
-        const { auth } = await initFirebase();
+        const supabase = await initSupabase();
 
         try {
-            await signInWithEmailAndPassword(auth, email, password);
+            if (!supabase) throw new Error('Supabase client is not initialized.');
+            const { error } = await supabase.auth.signInWithPassword({ email, password });
+            if (error) throw error;
+
             notify({
                 variant: 'success',
                 title: 'Login Successful',
                 description: 'Welcome back to the dashboard!',
                 duration: 2000,
             });
-            // State will be handled by the parent App component (onAuthStateChanged)
+            // State will be handled by the parent App component (onAuthStateChange)
         } catch (error) {
             console.error("Login mapping error", error);
             let message = error.message || 'Invalid email or password.';
@@ -51,7 +53,7 @@ export default function Login() {
                 variant: 'error',
                 title: 'Login Failed',
                 description: message,
-                footer: `Error code: ${error.code || 'Unknown'}`,
+                footer: `Error code: ${error.code || error.status || 'Unknown'}`,
             });
         } finally {
             setLoading(false);

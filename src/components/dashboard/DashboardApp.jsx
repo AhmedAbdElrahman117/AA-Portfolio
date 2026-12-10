@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { onAuthStateChanged } from 'firebase/auth';
-import { initFirebase } from '../../lib/firebase';
+import { initSupabase } from '../../lib/supabase';
 import Login from './Login';
 import CMSManager from './CMSManager';
 import { ErrorBoundary } from './ErrorBoundary';
@@ -11,25 +10,36 @@ export default function DashboardApp() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        let unsubscribe;
+        let subscription;
+        let active = true;
 
         const setupAuth = async () => {
-            const { auth } = await initFirebase();
-            if (!auth) {
-                setLoading(false);
+            const supabase = await initSupabase();
+            if (!supabase) {
+                if (active) setLoading(false);
                 return;
             }
 
-            unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-                setUser(currentUser);
+            const { data: { session } } = await supabase.auth.getSession();
+            if (active) {
+                setUser(session?.user ?? null);
                 setLoading(false);
+            }
+
+            const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+                if (active) {
+                    setUser(nextSession?.user ?? null);
+                    setLoading(false);
+                }
             });
+            subscription = data?.subscription;
         };
 
         setupAuth();
 
         return () => {
-            if (unsubscribe) unsubscribe();
+            active = false;
+            if (subscription) subscription.unsubscribe();
         };
     }, []);
 

@@ -21,7 +21,7 @@ import SectionHeader from '../common/SectionHeader.astro';
 </div>
 
 <script>
-    import { getPortfolioData } from '../../lib/firebase';
+    import { getPortfolioData } from '../../lib/supabase';
 
     async function loadCertificates() {
         const data = await getPortfolioData();

@@ -1,33 +1,12 @@
-// src/lib/firebase.js
-// PERF: Firebase modules are lazy-loaded via dynamic import()
-// to keep them out of the critical rendering path (~200KB saved).
-let _initializeApp, _getFirestore, _doc, _getDoc, _getAuth;
-let _firebaseLoaded = false;
+// src/lib/supabase.js
+// PERF: @supabase/supabase-js is lazy-loaded via dynamic import()
+// to keep it out of the critical rendering path.
 
-async function loadFirebaseModules() {
-    if (_firebaseLoaded) return;
-    const [appModule, firestoreModule, authModule] = await Promise.all([
-        import('firebase/app'),
-        import('firebase/firestore'),
-        import('firebase/auth'),
-    ]);
-    _initializeApp = appModule.initializeApp;
-    _getFirestore = firestoreModule.getFirestore;
-    _doc = firestoreModule.doc;
-    _getDoc = firestoreModule.getDoc;
-    _getAuth = authModule.getAuth;
-    _firebaseLoaded = true;
-}
+export const SUPABASE_URL =
+    import.meta.env.PUBLIC_SUPABASE_URL || 'https://jjsrjotgxhuzzhwjrspc.supabase.co';
 
-const firebaseConfig = {
-    apiKey: "AIzaSyC1Hr7L6yp27w6E9wInccgpPFMSSrBRvwE",
-    authDomain: "portfolio-e911a.firebaseapp.com",
-    projectId: "portfolio-e911a",
-    storageBucket: "portfolio-e911a.firebasestorage.app",
-    messagingSenderId: "16738302709",
-    appId: "1:16738302709:web:3a17868a9bbfa3ba0563bc",
-    measurementId: "G-4HJNGVNDS5"
-};
+export const SUPABASE_PUBLISHABLE_KEY =
+    import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_PyFJ9vthvGm52ROz6ImoYg_FDO_Uc6r';
 
 const defaultData = {
     social: {
@@ -105,30 +84,70 @@ Whether working independently or collaborating with a team, I bring dedication, 
     ]
 };
 
-let app, db, auth;
+let supabaseClient = null;
 let cachedData = null;
 let isLoaded = false;
 let _initPromise = null;
 let _fetchPromise = null;
 
-export async function initFirebase() {
-    if (app) return { db, auth };
+export async function initSupabase() {
+    if (supabaseClient) return supabaseClient;
     if (!_initPromise) {
         _initPromise = (async () => {
             try {
-                await loadFirebaseModules();
-                app = _initializeApp(firebaseConfig);
-                db = _getFirestore(app);
-                auth = _getAuth(app);
-                // Default load
+                const { createClient } = await import('@supabase/supabase-js');
+                supabaseClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+                    auth: {
+                        persistSession: true,
+                        autoRefreshToken: true,
+                        detectSessionInUrl: false,
+                    },
+                });
                 cachedData = { ...defaultData };
             } catch (error) {
-                console.error("Firebase init failed:", error);
+                console.error('Supabase init failed:', error);
             }
         })();
     }
     await _initPromise;
-    return { db, auth };
+    return supabaseClient;
+}
+
+export async function getPortfolioSection(key) {
+    const supabase = await initSupabase();
+    if (!supabase) return null;
+
+    const { data, error } = await supabase
+        .from('portfolio_sections')
+        .select('data')
+        .eq('key', key)
+        .maybeSingle();
+
+    if (error) throw error;
+    return data ? data.data : null;
+}
+
+export async function upsertPortfolioSection(key, payload, { merge = false } = {}) {
+    const supabase = await initSupabase();
+    if (!supabase) throw new Error('Supabase client not initialized');
+
+    let finalData = payload;
+    if (merge && payload && typeof payload === 'object' && !Array.isArray(payload)) {
+        const existing = await getPortfolioSection(key);
+        if (existing && typeof existing === 'object' && !Array.isArray(existing)) {
+            finalData = { ...existing, ...payload };
+        }
+    }
+
+    const { error } = await supabase
+        .from('portfolio_sections')
+        .upsert(
+            { key, data: finalData, updated_at: new Date().toISOString() },
+            { onConflict: 'key' }
+        );
+
+    if (error) throw error;
+    return finalData;
 }
 
 export async function getPortfolioData() {
@@ -136,39 +155,30 @@ export async function getPortfolioData() {
     if (_fetchPromise) return _fetchPromise;
 
     _fetchPromise = (async () => {
-        // For this migration, we'll rely on default data first, and fetch from Firestore
-        // Because this module is loaded client side.
-        const { db: database } = await initFirebase();
-        if (!database) return defaultData;
+        const supabase = await initSupabase();
+        if (!supabase) return defaultData;
 
         try {
-            const collections = [
-                'social', 'about', 'cv', 'techSkills', 'softSkills',
-                'langSkills', 'projects', 'certificates', 'services', 'contact'
-            ];
+            const { data: rows, error } = await supabase
+                .from('portfolio_sections')
+                .select('key, data');
 
-            const fetchPromises = collections.map(docName => _getDoc(_doc(database, "portfolio", docName)));
-            const snapshots = await Promise.all(fetchPromises);
+            if (error) throw error;
 
-            const firebaseData = {};
-
-            snapshots.forEach((snap, index) => {
-                const docName = collections[index];
-                if (snap.exists()) {
-                    const docData = snap.data();
-                    if (docData && docData.data !== undefined) {
-                        firebaseData[docName] = docData.data;
-                    } else {
-                        firebaseData[docName] = docData;
+            const remoteData = {};
+            if (Array.isArray(rows)) {
+                rows.forEach((row) => {
+                    if (row && row.key) {
+                        remoteData[row.key] = row.data;
                     }
-                }
-            });
+                });
+            }
 
             cachedData = { ...defaultData };
 
-            // Normalize Firebase data to match our rendering schema without losing default stats, etc.
-            for (const [key, value] of Object.entries(firebaseData)) {
-                if (key === 'about') {
+            // Normalize Supabase JSONB data to match the portfolio rendering schema
+            for (const [key, value] of Object.entries(remoteData)) {
+                if (key === 'about' && value && typeof value === 'object') {
                     cachedData.about = { ...defaultData.about, ...value };
                     if (value.profileImage) cachedData.about.image = value.profileImage;
                     if (value.paragraphs && Array.isArray(value.paragraphs)) {
@@ -176,25 +186,21 @@ export async function getPortfolioData() {
                     }
                     if (value.fullName) cachedData.about.title = value.fullName;
                 } else if (key === 'projects' && Array.isArray(value)) {
-                    cachedData.projects = value.map(p => ({
+                    cachedData.projects = value.map((p) => ({
                         ...p,
                         tags: p.technologies || p.tags || [],
-                        details: p.details || p.description
+                        details: p.details || p.description,
                     }));
                 } else if (Array.isArray(value)) {
-                    // Fully overwrite arrays
                     cachedData[key] = value;
                 } else if (typeof value === 'object' && value !== null) {
-                    // Merge nested objects
                     cachedData[key] = { ...defaultData[key], ...value };
                 } else {
                     cachedData[key] = value;
                 }
             }
-
         } catch (e) {
-            console.error("Error fetching data:", e);
-            // Fallback already assigned
+            console.error('Error fetching portfolio data from Supabase:', e);
         }
 
         isLoaded = true;
@@ -204,4 +210,3 @@ export async function getPortfolioData() {
 
     return _fetchPromise;
 }
-

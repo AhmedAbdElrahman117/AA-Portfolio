@@ -204,7 +204,7 @@ import SectionHeader from "../common/SectionHeader.astro";
 </section>
 
 <script>
-    import { getPortfolioData } from "../../lib/firebase";
+    import { getPortfolioData } from "../../lib/supabase";
 
     async function loadContact() {
         const data = await getPortfolioData();

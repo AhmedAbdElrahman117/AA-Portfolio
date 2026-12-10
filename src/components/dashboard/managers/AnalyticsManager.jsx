@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { collection, query, orderBy, onSnapshot, where } from 'firebase/firestore';
-import { initFirebase } from '../../../lib/firebase';
+import { initSupabase } from '../../../lib/supabase';
 import DateRangePicker from '../DateRangePicker';
 
 export default function AnalyticsManager() {
@@ -19,79 +18,156 @@ export default function AnalyticsManager() {
     const ITEMS_PER_PAGE = 20;
 
     useEffect(() => {
-        let unsubUpdates = () => { };
-        let unsubVisits = () => { };
+        let supabaseRef = null;
+        let visitorsChannel = null;
+        let sessionsChannel = null;
+        let cancelled = false;
+
+        const formatYMD = (d) => {
+            const tzOffset = d.getTimezoneOffset() * 60000;
+            return new Date(d.getTime() - tzOffset).toISOString().split('T')[0];
+        };
+
+        const rangeStartIso = filterActive && startDate && endDate ? `${formatYMD(startDate)}T00:00:00.000Z` : null;
+        const rangeEndIso = filterActive && startDate && endDate ? `${formatYMD(endDate)}T23:59:59.999Z` : null;
+
+        const matchesDateRange = (timestamp) => {
+            if (!rangeStartIso || !rangeEndIso) return true;
+            if (!timestamp) return false;
+            const ts = new Date(timestamp).getTime();
+            return ts >= new Date(rangeStartIso).getTime() && ts <= new Date(rangeEndIso).getTime();
+        };
 
         const subscribeToVisits = async () => {
             setLoading(true);
-            const { db } = await initFirebase();
-            if (!db) return;
+            const supabase = await initSupabase();
+            if (!supabase || cancelled) return;
+            supabaseRef = supabase;
 
-            let durationMap = {};
+            const durationMap = {};
 
-            // Subscribe to session updates
-            const updatesQuery = query(collection(db, 'session_updates'));
-            unsubUpdates = onSnapshot(updatesQuery, (snapshot) => {
-                durationMap = {};
-                snapshot.docs.forEach(d => {
-                    const data = d.data();
-                    if (data.visitorId) {
-                        const existing = durationMap[data.visitorId] || 0;
-                        durationMap[data.visitorId] = Math.max(existing, data.duration || 0);
-                    }
-                });
-
-                // If visits are already loaded, trigger a re-merge
-                setVisits(prevVisits => {
-                    if (prevVisits.length === 0) return prevVisits;
-                    return prevVisits.map(visit => ({
-                        ...visit,
-                        duration: durationMap[visit.id] || visit.duration || 0
-                    }));
-                });
-            }, (error) => {
-                console.error("Error subscribing to session updates:", error);
+            const normalizeVisit = (row) => ({
+                ...row,
+                deviceType: row.device_type || row.deviceType,
+                userAgent: row.user_agent || row.userAgent,
+                duration: Math.max(durationMap[row.id] || 0, row.duration || 0),
             });
 
-            // Subscribe to visitors
-            let baseQuery = collection(db, 'visitors');
-            let qConstraints = [];
+            try {
+                // 1. Fetch initial session_updates + visitors in parallel
+                let visitorsQuery = supabase
+                    .from('visitors')
+                    .select('*')
+                    .order('timestamp', { ascending: false });
 
-            if (filterActive && startDate && endDate) {
-                // Ensure date string comparison works accurately
-                const formatYMD = (d) => {
-                    const tzOffset = d.getTimezoneOffset() * 60000;
-                    return new Date(d.getTime() - tzOffset).toISOString().split('T')[0];
-                };
-                qConstraints.push(where('timestamp', '>=', formatYMD(startDate) + 'T00:00:00'));
-                qConstraints.push(where('timestamp', '<=', formatYMD(endDate) + 'T23:59:59.999Z'));
+                if (rangeStartIso && rangeEndIso) {
+                    visitorsQuery = visitorsQuery
+                        .gte('timestamp', rangeStartIso)
+                        .lte('timestamp', rangeEndIso);
+                }
+
+                const [updatesRes, visitsRes] = await Promise.all([
+                    supabase.from('session_updates').select('visitor_id, duration'),
+                    visitorsQuery,
+                ]);
+
+                if (cancelled) return;
+
+                if (updatesRes.error) {
+                    console.error('Error loading session updates:', updatesRes.error);
+                } else if (Array.isArray(updatesRes.data)) {
+                    updatesRes.data.forEach((row) => {
+                        if (row.visitor_id) {
+                            const existing = durationMap[row.visitor_id] || 0;
+                            durationMap[row.visitor_id] = Math.max(existing, row.duration || 0);
+                        }
+                    });
+                }
+
+                if (visitsRes.error) {
+                    console.error('Error loading visitors:', visitsRes.error);
+                } else if (Array.isArray(visitsRes.data)) {
+                    setVisits(visitsRes.data.map(normalizeVisit));
+                }
+            } catch (error) {
+                console.error('Error initializing analytics streams:', error);
+            } finally {
+                if (!cancelled) setLoading(false);
             }
 
-            qConstraints.push(orderBy('timestamp', 'desc'));
-            const visitsQuery = query(baseQuery, ...qConstraints);
+            if (cancelled) return;
 
-            unsubVisits = onSnapshot(visitsQuery, (snapshot) => {
-                const newVisits = snapshot.docs.map(d => {
-                    const data = d.data();
-                    return {
-                        id: d.id,
-                        ...data,
-                        duration: durationMap[d.id] || data.duration || 0
-                    };
-                });
-                setVisits(newVisits);
-                setLoading(false);
-            }, (error) => {
-                console.error("Error subscribing to visitors:", error);
-                setLoading(false);
-            });
+            // 2. Real-time stream for session_updates
+            sessionsChannel = supabase
+                .channel(`analytics-sessions-${filterTrigger}`)
+                .on(
+                    'postgres_changes',
+                    { event: '*', schema: 'public', table: 'session_updates' },
+                    (payload) => {
+                        const row = payload.new;
+                        if (!row || !row.visitor_id) return;
+                        const existing = durationMap[row.visitor_id] || 0;
+                        const nextDuration = Math.max(existing, row.duration || 0);
+                        durationMap[row.visitor_id] = nextDuration;
+
+                        setVisits((prevVisits) =>
+                            prevVisits.map((visit) =>
+                                visit.id === row.visitor_id
+                                    ? { ...visit, duration: Math.max(visit.duration || 0, nextDuration) }
+                                    : visit
+                            )
+                        );
+                    }
+                )
+                .subscribe();
+
+            // 3. Real-time stream for visitors
+            visitorsChannel = supabase
+                .channel(`analytics-visitors-${filterTrigger}`)
+                .on(
+                    'postgres_changes',
+                    { event: '*', schema: 'public', table: 'visitors' },
+                    (payload) => {
+                        if (payload.eventType === 'INSERT' && payload.new) {
+                            if (!matchesDateRange(payload.new.timestamp)) return;
+                            const nextRow = normalizeVisit(payload.new);
+                            setVisits((prevVisits) => {
+                                if (prevVisits.some((v) => v.id === nextRow.id)) return prevVisits;
+                                return [nextRow, ...prevVisits].sort(
+                                    (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+                                );
+                            });
+                        } else if (payload.eventType === 'UPDATE' && payload.new) {
+                            const updatedRow = normalizeVisit(payload.new);
+                            setVisits((prevVisits) => {
+                                const inRange = matchesDateRange(updatedRow.timestamp);
+                                const exists = prevVisits.some((v) => v.id === updatedRow.id);
+                                if (!inRange) {
+                                    return prevVisits.filter((v) => v.id !== updatedRow.id);
+                                }
+                                if (exists) {
+                                    return prevVisits.map((v) => (v.id === updatedRow.id ? updatedRow : v));
+                                }
+                                return [updatedRow, ...prevVisits].sort(
+                                    (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+                                );
+                            });
+                        } else if (payload.eventType === 'DELETE' && payload.old) {
+                            setVisits((prevVisits) => prevVisits.filter((v) => v.id !== payload.old.id));
+                        }
+                    }
+                )
+                .subscribe();
         };
 
         subscribeToVisits();
 
         return () => {
-            unsubUpdates();
-            unsubVisits();
+            cancelled = true;
+            if (supabaseRef) {
+                if (sessionsChannel) supabaseRef.removeChannel(sessionsChannel);
+                if (visitorsChannel) supabaseRef.removeChannel(visitorsChannel);
+            }
         };
     }, [filterTrigger]);
 

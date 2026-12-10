@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { initFirebase } from '../../../lib/firebase';
+import { getPortfolioSection, upsertPortfolioSection } from '../../../lib/supabase';
 import DraggableList from '../DraggableList';
 import { useDialog } from '../dialogs/DialogContext';
 import CertificateFormDialog from '../dialogs/CertificateFormDialog';
@@ -18,14 +17,9 @@ export default function CertificatesManager() {
     }, []);
 
     const loadCertificates = async () => {
-        const { db } = await initFirebase();
-        if (!db) return;
-
         try {
-            const docRef = doc(db, "portfolio", "certificates");
-            const docSnap = await getDoc(docRef);
-            if (docSnap.exists()) {
-                const fsData = docSnap.data().data || docSnap.data();
+            const fsData = await getPortfolioSection('certificates');
+            if (fsData) {
                 if (Array.isArray(fsData)) {
                     setCertificates(fsData);
                 } else if (fsData.certificates) {
@@ -42,11 +36,9 @@ export default function CertificatesManager() {
         }
     };
 
-    const saveToFirebase = async (updatedCertificates) => {
-        const { db } = await initFirebase();
+    const saveCertificates = async (updatedCertificates) => {
         try {
-            const docRef = doc(db, "portfolio", "certificates");
-            await setDoc(docRef, { data: updatedCertificates }, { merge: true });
+            await upsertPortfolioSection('certificates', updatedCertificates);
         } catch (error) {
             console.error("Error saving certificates:", error);
             alert({ variant: 'error', title: 'Save Failed', description: error.message });
@@ -60,7 +52,7 @@ export default function CertificatesManager() {
 
     const saveOrder = async () => {
         setSaving(true);
-        await saveToFirebase(certificates);
+        await saveCertificates(certificates);
         setOrderChanged(false);
         setSaving(false);
         notify({ variant: 'success', title: 'Order Saved', description: 'Certificate order updated.' });
@@ -79,7 +71,7 @@ export default function CertificatesManager() {
             const updated = [...certificates];
             updated.splice(index, 1);
             setCertificates(updated);
-            await saveToFirebase(updated);
+            await saveCertificates(updated);
             notify({ variant: 'success', title: 'Deleted', description: 'Certificate removed successfully.' });
         }
     };
@@ -104,7 +96,7 @@ export default function CertificatesManager() {
             updated.unshift(updatedCert);
         }
         setCertificates(updated);
-        await saveToFirebase(updated);
+        await saveCertificates(updated);
         notify({ variant: 'success', title: 'Saved', description: 'Certificate saved successfully.' });
     };
 

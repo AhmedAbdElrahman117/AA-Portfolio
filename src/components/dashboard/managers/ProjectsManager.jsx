@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { doc, getDoc, updateDoc } from 'firebase/firestore';
-import { initFirebase } from '../../../lib/firebase';
+import { getPortfolioSection, upsertPortfolioSection } from '../../../lib/supabase';
 import DraggableList from '../DraggableList';
 import { useDialog } from '../dialogs/DialogContext';
 import ProjectFormDialog from '../dialogs/ProjectFormDialog';
@@ -19,21 +18,14 @@ export default function ProjectsManager() {
 
     const loadProjects = async () => {
         setLoading(true);
-        const { db } = await initFirebase();
-        if (!db) return;
-
         try {
-            const docRef = doc(db, "portfolio", "projects");
-            const docSnap = await getDoc(docRef);
-            if (docSnap.exists()) {
-                const fsData = docSnap.data().data || docSnap.data();
-                if (Array.isArray(fsData)) {
-                    setProjects(fsData.map(p => ({
-                        ...p,
-                        tags: p.technologies || p.tags || [],
-                        details: p.details || p.description
-                    })));
-                }
+            const fsData = await getPortfolioSection('projects');
+            if (Array.isArray(fsData)) {
+                setProjects(fsData.map(p => ({
+                    ...p,
+                    tags: p.technologies || p.tags || [],
+                    details: p.details || p.description
+                })));
             }
         } catch (error) {
             console.error("Error loading projects", error);
@@ -43,17 +35,14 @@ export default function ProjectsManager() {
         }
     };
 
-    const saveToFirebase = async (updatedProjects) => {
-        const { db } = await initFirebase();
+    const saveProjects = async (updatedProjects) => {
         try {
-            const docRef = doc(db, "portfolio", "projects");
-            // Re-normalize for save
             const savePayload = updatedProjects.map(p => ({
                 ...p,
                 technologies: p.tags,
                 description: p.description
             }));
-            await updateDoc(docRef, { data: savePayload });
+            await upsertPortfolioSection('projects', savePayload);
         } catch (error) {
             console.error("Error saving projects", error);
             alert({ variant: 'error', title: 'Error', description: 'Failed to save projects.' });
@@ -67,7 +56,7 @@ export default function ProjectsManager() {
 
     const saveOrder = async () => {
         setSaving(true);
-        await saveToFirebase(projects);
+        await saveProjects(projects);
         setOrderChanged(false);
         setSaving(false);
         notify({ variant: 'success', title: 'Order Saved', description: 'Project order updated.' });
@@ -86,7 +75,7 @@ export default function ProjectsManager() {
             const newProjects = [...projects];
             newProjects.splice(index, 1);
             setProjects(newProjects);
-            await saveToFirebase(newProjects);
+            await saveProjects(newProjects);
             notify({ variant: 'success', title: 'Deleted', description: 'Project deleted successfully.' });
         }
     };
@@ -111,7 +100,7 @@ export default function ProjectsManager() {
             newProjects.unshift(updatedProj);
         }
         setProjects(newProjects);
-        await saveToFirebase(newProjects);
+        await saveProjects(newProjects);
         notify({ variant: 'success', title: 'Saved', description: 'Project saved successfully.' });
     };
 

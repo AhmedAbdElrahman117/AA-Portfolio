@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { initFirebase } from '../../../lib/firebase';
+import { getPortfolioSection, upsertPortfolioSection } from '../../../lib/supabase';
 import { UploadService } from '../../../lib/uploadService';
 import { useDialog } from '../dialogs/DialogContext';
 
@@ -20,21 +19,15 @@ export default function AboutManager() {
     }, []);
 
     const loadAbout = async () => {
-        const { db } = await initFirebase();
-        if (!db) return;
-
         try {
-            const docRef = doc(db, "portfolio", "about");
-            const docSnap = await getDoc(docRef);
-            if (docSnap.exists()) {
-                const data = docSnap.data().data || docSnap.data();
+            const data = await getPortfolioSection('about');
+            if (data) {
                 const loadedImage = data.profileImage || '';
                 setProfile({
                     profileImage: loadedImage,
                     fullName: data.fullName || '',
                     paragraphs: Array.isArray(data.paragraphs) ? data.paragraphs : []
                 });
-                // Remember the currently-saved Cloudinary URL
                 savedProfileImage.current = loadedImage;
                 setPreviewImage(loadedImage);
             }
@@ -59,7 +52,6 @@ export default function AboutManager() {
 
     const handleSave = async () => {
         setSaving(true);
-        const { db } = await initFirebase();
 
         try {
             let finalImage = profile.profileImage;
@@ -80,8 +72,7 @@ export default function AboutManager() {
                 setProfile(prev => ({ ...prev, profileImage: finalImage }));
             }
 
-            const docRef = doc(db, "portfolio", "about");
-            await setDoc(docRef, { data: { ...profile, profileImage: finalImage } }, { merge: true });
+            await upsertPortfolioSection('about', { ...profile, profileImage: finalImage }, { merge: true });
 
             // Update the tracked URL to the newly saved one
             savedProfileImage.current = finalImage;

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { initFirebase } from '../../../lib/firebase';
+import { getPortfolioSection, upsertPortfolioSection } from '../../../lib/supabase';
 import DraggableList from '../DraggableList';
 import { useDialog } from '../dialogs/DialogContext';
 import SkillFormDialog from '../dialogs/SkillFormDialog';
@@ -28,29 +27,21 @@ export default function SkillsManager() {
     }, []);
 
     const loadSkills = async () => {
-        const { db } = await initFirebase();
-        if (!db) return;
-
         try {
-            // Load Tech Skills
-            const techSnap = await getDoc(doc(db, "portfolio", "techSkills"));
-            if (techSnap.exists()) {
-                const fsData = techSnap.data().data || techSnap.data();
-                setTechSkills(Array.isArray(fsData) ? fsData : (fsData.techSkills || []));
-            }
+            const [techData, softData, langData] = await Promise.all([
+                getPortfolioSection('techSkills'),
+                getPortfolioSection('softSkills'),
+                getPortfolioSection('langSkills'),
+            ]);
 
-            // Load Soft Skills
-            const softSnap = await getDoc(doc(db, "portfolio", "softSkills"));
-            if (softSnap.exists()) {
-                const fsData = softSnap.data().data || softSnap.data();
-                setSoftSkills(Array.isArray(fsData) ? fsData : (fsData.softSkills || []));
+            if (techData) {
+                setTechSkills(Array.isArray(techData) ? techData : (techData.techSkills || []));
             }
-
-            // Load Lang Skills
-            const langSnap = await getDoc(doc(db, "portfolio", "langSkills"));
-            if (langSnap.exists()) {
-                const fsData = langSnap.data().data || langSnap.data();
-                setLangSkills(Array.isArray(fsData) ? fsData : (fsData.langSkills || []));
+            if (softData) {
+                setSoftSkills(Array.isArray(softData) ? softData : (softData.softSkills || []));
+            }
+            if (langData) {
+                setLangSkills(Array.isArray(langData) ? langData : (langData.langSkills || []));
             }
         } catch (error) {
             alert({ variant: 'error', title: 'Load Failed', description: error.message });
@@ -69,22 +60,16 @@ export default function SkillsManager() {
     const saveOrder = async () => {
         setSaving(true);
         const currentList = activeTab === 'tech' ? techSkills : (activeTab === 'soft' ? softSkills : langSkills);
-        await saveToFirebase(activeTab, currentList);
+        await saveSkills(activeTab, currentList);
         setOrderChanged(false);
         setSaving(false);
         notify({ variant: 'success', title: 'Order Saved', description: 'Skill order updated.' });
     };
 
-    const saveToFirebase = async (tab, list) => {
-        const { db } = await initFirebase();
+    const saveSkills = async (tab, list) => {
+        const keyMap = { tech: 'techSkills', soft: 'softSkills', lang: 'langSkills' };
         try {
-            if (tab === 'tech') {
-                await setDoc(doc(db, "portfolio", "techSkills"), { data: list }, { merge: true });
-            } else if (tab === 'soft') {
-                await setDoc(doc(db, "portfolio", "softSkills"), { data: list }, { merge: true });
-            } else if (tab === 'lang') {
-                await setDoc(doc(db, "portfolio", "langSkills"), { data: list }, { merge: true });
-            }
+            await upsertPortfolioSection(keyMap[tab], list);
         } catch (error) {
             alert({ variant: 'error', title: 'Save Failed', description: error.message });
         }
@@ -100,9 +85,9 @@ export default function SkillsManager() {
         });
 
         if (confirmed) {
-            if (activeTab === 'tech') { const u = [...techSkills]; u.splice(index, 1); setTechSkills(u); await saveToFirebase('tech', u); }
-            if (activeTab === 'soft') { const u = [...softSkills]; u.splice(index, 1); setSoftSkills(u); await saveToFirebase('soft', u); }
-            if (activeTab === 'lang') { const u = [...langSkills]; u.splice(index, 1); setLangSkills(u); await saveToFirebase('lang', u); }
+            if (activeTab === 'tech') { const u = [...techSkills]; u.splice(index, 1); setTechSkills(u); await saveSkills('tech', u); }
+            if (activeTab === 'soft') { const u = [...softSkills]; u.splice(index, 1); setSoftSkills(u); await saveSkills('soft', u); }
+            if (activeTab === 'lang') { const u = [...langSkills]; u.splice(index, 1); setLangSkills(u); await saveSkills('lang', u); }
             notify({ variant: 'success', title: 'Deleted', description: 'Skill removed successfully.' });
         }
     };
@@ -127,7 +112,7 @@ export default function SkillsManager() {
             if (isEdit) updated[modalState.index] = updatedSkill;
             else updated.unshift(updatedSkill);
             setter(updated);
-            await saveToFirebase(tabName, updated);
+            await saveSkills(tabName, updated);
         };
 
         if (activeTab === 'tech') await updateList(techSkills, setTechSkills, 'tech');

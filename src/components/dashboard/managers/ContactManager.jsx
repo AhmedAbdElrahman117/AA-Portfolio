@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { doc, getDoc, updateDoc, setDoc } from 'firebase/firestore';
-import { initFirebase } from '../../../lib/firebase';
+import { getPortfolioSection, upsertPortfolioSection } from '../../../lib/supabase';
 import { useDialog } from '../dialogs/DialogContext';
 
 export default function ContactManager() {
@@ -14,14 +13,9 @@ export default function ContactManager() {
     }, []);
 
     const loadContact = async () => {
-        const { db } = await initFirebase();
-        if (!db) return;
-
         try {
-            const docRef = doc(db, "portfolio", "contact");
-            const docSnap = await getDoc(docRef);
-            if (docSnap.exists()) {
-                const fsData = docSnap.data().data || docSnap.data();
+            const fsData = await getPortfolioSection('contact');
+            if (fsData) {
                 setContact({
                     address: fsData.address || '',
                     phone: fsData.phone || '',
@@ -38,11 +32,9 @@ export default function ContactManager() {
 
     const handleSave = async () => {
         setSaving(true);
-        const { db } = await initFirebase();
 
         try {
-            const docRef = doc(db, "portfolio", "contact");
-            await setDoc(docRef, { data: contact }, { merge: true });
+            await upsertPortfolioSection('contact', contact, { merge: true });
 
             notify({ variant: 'success', title: 'Saved!', description: 'Contact info updated successfully.' });
         } catch (error) {

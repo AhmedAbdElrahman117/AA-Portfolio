@@ -28,6 +28,8 @@ export async function getVisitorGeoData() {
             country: data.country_name || 'Unknown',
             city: data.city || 'Unknown',
             region: data.region || 'Unknown',
+            isp: data.org || 'Unknown',
+            org: data.org || 'Unknown',
             deviceType: /Mobile|Android|iP(ad|hone|od)/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop',
             browser: getBrowserName(navigator.userAgent),
             timestamp: new Date().toISOString()
@@ -39,6 +41,8 @@ export async function getVisitorGeoData() {
             country: 'Unknown',
             city: 'Unknown',
             region: 'Unknown',
+            isp: 'Unknown',
+            org: 'Unknown',
             deviceType: /Mobile|Android|iP(ad|hone|od)/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop',
             browser: getBrowserName(navigator.userAgent),
             timestamp: new Date().toISOString()
@@ -46,13 +50,24 @@ export async function getVisitorGeoData() {
     }
 }
 
+function generateUuid() {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        return crypto.randomUUID();
+    }
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+        const r = (Math.random() * 16) | 0;
+        const v = c === 'x' ? r : (r & 0x3) | 0x8;
+        return v.toString(16);
+    });
+}
+
+const VISITOR_ID_KEY = 'aa_portfolio_visitor_id';
+
 export async function recordVisitor() {
     try {
-        const { getFirestore, collection, addDoc, Timestamp } = await import('firebase/firestore');
-        const { initFirebase } = await import('./firebase');
-
-        const { db } = await initFirebase();
-        if (!db) return;
+        const { initSupabase } = await import('./supabase');
+        const supabase = await initSupabase();
+        if (!supabase) return;
 
         // Prevent recording on localhost or dashboard
         if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
@@ -69,18 +84,30 @@ export async function recordVisitor() {
         }
 
         const geoData = await getVisitorGeoData();
+        const visitorId = generateUuid();
 
-        const visitorData = {
-            ...geoData,
-            timestamp: Timestamp.now(),
-            userAgent: navigator.userAgent,
-            referrer: document.referrer || 'Direct'
-        };
+        const { error } = await supabase.from('visitors').insert({
+            id: visitorId,
+            timestamp: geoData.timestamp,
+            ip: geoData.ip,
+            country: geoData.country,
+            city: geoData.city,
+            region: geoData.region,
+            isp: geoData.isp,
+            org: geoData.org,
+            browser: geoData.browser,
+            device_type: geoData.deviceType,
+            user_agent: navigator.userAgent,
+            referrer: document.referrer || 'Direct',
+            duration: 0,
+        });
 
-        const visitorsRef = collection(db, 'analytics_visitors');
-        await addDoc(visitorsRef, visitorData);
-        sessionStorage.setItem(sessionKey, 'true');
-
+        if (!error) {
+            sessionStorage.setItem(sessionKey, 'true');
+            sessionStorage.setItem(VISITOR_ID_KEY, visitorId);
+        } else {
+            console.error("Error recording visitor:", error);
+        }
     } catch (error) {
         console.error("Error recording visitor:", error);
     }
@@ -93,17 +120,24 @@ let lastInteractionTime = Date.now();
 const IDLE_TIMEOUT = 5 * 60 * 1000; // 5 minutes
 
 export function setupSessionDurationTracking() {
+    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+        return;
+    }
+    if (window.location.pathname.includes('/dashboard')) {
+        return;
+    }
+
     sessionStartTime = Date.now();
     sessionActive = true;
     lastInteractionTime = sessionStartTime;
-    const sessionId = 'session_' + Math.random().toString(36).substr(2, 9) + '_' + sessionStartTime;
+    const sessionId = 'session_' + Math.random().toString(36).slice(2, 11) + '_' + sessionStartTime;
 
     function resetIdleTimer() {
         lastInteractionTime = Date.now();
     }
 
     const interactionEvents = ['mousedown', 'keydown', 'scroll', 'touchstart'];
-    interactionEvents.forEach(event => {
+    interactionEvents.forEach((event) => {
         window.addEventListener(event, resetIdleTimer, { passive: true });
     });
 
@@ -112,7 +146,7 @@ export function setupSessionDurationTracking() {
         resetIdleTimer();
     });
 
-    function sendDuration() {
+    async function sendDuration() {
         if (!sessionActive) return;
 
         const now = Date.now();
@@ -125,32 +159,33 @@ export function setupSessionDurationTracking() {
         if (duration < 5000) return; // Ignore less than 5 seconds
 
         const durationSeconds = Math.floor(duration / 1000);
+        const visitorId = sessionStorage.getItem(VISITOR_ID_KEY) || null;
 
-        const dbId = "portfolio-e911a";
-        const url = `https://firestore.googleapis.com/v1/projects/${dbId}/databases/(default)/documents/analytics_sessions`;
+        const { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } = await import('./supabase');
+        const url = `${SUPABASE_URL}/rest/v1/session_updates`;
 
         const payload = {
-            fields: {
-                sessionId: { stringValue: sessionId },
-                durationSeconds: { integerValue: durationSeconds },
-                timestamp: { timestampValue: new Date().toISOString() },
-                visibilityChanges: { integerValue: visibilityChanges },
-                deviceType: { stringValue: /Mobile|Android|iP(ad|hone|od)/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop' },
-                source: { stringValue: 'public_portfolio' }
-            }
+            visitor_id: visitorId,
+            session_id: sessionId,
+            duration: durationSeconds,
+            visibility_changes: visibilityChanges,
+            device_type: /Mobile|Android|iP(ad|hone|od)/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop',
+            source: 'public_portfolio',
+            timestamp: new Date().toISOString(),
         };
 
-        // Use sendBeacon for reliable delivery when closing tab
-        if (navigator.sendBeacon) {
-            navigator.sendBeacon(url, JSON.stringify(payload));
-        } else {
-            fetch(url, {
-                method: 'POST',
-                body: JSON.stringify(payload),
-                keepalive: true,
-                headers: { 'Content-Type': 'application/json' }
-            }).catch(console.error);
-        }
+        // Use fetch with keepalive: true so custom Supabase apikey headers are sent reliably on tab close
+        fetch(url, {
+            method: 'POST',
+            keepalive: true,
+            headers: {
+                'Content-Type': 'application/json',
+                apikey: SUPABASE_PUBLISHABLE_KEY,
+                Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+                Prefer: 'return=minimal',
+            },
+            body: JSON.stringify(payload),
+        }).catch(console.error);
     }
 
     // Send duration when user leaves

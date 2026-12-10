@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { initFirebase } from '../../../lib/firebase';
+import { getPortfolioSection, upsertPortfolioSection } from '../../../lib/supabase';
 import { UploadService } from '../../../lib/uploadService';
 import { useDialog } from '../dialogs/DialogContext';
 
@@ -20,40 +19,34 @@ export default function HomeManager() {
     }, []);
 
     const loadHomeData = async () => {
-        const { db } = await initFirebase();
-        if (!db) return;
-
         try {
-            // Load About (for typewriter)
-            const aboutSnap = await getDoc(doc(db, "portfolio", "about"));
-            if (aboutSnap.exists()) {
-                const data = aboutSnap.data().data || aboutSnap.data();
-                if (data.typewriterTexts && Array.isArray(data.typewriterTexts)) {
-                    setTypewriterTexts(data.typewriterTexts);
-                } else if (typeof data.typewriterTexts === 'string') {
-                    setTypewriterTexts(data.typewriterTexts.split('\n').filter(t => t.trim()));
+            const [aboutData, socialData, cvData] = await Promise.all([
+                getPortfolioSection('about'),
+                getPortfolioSection('social'),
+                getPortfolioSection('cv'),
+            ]);
+
+            if (aboutData) {
+                if (aboutData.typewriterTexts && Array.isArray(aboutData.typewriterTexts)) {
+                    setTypewriterTexts(aboutData.typewriterTexts);
+                } else if (typeof aboutData.typewriterTexts === 'string') {
+                    setTypewriterTexts(aboutData.typewriterTexts.split('\n').filter(t => t.trim()));
                 }
             }
 
-            // Load Social
-            const socialSnap = await getDoc(doc(db, "portfolio", "social"));
-            if (socialSnap.exists()) {
-                const data = socialSnap.data().data || socialSnap.data();
+            if (socialData) {
                 setSocial({
-                    linkedin: data.linkedin || '',
-                    github: data.github || '',
-                    facebook: data.facebook || '',
-                    email: data.email || ''
+                    linkedin: socialData.linkedin || '',
+                    github: socialData.github || '',
+                    facebook: socialData.facebook || '',
+                    email: socialData.email || ''
                 });
             }
 
-            // Load CV
-            const cvSnap = await getDoc(doc(db, "portfolio", "cv"));
-            if (cvSnap.exists()) {
-                const data = cvSnap.data().data || cvSnap.data();
+            if (cvData) {
                 setCv({
-                    path: data.path || '',
-                    filename: data.filename || ''
+                    path: cvData.path || '',
+                    filename: cvData.filename || ''
                 });
             }
         } catch (error) {
@@ -65,9 +58,8 @@ export default function HomeManager() {
 
     const handleSaveTypewriter = async () => {
         setSaving(true);
-        const { db } = await initFirebase();
         try {
-            await setDoc(doc(db, "portfolio", "about"), { data: { typewriterTexts } }, { merge: true });
+            await upsertPortfolioSection('about', { typewriterTexts }, { merge: true });
             notify({ variant: 'success', title: 'Saved!', description: 'Typewriter texts updated.' });
         } catch (error) {
             alert({ variant: 'error', title: 'Save Failed', description: error.message });
@@ -78,9 +70,8 @@ export default function HomeManager() {
 
     const handleSaveSocial = async () => {
         setSaving(true);
-        const { db } = await initFirebase();
         try {
-            await setDoc(doc(db, "portfolio", "social"), { data: social }, { merge: true });
+            await upsertPortfolioSection('social', social, { merge: true });
             notify({ variant: 'success', title: 'Saved!', description: 'Social links updated.' });
         } catch (error) {
             alert({ variant: 'error', title: 'Save Failed', description: error.message });
@@ -98,7 +89,6 @@ export default function HomeManager() {
 
     const handleSaveCv = async () => {
         setSaving(true);
-        const { db } = await initFirebase();
         try {
             let finalPath = cv.path;
             const pendingFile = UploadService.getPendingFile('cv_upload');
@@ -111,7 +101,7 @@ export default function HomeManager() {
                 setCv(prev => ({ ...prev, path: finalPath }));
             }
 
-            await setDoc(doc(db, "portfolio", "cv"), { data: { ...cv, path: finalPath } }, { merge: true });
+            await upsertPortfolioSection('cv', { ...cv, path: finalPath }, { merge: true });
             hideLoading();
             notify({ variant: 'success', title: 'Saved!', description: 'CV settings updated.' });
         } catch (error) {

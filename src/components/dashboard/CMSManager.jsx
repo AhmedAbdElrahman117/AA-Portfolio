@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { signOut } from 'firebase/auth';
-import { initFirebase } from '../../lib/firebase';
+import { initSupabase } from '../../lib/supabase';
 import { useDialog } from './dialogs/DialogContext';
 import AnalyticsManager from './managers/AnalyticsManager';
 import ProjectsManager from './managers/ProjectsManager';
@@ -27,9 +26,9 @@ export default function CMSManager({ user }) {
         });
 
         if (confirmed) {
-            const { auth } = await initFirebase();
+            const supabase = await initSupabase();
             try {
-                await signOut(auth);
+                if (supabase) await supabase.auth.signOut();
             } catch (error) {
                 console.error("Logout error", error);
             }
