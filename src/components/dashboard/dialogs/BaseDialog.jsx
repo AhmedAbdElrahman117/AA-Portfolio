@@ -185,11 +185,13 @@ export default function BaseDialog({
 
                 {/* Header */}
                 {(title || canDismiss) && (
-                    <div className="flex items-start justify-between gap-4 px-5 sm:px-6 pt-3 sm:pt-5 pb-4 border-b border-white/[0.08] shrink-0">
-                        <div className="flex items-start gap-3.5 min-w-0">
+                    <div className={`flex ${subtitle ? 'items-start' : 'items-center'} justify-between gap-4 px-5 sm:px-6 pt-3 sm:pt-5 pb-4 border-b border-white/[0.08] shrink-0`}>
+                        <div className={`flex ${subtitle ? 'items-start' : 'items-center'} gap-3.5 min-w-0`}>
                             {icon && (
                                 <div
-                                    className={`w-10 h-10 rounded-xl bg-gradient-to-br border flex items-center justify-center shrink-0 mt-0.5 ${
+                                    className={`w-10 h-10 rounded-xl bg-gradient-to-br border flex items-center justify-center shrink-0 ${
+                                        subtitle ? 'mt-0.5' : ''
+                                    } ${
                                         toneStyles[iconTone] || toneStyles.brand
                                     }`}
                                 >
@@ -221,7 +223,7 @@ export default function BaseDialog({
                                 type="button"
                                 onClick={onClose}
                                 aria-label="Close dialog"
-                                className="w-9 h-9 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.08] text-text-secondary hover:text-white flex items-center justify-center transition-all duration-150 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light"
+                                className="w-9 h-9 rounded-xl bg-white/[0.04] hover:bg-red-500 border border-white/[0.08] hover:border-red-500 text-text-secondary hover:text-white flex items-center justify-center transition-all duration-150 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
                             >
                                 <i className="fas fa-times text-sm" aria-hidden="true" />
                             </button>

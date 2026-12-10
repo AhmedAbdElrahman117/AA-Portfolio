@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getPortfolioSection, upsertPortfolioSection } from '../../../lib/supabase';
+import { fetchOrderedList, syncOrderedList, deleteListItem } from '../../../lib/supabase';
 import DraggableList from '../DraggableList';
 import { useDialog } from '../dialogs/DialogContext';
 import ProjectFormDialog from '../dialogs/ProjectFormDialog';
@@ -19,14 +19,16 @@ export default function ProjectsManager() {
     const loadProjects = async () => {
         setLoading(true);
         try {
-            const fsData = await getPortfolioSection('projects');
-            if (Array.isArray(fsData)) {
-                setProjects(fsData.map(p => ({
-                    ...p,
-                    tags: p.technologies || p.tags || [],
-                    details: p.details || p.description
-                })));
-            }
+            const rows = await fetchOrderedList('projects');
+            setProjects(rows.map(p => ({
+                ...p,
+                technologies: p.technologies || [],
+                tags: p.technologies || [],
+                packages: p.packages || [],
+                features: p.features || [],
+                screenshots: p.screenshots || [],
+                details: p.details || p.description
+            })));
         } catch (error) {
             console.error("Error loading projects", error);
             alert({ variant: 'error', title: 'Error', description: 'Failed to load projects.' });
@@ -37,12 +39,20 @@ export default function ProjectsManager() {
 
     const saveProjects = async (updatedProjects) => {
         try {
-            const savePayload = updatedProjects.map(p => ({
-                ...p,
-                technologies: p.tags,
-                description: p.description
+            const rows = updatedProjects.map(p => ({
+                id: String(p.id),
+                title: p.title || '',
+                description: p.description || '',
+                details: p.details || p.description || '',
+                image: p.image || '',
+                technologies: p.technologies || p.tags || [],
+                packages: p.packages || [],
+                features: p.features || [],
+                screenshots: p.screenshots || [],
+                github: p.github || '',
+                store: p.store || '',
             }));
-            await upsertPortfolioSection('projects', savePayload);
+            await syncOrderedList('projects', rows);
         } catch (error) {
             console.error("Error saving projects", error);
             alert({ variant: 'error', title: 'Error', description: 'Failed to save projects.' });
@@ -72,11 +82,17 @@ export default function ProjectsManager() {
         });
 
         if (confirmed) {
+            const target = projects[index];
             const newProjects = [...projects];
             newProjects.splice(index, 1);
             setProjects(newProjects);
-            await saveProjects(newProjects);
-            notify({ variant: 'success', title: 'Deleted', description: 'Project deleted successfully.' });
+            try {
+                if (target?.id != null) await deleteListItem('projects', target.id);
+                await saveProjects(newProjects);
+                notify({ variant: 'success', title: 'Deleted', description: 'Project deleted successfully.' });
+            } catch (error) {
+                alert({ variant: 'error', title: 'Delete Failed', description: error.message });
+            }
         }
     };
 
@@ -91,7 +107,7 @@ export default function ProjectsManager() {
         const updatedProj = {
             ...existing,
             ...formData,
-            id: isEdit ? existing.id : Date.now(),
+            id: isEdit ? String(existing.id) : String(Date.now()),
         };
 
         if (isEdit) {

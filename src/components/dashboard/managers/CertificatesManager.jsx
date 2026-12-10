@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getPortfolioSection, upsertPortfolioSection } from '../../../lib/supabase';
+import { fetchOrderedList, syncOrderedList, deleteListItem } from '../../../lib/supabase';
 import DraggableList from '../DraggableList';
 import { useDialog } from '../dialogs/DialogContext';
 import CertificateFormDialog from '../dialogs/CertificateFormDialog';
@@ -18,16 +18,8 @@ export default function CertificatesManager() {
 
     const loadCertificates = async () => {
         try {
-            const fsData = await getPortfolioSection('certificates');
-            if (fsData) {
-                if (Array.isArray(fsData)) {
-                    setCertificates(fsData);
-                } else if (fsData.certificates) {
-                    setCertificates(fsData.certificates);
-                } else {
-                    setCertificates([]);
-                }
-            }
+            const rows = await fetchOrderedList('certificates');
+            setCertificates(rows);
         } catch (error) {
             console.error("Error loading certificates:", error);
             alert({ variant: 'error', title: 'Load Failed', description: error.message });
@@ -38,7 +30,13 @@ export default function CertificatesManager() {
 
     const saveCertificates = async (updatedCertificates) => {
         try {
-            await upsertPortfolioSection('certificates', updatedCertificates);
+            const rows = updatedCertificates.map((c) => ({
+                id: String(c.id),
+                title: c.title || '',
+                image: c.image || '',
+                url: c.url || '',
+            }));
+            await syncOrderedList('certificates', rows);
         } catch (error) {
             console.error("Error saving certificates:", error);
             alert({ variant: 'error', title: 'Save Failed', description: error.message });
@@ -68,11 +66,17 @@ export default function CertificatesManager() {
         });
 
         if (confirmed) {
+            const target = certificates[index];
             const updated = [...certificates];
             updated.splice(index, 1);
             setCertificates(updated);
-            await saveCertificates(updated);
-            notify({ variant: 'success', title: 'Deleted', description: 'Certificate removed successfully.' });
+            try {
+                if (target?.id != null) await deleteListItem('certificates', target.id);
+                await saveCertificates(updated);
+                notify({ variant: 'success', title: 'Deleted', description: 'Certificate removed successfully.' });
+            } catch (error) {
+                alert({ variant: 'error', title: 'Delete Failed', description: error.message });
+            }
         }
     };
 
@@ -87,7 +91,7 @@ export default function CertificatesManager() {
         const updatedCert = {
             ...existing,
             ...formData,
-            id: isEdit ? existing.id : Date.now().toString(),
+            id: isEdit ? String(existing.id) : String(Date.now()),
         };
 
         if (isEdit) {

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getPortfolioSection, upsertPortfolioSection } from '../../../lib/supabase';
+import { fetchSingleton, saveSingleton } from '../../../lib/supabase';
 import { useDialog } from '../dialogs/DialogContext';
 
 export default function ContactManager() {
@@ -14,12 +14,12 @@ export default function ContactManager() {
 
     const loadContact = async () => {
         try {
-            const fsData = await getPortfolioSection('contact');
-            if (fsData) {
+            const data = await fetchSingleton('contact_info');
+            if (data) {
                 setContact({
-                    address: fsData.address || '',
-                    phone: fsData.phone || '',
-                    email: fsData.email || ''
+                    address: data.address || '',
+                    phone: data.phone || '',
+                    email: data.email || ''
                 });
             }
         } catch (error) {
@@ -34,7 +34,11 @@ export default function ContactManager() {
         setSaving(true);
 
         try {
-            await upsertPortfolioSection('contact', contact, { merge: true });
+            await saveSingleton('contact_info', {
+                address: contact.address,
+                phone: contact.phone,
+                email: contact.email,
+            });
 
             notify({ variant: 'success', title: 'Saved!', description: 'Contact info updated successfully.' });
         } catch (error) {

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getPortfolioSection, upsertPortfolioSection } from '../../../lib/supabase';
+import { fetchOrderedList, syncOrderedList, deleteListItem } from '../../../lib/supabase';
 import DraggableList from '../DraggableList';
 import { useDialog } from '../dialogs/DialogContext';
 import ServiceFormDialog from '../dialogs/ServiceFormDialog';
@@ -18,16 +18,8 @@ export default function ServicesManager() {
 
     const loadServices = async () => {
         try {
-            const fsData = await getPortfolioSection('services');
-            if (fsData) {
-                if (Array.isArray(fsData)) {
-                    setServices(fsData);
-                } else if (fsData.services) {
-                    setServices(fsData.services);
-                } else {
-                    setServices([]);
-                }
-            }
+            const rows = await fetchOrderedList('services');
+            setServices(rows);
         } catch (error) {
             console.error("Error loading services:", error);
             alert({ variant: 'error', title: 'Load Failed', description: error.message });
@@ -38,7 +30,13 @@ export default function ServicesManager() {
 
     const saveServices = async (updatedServices) => {
         try {
-            await upsertPortfolioSection('services', updatedServices);
+            const rows = updatedServices.map((s) => ({
+                id: String(s.id),
+                title: s.title || '',
+                description: s.description || '',
+                icon: s.icon || 'fas fa-star',
+            }));
+            await syncOrderedList('services', rows);
         } catch (error) {
             console.error("Error saving services:", error);
             alert({ variant: 'error', title: 'Save Failed', description: error.message });
@@ -68,11 +66,17 @@ export default function ServicesManager() {
         });
 
         if (confirmed) {
+            const target = services[index];
             const updated = [...services];
             updated.splice(index, 1);
             setServices(updated);
-            await saveServices(updated);
-            notify({ variant: 'success', title: 'Deleted', description: 'Service removed successfully.' });
+            try {
+                if (target?.id != null) await deleteListItem('services', target.id);
+                await saveServices(updated);
+                notify({ variant: 'success', title: 'Deleted', description: 'Service removed successfully.' });
+            } catch (error) {
+                alert({ variant: 'error', title: 'Delete Failed', description: error.message });
+            }
         }
     };
 
@@ -87,7 +91,7 @@ export default function ServicesManager() {
         const updatedSvc = {
             ...existing,
             ...formData,
-            id: isEdit ? existing.id : Date.now(),
+            id: isEdit ? String(existing.id) : String(Date.now()),
         };
 
         if (isEdit) {

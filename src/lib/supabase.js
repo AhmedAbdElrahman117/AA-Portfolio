@@ -53,20 +53,20 @@ Whether working independently or collaborating with a team, I bring dedication, 
         { name: 'Google Maps', image: 'assets/TechStack/google_maps.png' }
     ],
     softSkills: [
-        { id: 1, name: 'Teamwork', percentage: 96, color: '#FFC107' },
-        { id: 2, name: 'Leadership', percentage: 98, color: '#2196F3' },
-        { id: 3, name: 'Problem Solving', percentage: 95, color: '#795548' },
-        { id: 4, name: 'Mentoring', percentage: 90, color: '#FF9800' },
-        { id: 5, name: 'Communication', percentage: 94, color: '#4CAF50' }
+        { id: '1', name: 'Teamwork', percentage: 96, color: '#FFC107' },
+        { id: '2', name: 'Leadership', percentage: 98, color: '#2196F3' },
+        { id: '3', name: 'Problem Solving', percentage: 95, color: '#795548' },
+        { id: '4', name: 'Mentoring', percentage: 90, color: '#FF9800' },
+        { id: '5', name: 'Communication', percentage: 94, color: '#4CAF50' }
     ],
     langSkills: [
-        { id: 1, name: 'Arabic', level: 'Native', percentage: 100, color: '#3F51B5' },
-        { id: 2, name: 'English', level: 'Fluent', percentage: 95, color: '#9C27B0' }
+        { id: '1', name: 'Arabic', level: 'Native', percentage: 100, color: '#3F51B5' },
+        { id: '2', name: 'English', level: 'Fluent', percentage: 95, color: '#9C27B0' }
     ],
     projects: [
-        { id: 1, title: 'Store App', description: 'A comprehensive e-commerce application built with Flutter.', image: 'assets/projects/store.jpeg', tags: ['Flutter', 'Firebase', 'E-commerce'], github: '#', details: 'Full description of the Store App.' },
-        { id: 2, title: 'Chat App', description: 'Real-time messaging application.', image: 'assets/projects/chat.jpeg', tags: ['Flutter', 'Firebase', 'Real-time'], github: '#', details: 'Full description of the Chat App.' },
-        { id: 3, title: 'Weather App', description: 'Check the weather forecast for any location.', image: 'assets/projects/weather.jpeg', tags: ['Flutter', 'REST API'], github: '#', details: 'Full description of the Weather App.' }
+        { id: '1', title: 'Store App', description: 'A comprehensive e-commerce application built with Flutter.', image: 'assets/projects/store.jpeg', tags: ['Flutter', 'Firebase', 'E-commerce'], github: '#', details: 'Full description of the Store App.' },
+        { id: '2', title: 'Chat App', description: 'Real-time messaging application.', image: 'assets/projects/chat.jpeg', tags: ['Flutter', 'Firebase', 'Real-time'], github: '#', details: 'Full description of the Chat App.' },
+        { id: '3', title: 'Weather App', description: 'Check the weather forecast for any location.', image: 'assets/projects/weather.jpeg', tags: ['Flutter', 'REST API'], github: '#', details: 'Full description of the Weather App.' }
     ],
     certificates: [
         { id: 'beginner', title: 'Dart & Flutter Beginner', image: 'assets/Certificates/beginner.jpg', url: '#' },
@@ -75,12 +75,12 @@ Whether working independently or collaborating with a team, I bring dedication, 
         { id: 'clean_architecture', title: 'Clean Architecture', image: 'assets/Certificates/CleanArchitecture.jpg', url: '#' }
     ],
     services: [
-        { id: 1, title: 'Cross-Platform Mobile App Development', description: 'Building beautiful, high-performance mobile applications for both iOS and Android using Flutter framework.', icon: 'fas fa-mobile-alt' },
-        { id: 2, title: 'UI/UX Implementation', description: 'Translating complex design requirements into pixel-perfect, responsive, and intuitive user interfaces.', icon: 'fas fa-paint-brush' },
-        { id: 3, title: 'Backend Integration', description: 'Connecting robust backend services using Firebase, REST APIs, and third-party SDKs.', icon: 'fas fa-database' },
-        { id: 4, title: 'State Management Solutions', description: 'Implementing scalable architectures using Bloc/Cubit, Provider, or GetX for complex app states.', icon: 'fas fa-cubes' },
-        { id: 5, title: 'App Maintenance & Optimization', description: 'Refactoring existing codebases, fixing bugs, and improving app performance and load times.', icon: 'fas fa-tools' },
-        { id: 6, title: 'Deployment & Localization', description: 'Publishing apps to Google Play Store and App Store with multi-language support.', icon: 'fas fa-globe' }
+        { id: '1', title: 'Cross-Platform Mobile App Development', description: 'Building beautiful, high-performance mobile applications for both iOS and Android using Flutter framework.', icon: 'fas fa-mobile-alt' },
+        { id: '2', title: 'UI/UX Implementation', description: 'Translating complex design requirements into pixel-perfect, responsive, and intuitive user interfaces.', icon: 'fas fa-paint-brush' },
+        { id: '3', title: 'Backend Integration', description: 'Connecting robust backend services using Firebase, REST APIs, and third-party SDKs.', icon: 'fas fa-database' },
+        { id: '4', title: 'State Management Solutions', description: 'Implementing scalable architectures using Bloc/Cubit, Provider, or GetX for complex app states.', icon: 'fas fa-cubes' },
+        { id: '5', title: 'App Maintenance & Optimization', description: 'Refactoring existing codebases, fixing bugs, and improving app performance and load times.', icon: 'fas fa-tools' },
+        { id: '6', title: 'Deployment & Localization', description: 'Publishing apps to Google Play Store and App Store with multi-language support.', icon: 'fas fa-globe' }
     ]
 };
 
@@ -113,41 +113,86 @@ export async function initSupabase() {
     return supabaseClient;
 }
 
-export async function getPortfolioSection(key) {
+export async function fetchSingleton(table) {
     const supabase = await initSupabase();
     if (!supabase) return null;
 
     const { data, error } = await supabase
-        .from('portfolio_sections')
-        .select('data')
-        .eq('key', key)
+        .from(table)
+        .select('*')
+        .eq('id', 1)
         .maybeSingle();
 
     if (error) throw error;
-    return data ? data.data : null;
+    return data;
 }
 
-export async function upsertPortfolioSection(key, payload, { merge = false } = {}) {
+export async function saveSingleton(table, fields) {
     const supabase = await initSupabase();
     if (!supabase) throw new Error('Supabase client not initialized');
 
-    let finalData = payload;
-    if (merge && payload && typeof payload === 'object' && !Array.isArray(payload)) {
-        const existing = await getPortfolioSection(key);
-        if (existing && typeof existing === 'object' && !Array.isArray(existing)) {
-            finalData = { ...existing, ...payload };
-        }
-    }
+    const payload = { ...fields, updated_at: new Date().toISOString() };
 
-    const { error } = await supabase
-        .from('portfolio_sections')
-        .upsert(
-            { key, data: finalData, updated_at: new Date().toISOString() },
-            { onConflict: 'key' }
-        );
+    // Try partial UPDATE first so sibling columns (e.g., typewriter_texts vs profile fields) are preserved
+    const { data: updated, error: updateError } = await supabase
+        .from(table)
+        .update(payload)
+        .eq('id', 1)
+        .select('id');
+
+    if (updateError) throw updateError;
+
+    if (!updated || updated.length === 0) {
+        const { error: insertError } = await supabase
+            .from(table)
+            .insert({ id: 1, ...payload });
+        if (insertError) throw insertError;
+    }
+}
+
+export async function fetchOrderedList(table) {
+    const supabase = await initSupabase();
+    if (!supabase) return [];
+
+    const { data, error } = await supabase
+        .from(table)
+        .select('*')
+        .order('sort_order', { ascending: true });
 
     if (error) throw error;
-    return finalData;
+    return Array.isArray(data) ? data : [];
+}
+
+export async function syncOrderedList(table, rows) {
+    const supabase = await initSupabase();
+    if (!supabase) throw new Error('Supabase client not initialized');
+
+    const now = new Date().toISOString();
+    const normalized = rows.map((row, index) => ({
+        ...row,
+        id: String(row.id ?? `${Date.now()}_${index}`),
+        sort_order: index,
+        updated_at: now,
+    }));
+
+    if (normalized.length > 0) {
+        const { error } = await supabase
+            .from(table)
+            .upsert(normalized, { onConflict: 'id' });
+        if (error) throw error;
+    }
+}
+
+export async function deleteListItem(table, id) {
+    const supabase = await initSupabase();
+    if (!supabase) throw new Error('Supabase client not initialized');
+
+    const { error } = await supabase
+        .from(table)
+        .delete()
+        .eq('id', String(id));
+
+    if (error) throw error;
 }
 
 export async function getPortfolioData() {
@@ -159,45 +204,102 @@ export async function getPortfolioData() {
         if (!supabase) return defaultData;
 
         try {
-            const { data: rows, error } = await supabase
-                .from('portfolio_sections')
-                .select('key, data');
-
-            if (error) throw error;
-
-            const remoteData = {};
-            if (Array.isArray(rows)) {
-                rows.forEach((row) => {
-                    if (row && row.key) {
-                        remoteData[row.key] = row.data;
-                    }
-                });
-            }
+            const [
+                socialRes,
+                aboutRes,
+                cvRes,
+                contactRes,
+                techRes,
+                softRes,
+                langRes,
+                servicesRes,
+                projectsRes,
+                certsRes,
+            ] = await Promise.all([
+                supabase.from('social_links').select('*').eq('id', 1).maybeSingle(),
+                supabase.from('about_profile').select('*').eq('id', 1).maybeSingle(),
+                supabase.from('cv_settings').select('*').eq('id', 1).maybeSingle(),
+                supabase.from('contact_info').select('*').eq('id', 1).maybeSingle(),
+                supabase.from('tech_skills').select('*').order('sort_order', { ascending: true }),
+                supabase.from('soft_skills').select('*').order('sort_order', { ascending: true }),
+                supabase.from('lang_skills').select('*').order('sort_order', { ascending: true }),
+                supabase.from('services').select('*').order('sort_order', { ascending: true }),
+                supabase.from('projects').select('*').order('sort_order', { ascending: true }),
+                supabase.from('certificates').select('*').order('sort_order', { ascending: true }),
+            ]);
 
             cachedData = { ...defaultData };
 
-            // Normalize Supabase JSONB data to match the portfolio rendering schema
-            for (const [key, value] of Object.entries(remoteData)) {
-                if (key === 'about' && value && typeof value === 'object') {
-                    cachedData.about = { ...defaultData.about, ...value };
-                    if (value.profileImage) cachedData.about.image = value.profileImage;
-                    if (value.paragraphs && Array.isArray(value.paragraphs)) {
-                        cachedData.about.description = value.paragraphs.join('\n\n');
-                    }
-                    if (value.fullName) cachedData.about.title = value.fullName;
-                } else if (key === 'projects' && Array.isArray(value)) {
-                    cachedData.projects = value.map((p) => ({
-                        ...p,
-                        tags: p.technologies || p.tags || [],
-                        details: p.details || p.description,
-                    }));
-                } else if (Array.isArray(value)) {
-                    cachedData[key] = value;
-                } else if (typeof value === 'object' && value !== null) {
-                    cachedData[key] = { ...defaultData[key], ...value };
-                } else {
-                    cachedData[key] = value;
-                }
+            if (socialRes.data) {
+                cachedData.social = {
+                    ...defaultData.social,
+                    linkedin: socialRes.data.linkedin || defaultData.social.linkedin,
+                    github: socialRes.data.github || defaultData.social.github,
+                    facebook: socialRes.data.facebook || defaultData.social.facebook,
+                    email: socialRes.data.email || '',
+                    whatsapp: socialRes.data.whatsapp || defaultData.social.whatsapp,
+                    instagram: socialRes.data.instagram || defaultData.social.instagram,
+                    upwork: socialRes.data.upwork || defaultData.social.upwork,
+                };
+            }
+
+            if (aboutRes.data) {
+                const a = aboutRes.data;
+                cachedData.about = {
+                    ...defaultData.about,
+                    fullName: a.full_name || '',
+                    title: a.full_name || defaultData.about.title,
+                    profileImage: a.profile_image || '',
+                    image: a.profile_image || defaultData.about.image,
+                    paragraphs: Array.isArray(a.paragraphs) ? a.paragraphs : [],
+                    description:
+                        Array.isArray(a.paragraphs) && a.paragraphs.length > 0
+                            ? a.paragraphs.join('\n\n')
+                            : defaultData.about.description,
+                    typewriterTexts: Array.isArray(a.typewriter_texts) ? a.typewriter_texts : [],
+                };
+            }
+
+            if (cvRes.data) {
+                cachedData.cv = {
+                    path: cvRes.data.path || defaultData.cv.path,
+                    filename: cvRes.data.filename || defaultData.cv.filename,
+                };
+            }
+
+            if (contactRes.data) {
+                cachedData.contact = {
+                    address: contactRes.data.address || defaultData.contact.address,
+                    phone: contactRes.data.phone || defaultData.contact.phone,
+                    email: contactRes.data.email || defaultData.contact.email,
+                };
+            }
+
+            if (Array.isArray(techRes.data) && techRes.data.length > 0) {
+                cachedData.techSkills = techRes.data;
+            }
+            if (Array.isArray(softRes.data) && softRes.data.length > 0) {
+                cachedData.softSkills = softRes.data;
+            }
+            if (Array.isArray(langRes.data) && langRes.data.length > 0) {
+                cachedData.langSkills = langRes.data;
+            }
+            if (Array.isArray(servicesRes.data) && servicesRes.data.length > 0) {
+                cachedData.services = servicesRes.data;
+            }
+            if (Array.isArray(projectsRes.data) && projectsRes.data.length > 0) {
+                cachedData.projects = projectsRes.data.map((p) => ({
+                    ...p,
+                    technologies: p.technologies || [],
+                    tags: p.technologies || [],
+                    packages: p.packages || [],
+                    features: p.features || [],
+                    screenshots: p.screenshots || [],
+                    details: p.details || p.description,
+                }));
+            }
+            if (Array.isArray(certsRes.data) && certsRes.data.length > 0) {
+                cachedData.certificates = certsRes.data;
             }
         } catch (e) {
             console.error('Error fetching portfolio data from Supabase:', e);

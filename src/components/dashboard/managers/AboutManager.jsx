@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { getPortfolioSection, upsertPortfolioSection } from '../../../lib/supabase';
+import { fetchSingleton, saveSingleton } from '../../../lib/supabase';
 import { UploadService } from '../../../lib/uploadService';
 import { useDialog } from '../dialogs/DialogContext';
 
@@ -20,12 +20,12 @@ export default function AboutManager() {
 
     const loadAbout = async () => {
         try {
-            const data = await getPortfolioSection('about');
+            const data = await fetchSingleton('about_profile');
             if (data) {
-                const loadedImage = data.profileImage || '';
+                const loadedImage = data.profile_image || '';
                 setProfile({
                     profileImage: loadedImage,
-                    fullName: data.fullName || '',
+                    fullName: data.full_name || '',
                     paragraphs: Array.isArray(data.paragraphs) ? data.paragraphs : []
                 });
                 savedProfileImage.current = loadedImage;
@@ -72,7 +72,11 @@ export default function AboutManager() {
                 setProfile(prev => ({ ...prev, profileImage: finalImage }));
             }
 
-            await upsertPortfolioSection('about', { ...profile, profileImage: finalImage }, { merge: true });
+            await saveSingleton('about_profile', {
+                full_name: profile.fullName,
+                profile_image: finalImage,
+                paragraphs: profile.paragraphs,
+            });
 
             // Update the tracked URL to the newly saved one
             savedProfileImage.current = finalImage;

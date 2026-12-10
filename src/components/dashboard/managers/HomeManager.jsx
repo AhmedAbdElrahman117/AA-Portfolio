@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getPortfolioSection, upsertPortfolioSection } from '../../../lib/supabase';
+import { fetchSingleton, saveSingleton } from '../../../lib/supabase';
 import { UploadService } from '../../../lib/uploadService';
 import { useDialog } from '../dialogs/DialogContext';
 
@@ -21,16 +21,14 @@ export default function HomeManager() {
     const loadHomeData = async () => {
         try {
             const [aboutData, socialData, cvData] = await Promise.all([
-                getPortfolioSection('about'),
-                getPortfolioSection('social'),
-                getPortfolioSection('cv'),
+                fetchSingleton('about_profile'),
+                fetchSingleton('social_links'),
+                fetchSingleton('cv_settings'),
             ]);
 
             if (aboutData) {
-                if (aboutData.typewriterTexts && Array.isArray(aboutData.typewriterTexts)) {
-                    setTypewriterTexts(aboutData.typewriterTexts);
-                } else if (typeof aboutData.typewriterTexts === 'string') {
-                    setTypewriterTexts(aboutData.typewriterTexts.split('\n').filter(t => t.trim()));
+                if (Array.isArray(aboutData.typewriter_texts)) {
+                    setTypewriterTexts(aboutData.typewriter_texts);
                 }
             }
 
@@ -59,7 +57,7 @@ export default function HomeManager() {
     const handleSaveTypewriter = async () => {
         setSaving(true);
         try {
-            await upsertPortfolioSection('about', { typewriterTexts }, { merge: true });
+            await saveSingleton('about_profile', { typewriter_texts: typewriterTexts });
             notify({ variant: 'success', title: 'Saved!', description: 'Typewriter texts updated.' });
         } catch (error) {
             alert({ variant: 'error', title: 'Save Failed', description: error.message });
@@ -71,7 +69,12 @@ export default function HomeManager() {
     const handleSaveSocial = async () => {
         setSaving(true);
         try {
-            await upsertPortfolioSection('social', social, { merge: true });
+            await saveSingleton('social_links', {
+                linkedin: social.linkedin,
+                github: social.github,
+                facebook: social.facebook,
+                email: social.email,
+            });
             notify({ variant: 'success', title: 'Saved!', description: 'Social links updated.' });
         } catch (error) {
             alert({ variant: 'error', title: 'Save Failed', description: error.message });
@@ -101,7 +104,7 @@ export default function HomeManager() {
                 setCv(prev => ({ ...prev, path: finalPath }));
             }
 
-            await upsertPortfolioSection('cv', { ...cv, path: finalPath }, { merge: true });
+            await saveSingleton('cv_settings', { path: finalPath, filename: cv.filename });
             hideLoading();
             notify({ variant: 'success', title: 'Saved!', description: 'CV settings updated.' });
         } catch (error) {

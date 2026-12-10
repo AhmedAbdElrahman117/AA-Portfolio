@@ -204,7 +204,7 @@ export default function DateRangePicker({
                             type="button"
                             onClick={() => setOpen(false)}
                             aria-label="Close calendar"
-                            className="w-8 h-8 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-text-secondary hover:text-white flex items-center justify-center transition-colors"
+                            className="w-8 h-8 rounded-lg bg-white/[0.05] hover:bg-red-500 border border-white/10 hover:border-red-500 text-text-secondary hover:text-white flex items-center justify-center transition-colors"
                         >
                             <i className="fas fa-times text-xs" aria-hidden="true" />
                         </button>
@@ -303,7 +303,7 @@ export default function DateRangePicker({
                                     type="button"
                                     onClick={() => setOpen(false)}
                                     aria-label="Close calendar"
-                                    className="w-8 h-8 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.08] text-text-muted hover:text-white flex items-center justify-center transition-colors"
+                                    className="w-8 h-8 rounded-lg bg-white/[0.04] hover:bg-red-500 border border-white/[0.08] hover:border-red-500 text-text-muted hover:text-white flex items-center justify-center transition-colors"
                                 >
                                     <i className="fas fa-times text-xs" aria-hidden="true" />
                                 </button>

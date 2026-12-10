@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getPortfolioSection, upsertPortfolioSection } from '../../../lib/supabase';
+import { fetchOrderedList, syncOrderedList, deleteListItem } from '../../../lib/supabase';
 import DraggableList from '../DraggableList';
 import { useDialog } from '../dialogs/DialogContext';
 import SkillFormDialog from '../dialogs/SkillFormDialog';
@@ -28,21 +28,15 @@ export default function SkillsManager() {
 
     const loadSkills = async () => {
         try {
-            const [techData, softData, langData] = await Promise.all([
-                getPortfolioSection('techSkills'),
-                getPortfolioSection('softSkills'),
-                getPortfolioSection('langSkills'),
+            const [techRows, softRows, langRows] = await Promise.all([
+                fetchOrderedList('tech_skills'),
+                fetchOrderedList('soft_skills'),
+                fetchOrderedList('lang_skills'),
             ]);
 
-            if (techData) {
-                setTechSkills(Array.isArray(techData) ? techData : (techData.techSkills || []));
-            }
-            if (softData) {
-                setSoftSkills(Array.isArray(softData) ? softData : (softData.softSkills || []));
-            }
-            if (langData) {
-                setLangSkills(Array.isArray(langData) ? langData : (langData.langSkills || []));
-            }
+            setTechSkills(techRows);
+            setSoftSkills(softRows);
+            setLangSkills(langRows);
         } catch (error) {
             alert({ variant: 'error', title: 'Load Failed', description: error.message });
         } finally {
@@ -66,10 +60,22 @@ export default function SkillsManager() {
         notify({ variant: 'success', title: 'Order Saved', description: 'Skill order updated.' });
     };
 
+    const getTableForTab = (tab) => (tab === 'tech' ? 'tech_skills' : tab === 'soft' ? 'soft_skills' : 'lang_skills');
+
+    const mapSkillRow = (tab, item) => {
+        if (tab === 'tech') {
+            return { id: String(item.id), name: item.name || '', image: item.image || '' };
+        }
+        if (tab === 'soft') {
+            return { id: String(item.id), name: item.name || '', percentage: Number(item.percentage) || 0, color: item.color || '#2196F3' };
+        }
+        return { id: String(item.id), name: item.name || '', level: item.level || '', percentage: Number(item.percentage) || 0, color: item.color || '#9C27B0' };
+    };
+
     const saveSkills = async (tab, list) => {
-        const keyMap = { tech: 'techSkills', soft: 'softSkills', lang: 'langSkills' };
         try {
-            await upsertPortfolioSection(keyMap[tab], list);
+            const rows = list.map((item) => mapSkillRow(tab, item));
+            await syncOrderedList(getTableForTab(tab), rows);
         } catch (error) {
             alert({ variant: 'error', title: 'Save Failed', description: error.message });
         }
@@ -85,10 +91,22 @@ export default function SkillsManager() {
         });
 
         if (confirmed) {
-            if (activeTab === 'tech') { const u = [...techSkills]; u.splice(index, 1); setTechSkills(u); await saveSkills('tech', u); }
-            if (activeTab === 'soft') { const u = [...softSkills]; u.splice(index, 1); setSoftSkills(u); await saveSkills('soft', u); }
-            if (activeTab === 'lang') { const u = [...langSkills]; u.splice(index, 1); setLangSkills(u); await saveSkills('lang', u); }
-            notify({ variant: 'success', title: 'Deleted', description: 'Skill removed successfully.' });
+            const currentList = activeTab === 'tech' ? techSkills : activeTab === 'soft' ? softSkills : langSkills;
+            const target = currentList[index];
+            const updated = [...currentList];
+            updated.splice(index, 1);
+
+            if (activeTab === 'tech') setTechSkills(updated);
+            if (activeTab === 'soft') setSoftSkills(updated);
+            if (activeTab === 'lang') setLangSkills(updated);
+
+            try {
+                if (target?.id != null) await deleteListItem(getTableForTab(activeTab), target.id);
+                await saveSkills(activeTab, updated);
+                notify({ variant: 'success', title: 'Deleted', description: 'Skill removed successfully.' });
+            } catch (error) {
+                alert({ variant: 'error', title: 'Delete Failed', description: error.message });
+            }
         }
     };
 
@@ -104,7 +122,7 @@ export default function SkillsManager() {
         const updatedSkill = {
             ...existing,
             ...formData,
-            id: isEdit ? existing.id : Date.now(),
+            id: isEdit ? String(existing.id) : String(Date.now()),
         };
 
         const updateList = async (list, setter, tabName) => {

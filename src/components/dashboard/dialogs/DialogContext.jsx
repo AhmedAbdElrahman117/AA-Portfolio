@@ -183,7 +183,6 @@ export function DialogProvider({ children }) {
                 open={Boolean(confirmState?.open)}
                 onClose={() => closeConfirm(false)}
                 title={confirmState?.title}
-                subtitle={confirmState?.description}
                 icon={confirmState?.icon}
                 iconTone={isConfirmDanger ? 'danger' : 'brand'}
                 size="sm"
@@ -211,11 +210,9 @@ export function DialogProvider({ children }) {
                     </div>
                 }
             >
-                {!confirmState?.description && (
-                    <p className="text-sm text-text-secondary leading-relaxed">
-                        Please confirm you want to proceed with this action.
-                    </p>
-                )}
+                <p className="text-sm text-white/85 leading-relaxed">
+                    {confirmState?.description || 'Please confirm you want to proceed with this action.'}
+                </p>
             </BaseDialog>
 
             {/* Alert Dialog */}
