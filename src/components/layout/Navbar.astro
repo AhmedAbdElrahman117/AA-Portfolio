@@ -3,11 +3,11 @@
 ---
 
 <nav
-    class="fixed top-0 left-0 w-full h-[70px] bg-primary/90 backdrop-blur-[10px] z-[1000] border-b border-border transition-all duration-300 transform translate-y-0"
+    class="fixed top-0 left-0 w-full h-navbar bg-primary/90 backdrop-blur-[10px] z-1000 border-b border-border transition-all duration-300 transform translate-y-0"
     id="navbar"
 >
     <div
-        class="max-w-container w-full h-full mx-auto px-lg flex items-center justify-between"
+        class="max-w-container mx-auto px-lg flex items-center justify-between size-full"
     >
         <!-- Logo -->
         <a href="#home" class="text-2xl font-bold flex items-center gap-xs">
@@ -55,11 +55,11 @@
                 aria-label="Switch to light mode"
                 aria-pressed="false"
                 title="Toggle light / dark mode"
-                class="theme-toggle-btn inline-flex items-center gap-2 h-9 px-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 text-white text-xs font-medium transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light shrink-0"
+                class="theme-toggle-btn inline-flex items-center gap-2 h-9 px-3 rounded-xl bg-white/6 border border-white/12 text-white text-xs font-medium transition-all duration-200 cursor-pointer shrink-0 hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light"
             >
                 <span
                     id="portfolio-theme-icon-wrap"
-                    class="w-5 h-5 rounded-lg bg-brand-light/20 text-brand-light flex items-center justify-center transition-transform duration-300"
+                    class="rounded-lg bg-brand-light/20 text-brand-light flex items-center justify-center transition-transform duration-300 size-5"
                     aria-hidden="true"
                 >
                     <i id="portfolio-theme-icon" class="fas fa-sun text-[11px]"></i>
@@ -69,20 +69,20 @@
 
             <!-- Mobile Menu Button -->
             <button
-                class="hidden flex-col gap-[5px] bg-none border-none cursor-pointer p-sm max-md:flex"
+                class="hidden flex-col gap-1.25 bg-none border-none cursor-pointer p-sm max-md:flex"
                 id="hamburger"
                 aria-label="Toggle menu"
                 aria-expanded="false"
                 aria-controls="drawer"
             >
                 <span
-                    class="block w-[25px] h-[3px] bg-gradient-to-r from-brand-light to-brand-dark rounded-sm transition-all duration-300"
+                    class="block w-6.25 h-0.75 bg-linear-to-r from-brand-light to-brand-dark rounded-sm transition-all duration-300"
                 ></span>
                 <span
-                    class="block w-[25px] h-[3px] bg-gradient-to-r from-brand-light to-brand-dark rounded-sm transition-all duration-300"
+                    class="block w-6.25 h-0.75 bg-linear-to-r from-brand-light to-brand-dark rounded-sm transition-all duration-300"
                 ></span>
                 <span
-                    class="block w-[25px] h-[3px] bg-gradient-to-r from-brand-light to-brand-dark rounded-sm transition-all duration-300"
+                    class="block w-6.25 h-0.75 bg-linear-to-r from-brand-light to-brand-dark rounded-sm transition-all duration-300"
                 ></span>
             </button>
         </div>
@@ -91,7 +91,7 @@
 
 <!-- Mobile Drawer -->
 <div
-    class="fixed top-0 left-0 w-[300px] h-[100dvh] bg-primary/95 backdrop-blur-[15px] z-[1001] -translate-x-[110%] transition-transform duration-300 shadow-[5px_0_25px_rgba(0,0,0,0.5)] border-r border-border max-w-full"
+    class="fixed top-0 left-0 w-75 h-dvh bg-primary/95 backdrop-blur-[15px] z-1001 -translate-x-[110%] transition-transform duration-300 shadow-[5px_0_25px_rgba(0,0,0,0.5)] border-r border-border max-w-full"
     id="drawer"
     role="dialog"
     aria-modal="true"
@@ -156,7 +156,7 @@
     </div>
 </div>
 <div
-    class="fixed inset-0 bg-black/60 z-[1000] opacity-0 invisible transition-all duration-300 backdrop-blur-[3px]"
+    class="fixed inset-0 bg-black/60 z-1000 opacity-0 invisible transition-all duration-300 backdrop-blur-[3px]"
     id="drawerOverlay"
 >
 </div>

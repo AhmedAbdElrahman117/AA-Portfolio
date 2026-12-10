@@ -5,13 +5,13 @@ import SectionHeader from "../common/SectionHeader.astro";
 
 <section
     id="contact"
-    class="py-section relative bg-gradient-to-b from-black/30 to-transparent overflow-hidden"
+    class="py-section relative bg-linear-to-b from-black/30 to-transparent overflow-hidden"
     style="content-visibility: auto; contain-intrinsic-size: auto 800px;"
 >
     <div class="max-w-container mx-auto px-lg">
         <SectionHeader title="Contact Me" />
 
-        <div class="grid grid-cols-1 md:grid-cols-[1fr_1.5fr] gap-2xl mt-xl">
+        <div class="grid grid-cols-1 gap-2xl mt-xl md:grid-cols-[1fr_1.5fr]">
             <!-- Left: Info -->
             <div
                 class="flex flex-col gap-xl opacity-0 translate-y-8 transition-all duration-700 animate-slide-left"
@@ -23,7 +23,7 @@ import SectionHeader from "../common/SectionHeader.astro";
                     </h3>
                     <div class="flex items-start gap-md group">
                         <div
-                            class="w-12 h-12 rounded-full flex items-center justify-center bg-white/5 border border-border text-brand-light text-xl transition-all duration-300 group-hover:bg-brand-light group-hover:text-white group-hover:shadow-[0_0_15px_rgba(33,150,243,0.5)] group-hover:-translate-y-1"
+                            class="rounded-full flex items-center justify-center bg-white/5 border border-border text-brand-light text-xl transition-all duration-300 size-2xl group-hover:bg-brand-light group-hover:text-white group-hover:shadow-[0_0_15px_rgba(33,150,243,0.5)] group-hover:-translate-y-1"
                         >
                             <i class="fas fa-location-dot"></i>
                         </div>
@@ -44,7 +44,7 @@ import SectionHeader from "../common/SectionHeader.astro";
 
                     <div class="flex items-start gap-md group">
                         <div
-                            class="w-12 h-12 rounded-full flex items-center justify-center bg-white/5 border border-border text-brand-light text-xl transition-all duration-300 group-hover:bg-brand-light group-hover:text-white group-hover:shadow-[0_0_15px_rgba(33,150,243,0.5)] group-hover:-translate-y-1"
+                            class="rounded-full flex items-center justify-center bg-white/5 border border-border text-brand-light text-xl transition-all duration-300 size-2xl group-hover:bg-brand-light group-hover:text-white group-hover:shadow-[0_0_15px_rgba(33,150,243,0.5)] group-hover:-translate-y-1"
                         >
                             <i class="fas fa-phone"></i>
                         </div>
@@ -56,7 +56,7 @@ import SectionHeader from "../common/SectionHeader.astro";
                             </h4>
                             <a
                                 href="#"
-                                class="text-sm text-text-muted hover:text-brand-light transition-colors"
+                                class="text-sm text-text-muted transition-colors hover:text-brand-light"
                                 id="contact-phone">Loading...</a
                             >
                         </div>
@@ -64,7 +64,7 @@ import SectionHeader from "../common/SectionHeader.astro";
 
                     <div class="flex items-start gap-md group">
                         <div
-                            class="w-12 h-12 rounded-full flex items-center justify-center bg-white/5 border border-border text-brand-accent text-xl transition-all duration-300 group-hover:bg-brand-accent group-hover:text-white group-hover:shadow-[0_0_15px_rgba(233,30,99,0.5)] group-hover:-translate-y-1"
+                            class="rounded-full flex items-center justify-center bg-white/5 border border-border text-brand-accent text-xl transition-all duration-300 size-2xl group-hover:bg-brand-accent group-hover:text-white group-hover:shadow-[0_0_15px_rgba(233,30,99,0.5)] group-hover:-translate-y-1"
                         >
                             <i class="fas fa-envelope"></i>
                         </div>
@@ -76,7 +76,7 @@ import SectionHeader from "../common/SectionHeader.astro";
                             </h4>
                             <a
                                 href="#"
-                                class="text-sm text-text-muted hover:text-brand-accent transition-colors"
+                                class="text-sm text-text-muted transition-colors hover:text-brand-accent"
                                 id="contact-email">Loading...</a
                             >
                         </div>
@@ -103,7 +103,7 @@ import SectionHeader from "../common/SectionHeader.astro";
                     aria-label="Contact form"
                 >
                     <div
-                        class="grid grid-cols-1 sm:grid-cols-2 gap-lg relative z-0"
+                        class="grid grid-cols-1 gap-lg relative z-0 sm:grid-cols-2"
                     >
                         <div class="relative">
                             <input
@@ -112,7 +112,7 @@ import SectionHeader from "../common/SectionHeader.astro";
                                 name="name"
                                 required
                                 autocomplete="name"
-                                class="w-full bg-transparent border-b border-white/20 px-0 py-sm text-text-primary text-base transition-colors focus:outline-none focus:border-brand-light peer placeholder-transparent"
+                                class="peer w-full bg-transparent border-b border-white/20 px-0 py-sm text-text-primary text-base transition-colors placeholder-transparent focus:outline-none focus:border-brand-light"
                                 placeholder="Name"
                             />
                             <label
@@ -121,7 +121,7 @@ import SectionHeader from "../common/SectionHeader.astro";
                                 >Your Name</label
                             >
                             <span
-                                class="absolute bottom-0 left-0 w-0 h-[2px] bg-gradient-to-r from-brand-light to-brand-dark transition-all duration-300 peer-focus:w-full"
+                                class="absolute bottom-0 left-0 w-0 h-0.5 bg-linear-to-r from-brand-light to-brand-dark transition-all duration-300 peer-focus:w-full"
                             ></span>
                         </div>
                         <div class="relative">
@@ -131,7 +131,7 @@ import SectionHeader from "../common/SectionHeader.astro";
                                 name="email"
                                 required
                                 autocomplete="email"
-                                class="w-full bg-transparent border-b border-white/20 px-0 py-sm text-text-primary text-base transition-colors focus:outline-none focus:border-brand-light peer placeholder-transparent"
+                                class="peer w-full bg-transparent border-b border-white/20 px-0 py-sm text-text-primary text-base transition-colors placeholder-transparent focus:outline-none focus:border-brand-light"
                                 placeholder="Email"
                             />
                             <label
@@ -140,7 +140,7 @@ import SectionHeader from "../common/SectionHeader.astro";
                                 >Your Email</label
                             >
                             <span
-                                class="absolute bottom-0 left-0 w-0 h-[2px] bg-gradient-to-r from-brand-light to-brand-dark transition-all duration-300 peer-focus:w-full"
+                                class="absolute bottom-0 left-0 w-0 h-0.5 bg-linear-to-r from-brand-light to-brand-dark transition-all duration-300 peer-focus:w-full"
                             ></span>
                         </div>
                     </div>
@@ -150,7 +150,7 @@ import SectionHeader from "../common/SectionHeader.astro";
                             id="subject"
                             name="subject"
                             required
-                            class="w-full bg-transparent border-b border-white/20 px-0 py-sm text-text-primary text-base transition-colors focus:outline-none focus:border-brand-light peer placeholder-transparent"
+                            class="peer w-full bg-transparent border-b border-white/20 px-0 py-sm text-text-primary text-base transition-colors placeholder-transparent focus:outline-none focus:border-brand-light"
                             placeholder="Subject"
                         />
                         <label
@@ -159,7 +159,7 @@ import SectionHeader from "../common/SectionHeader.astro";
                             >Subject</label
                         >
                         <span
-                            class="absolute bottom-0 left-0 w-0 h-[2px] bg-gradient-to-r from-brand-light to-brand-dark transition-all duration-300 peer-focus:w-full"
+                            class="absolute bottom-0 left-0 w-0 h-0.5 bg-linear-to-r from-brand-light to-brand-dark transition-all duration-300 peer-focus:w-full"
                         ></span>
                     </div>
                     <div class="relative mt-2">
@@ -168,7 +168,7 @@ import SectionHeader from "../common/SectionHeader.astro";
                             name="message"
                             required
                             rows="5"
-                            class="w-full bg-transparent border-b border-white/20 px-0 py-sm text-text-primary text-base transition-colors focus:outline-none focus:border-brand-light peer placeholder-transparent resize-y min-h-[100px]"
+                            class="peer w-full bg-transparent border-b border-white/20 px-0 py-sm text-text-primary text-base transition-colors placeholder-transparent resize-y min-h-section focus:outline-none focus:border-brand-light"
                             placeholder="Message"></textarea>
                         <label
                             for="message"
@@ -176,18 +176,18 @@ import SectionHeader from "../common/SectionHeader.astro";
                             >Message</label
                         >
                         <span
-                            class="absolute bottom-0 left-0 w-0 h-[2px] bg-gradient-to-r from-brand-light to-brand-dark transition-all duration-300 peer-focus:w-full"
+                            class="absolute bottom-0 left-0 w-0 h-0.5 bg-linear-to-r from-brand-light to-brand-dark transition-all duration-300 peer-focus:w-full"
                         ></span>
                     </div>
                     <button
                         type="submit"
-                        class="self-start mt-md relative overflow-hidden border-none text-white font-medium cursor-pointer rounded-full transition-all duration-300 py-3 px-8 text-sm bg-gradient-to-r from-brand-light to-brand-dark shadow-md hover:-translate-y-[2px] hover:shadow-glow group"
+                        class="self-start mt-md relative overflow-hidden border-none text-white font-medium cursor-pointer rounded-full transition-all duration-300 py-3 px-8 text-sm bg-linear-to-r from-brand-light to-brand-dark shadow-md hover:-translate-y-0.5 hover:shadow-glow group"
                     >
                         <span class="relative z-10 flex items-center gap-2"
                             ><i class="fas fa-paper-plane text-xs"></i> Send Message</span
                         >
                         <div
-                            class="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.3),transparent_60%)] opacity-0 group-hover:opacity-100 transition-opacity duration-400 rounded-full"
+                            class="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.3),transparent_60%)] opacity-0 transition-opacity duration-400 rounded-full group-hover:opacity-100"
                         >
                         </div>
                     </button>
@@ -244,7 +244,7 @@ import SectionHeader from "../common/SectionHeader.astro";
                     a.target = "_blank";
                     a.rel = "noopener noreferrer";
                     a.className =
-                        "w-10 h-10 rounded-full flex items-center justify-center bg-white/5 border border-border text-text-primary text-sm transition-all duration-300 hover:-translate-y-1 hover:bg-[var(--hover-color)] hover:border-transparent hover:shadow-[0_5px_15px_var(--shadow-color)] group";
+                        "group rounded-full flex items-center justify-center bg-white/5 border border-border text-text-primary text-sm transition-all duration-300 size-10 hover:-translate-y-1 hover:bg-(--hover-color) hover:border-transparent hover:shadow-[0_5px_15px_var(--shadow-color)]";
                     a.style.setProperty("--hover-color", mapData.color);
 
                     // Convert hex to rgba for shadow

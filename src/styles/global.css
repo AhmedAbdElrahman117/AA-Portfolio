@@ -289,8 +289,13 @@ html[data-theme="light"] .splash-screen .splash-loading-text {
 }
 html[data-theme="light"] .splash-screen .splash-icon {
   background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.1);
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+  border-color: rgba(33, 150, 243, 0.32);
+  color: #0f172a;
+  box-shadow: 0 8px 24px rgba(33, 150, 243, 0.14), 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+html[data-theme="light"] .splash-screen .splash-svg-icon {
+  filter: none;
+  opacity: 0.88;
 }
 html[data-theme="light"] .splash-screen .splash-loader {
   background: rgba(15, 23, 42, 0.1);
@@ -524,7 +529,7 @@ html[data-theme="light"] #project-modal .modal-hero-vignette {
 }
 html[data-theme="light"] .dashboard-root [class*="bg-black/20"],
 html[data-theme="light"] .dashboard-root [class*="bg-white/5"],
-html[data-theme="light"] .dashboard-root [class*="bg-white/[0.04]"] {
+html[data-theme="light"] .dashboard-root [class*="bg-white/4"] {
   background-color: #ffffff;
   border-color: rgba(15, 23, 42, 0.09);
   box-shadow: 0 4px 16px -8px rgba(15, 23, 42, 0.07);
@@ -664,7 +669,7 @@ html[data-theme="light"] #project-modal #modal-body span.font-mono {
   background-color: #f1f5f9;
   color: #334155;
 }
-html[data-theme="light"] .app-dialog-surface [class*="bg-white/[0.03]"] {
+html[data-theme="light"] .app-dialog-surface [class*="bg-white/3"] {
   background-color: #f8fafc;
 }
 html[data-theme="light"] .app-dialog-surface [class*="bg-black/50"] {

@@ -100,7 +100,7 @@ const {
             rel="preload"
             href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
             as="style"
-            onload="this.onload=null;this.rel='stylesheet'"
+            onload="this.setAttribute('rel','stylesheet')"
         />
         <noscript>
             <link
@@ -117,7 +117,7 @@ const {
             rel="preload"
             href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
             as="style"
-            onload="this.onload=null;this.rel='stylesheet'"
+            onload="this.setAttribute('rel','stylesheet')"
         />
         <noscript>
             <link
@@ -167,26 +167,26 @@ const {
         />
     </head>
     <body class="bg-primary text-text-primary overflow-x-hidden min-h-screen">
-        <a href="#home" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[99999] focus:bg-brand-light focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:text-sm focus:font-medium focus:shadow-lg">Skip to content</a>
+        <a href="#home" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-99999 focus:bg-brand-light focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:text-sm focus:font-medium focus:shadow-lg">Skip to content</a>
         <slot />
 
         <!-- Global Full-Screen Image Preview Modal -->
         <div
             id="image-preview-modal"
-            class="fixed inset-0 z-[99999] bg-black/95 flex items-center justify-center p-4 opacity-0 invisible transition-opacity duration-200 will-change-[opacity]"
+            class="fixed inset-0 z-99999 bg-black/95 flex items-center justify-center p-4 opacity-0 invisible transition-opacity duration-200 will-change-[opacity]"
             role="dialog"
             aria-modal="true"
             aria-label="Image preview"
         >
             <button
                 id="close-preview-modal"
-                class="absolute top-4 right-4 w-11 h-11 bg-white/[0.08] hover:bg-red-500 text-white rounded-xl flex items-center justify-center transition-colors duration-150 z-10 border border-white/15 hover:border-red-500 shadow-lg cursor-pointer"
+                class="absolute top-4 right-4 bg-white/8 text-white rounded-xl flex items-center justify-center transition-colors duration-150 z-10 border border-white/15 shadow-lg cursor-pointer size-11 hover:bg-red-500 hover:border-red-500"
                 aria-label="Close image preview"
             >
                 <i class="fas fa-times text-lg" aria-hidden="true"></i>
             </button>
             <div
-                class="w-full h-full flex items-center justify-center pointer-events-none"
+                class="flex items-center justify-center pointer-events-none size-full"
             >
                 <img
                     id="image-preview-content"

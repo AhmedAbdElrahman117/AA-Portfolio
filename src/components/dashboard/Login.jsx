@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { initSupabase } from '../../lib/supabase';
 import { useDialog } from './dialogs/DialogContext';
 import ThemeToggle from './ThemeToggle';
@@ -70,20 +70,20 @@ export default function Login() {
             {/* Ambient background glow (zero-blur radial gradients for low GPU overhead) */}
             <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
                 <div
-                    className="absolute w-[520px] h-[520px] rounded-full top-[-140px] right-[-140px]"
+                    className="absolute w-130 h-130 rounded-full -top-35 -right-35"
                     style={{ background: 'radial-gradient(circle, rgba(33,150,243,0.22) 0%, rgba(33,150,243,0.05) 45%, transparent 70%)' }}
                 ></div>
                 <div
-                    className="absolute w-[420px] h-[420px] rounded-full bottom-[-100px] left-[-100px]"
+                    className="absolute w-105 h-105 rounded-full -bottom-section -left-section"
                     style={{ background: 'radial-gradient(circle, rgba(103,58,183,0.22) 0%, rgba(103,58,183,0.05) 45%, transparent 70%)' }}
                 ></div>
             </div>
 
-            <div className="glass-effect w-full max-w-[420px] p-2xl rounded-2xl relative z-10 shadow-2xl border-t border-white/10">
+            <div className="glass-effect w-full max-w-105 p-2xl rounded-2xl relative z-10 shadow-2xl border-t border-white/10">
                 <div className="text-center mb-xl">
-                    <div className="w-[80px] h-[80px] mx-auto bg-gradient-to-br from-brand-light to-brand-dark rounded-full flex items-center justify-center relative mb-md shadow-glow">
+                    <div className="mx-auto bg-linear-to-br from-brand-light to-brand-dark rounded-full flex items-center justify-center relative mb-md shadow-glow size-20">
                         <span className="text-3xl font-bold text-white tracking-wider">AA</span>
-                        <div className="absolute w-full h-full border border-brand-light/50 rounded-full animate-ping"></div>
+                        <div className="absolute border border-brand-light/50 rounded-full animate-ping size-full"></div>
                     </div>
                     <h2 className="text-2xl font-bold text-text-primary mb-xs font-sans">Admin Portal</h2>
                     <p className="text-sm text-text-muted">Enter your credentials to continue</p>
@@ -96,7 +96,7 @@ export default function Login() {
                             type="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            className="w-full bg-black/40 border border-border text-text-primary rounded-xl py-3 pl-12 pr-4 focus:outline-none focus:border-brand-light transition-colors"
+                            className="w-full bg-black/40 border border-border text-text-primary rounded-xl py-3 pl-12 pr-4 transition-colors focus:outline-none focus:border-brand-light"
                             placeholder="Admin Email"
                             required
                         />
@@ -108,7 +108,7 @@ export default function Login() {
                             type="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            className="w-full bg-black/40 border border-border text-text-primary rounded-xl py-3 pl-12 pr-4 focus:outline-none focus:border-brand-light transition-colors"
+                            className="w-full bg-black/40 border border-border text-text-primary rounded-xl py-3 pl-12 pr-4 transition-colors focus:outline-none focus:border-brand-light"
                             placeholder="Password"
                             required
                         />
@@ -117,7 +117,7 @@ export default function Login() {
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full bg-gradient-to-r from-brand-light to-brand-dark text-white font-medium py-3 rounded-xl shadow-md hover:shadow-glow hover:-translate-y-[2px] transition-all duration-300 disabled:opacity-70 disabled:pointer-events-none mt-2 flex justify-center items-center gap-2"
+                        className="w-full bg-linear-to-r from-brand-light to-brand-dark text-white font-medium py-3 rounded-xl shadow-md transition-all duration-300 mt-2 flex justify-center items-center gap-2 hover:shadow-glow hover:-translate-y-0.5 disabled:opacity-70 disabled:pointer-events-none"
                     >
                         {loading ? <i className="fas fa-spinner fa-spin"></i> : <i className="fas fa-sign-in-alt"></i>}
                         {loading ? 'Authenticating...' : 'Login'}
@@ -125,7 +125,7 @@ export default function Login() {
                 </form>
 
                 <div className="mt-xl text-center">
-                    <a href="/" className="text-sm text-text-muted hover:text-brand-light transition-colors flex items-center justify-center gap-2">
+                    <a href="/" className="text-sm text-text-muted transition-colors flex items-center justify-center gap-2 hover:text-brand-light">
                         <i className="fas fa-arrow-left"></i> Back to Portfolio
                     </a>
                 </div>

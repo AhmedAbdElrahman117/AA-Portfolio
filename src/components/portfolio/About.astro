@@ -1,46 +1,43 @@
 ---
 // About.astro
 import SectionHeader from "../common/SectionHeader.astro";
-const base = import.meta.env.BASE_URL.endsWith("/")
-    ? import.meta.env.BASE_URL
-    : import.meta.env.BASE_URL + "/";
 ---
 
 <section
     id="about"
-    class="py-section relative overflow-hidden bg-gradient-to-b from-transparent to-black/30"
+    class="py-section relative overflow-hidden bg-linear-to-b from-transparent to-black/30"
     style="content-visibility: auto; contain-intrinsic-size: auto 800px;"
 >
     <div class="max-w-container mx-auto px-lg">
         <SectionHeader title="About Me" />
 
         <div
-            class="grid grid-cols-1 md:grid-cols-2 gap-xl md:gap-[60px] items-center mt-xl"
+            class="grid grid-cols-1 gap-xl items-center mt-xl md:grid-cols-2 md:gap-15"
         >
             <!-- Left: Image -->
             <div
-                class="relative w-full max-w-[300px] md:max-w-[400px] mx-auto aspect-square flex items-center justify-center opacity-0 -translate-y-8 md:translate-y-0 md:-translate-x-[50px] transition-all duration-[800ms] about-img"
+                class="about-img relative w-full max-w-75 mx-auto aspect-square flex items-center justify-center opacity-0 -translate-y-8 transition-all duration-800 md:max-w-100 md:translate-y-0 md:-translate-x-12.5"
             >
                 <div
                     class="absolute inset-0 bg-secondary backdrop-blur-[10px] border border-border rounded-xl -rotate-6 transition-transform duration-500 hover:rotate-0"
                 >
                 </div>
                 <div
-                    class="relative w-full h-full rounded-xl overflow-hidden shadow-lg border-[2px] border-white/10 group"
+                    class="group relative rounded-xl overflow-hidden shadow-lg border-2 border-white/10 size-full"
                 >
                     <img
                         src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="
                         alt="Ahmed Abdelrahman — Flutter Developer"
                         width="400"
                         height="400"
-                        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                        class="object-cover transition-transform duration-500 size-full group-hover:scale-110"
                         loading="eager"
                         fetchpriority="high"
                         decoding="async"
                         id="about-image-element"
                     />
                     <div
-                        class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                        class="absolute inset-0 bg-linear-to-t from-black/60 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                     >
                     </div>
                 </div>
@@ -48,10 +45,10 @@ const base = import.meta.env.BASE_URL.endsWith("/")
 
             <!-- Right: Text & Stats -->
             <div
-                class="flex flex-col gap-lg opacity-0 translate-y-8 md:translate-y-0 md:translate-x-[50px] transition-all duration-[800ms] delay-200 about-text"
+                class="about-text flex flex-col gap-lg opacity-0 translate-y-8 transition-all duration-800 delay-200 md:translate-y-0 md:translate-x-12.5"
             >
                 <div id="about-text-container">
-                    <p class="text-text-muted text-base leading-relaxed mb-6">
+                    <p class="text-text-muted mb-6 text-base/relaxed">
                         Hello! I'm <strong
                             class="gradient-text font-semibold text-lg"
                             >Ahmed Abdelrahman</strong
@@ -59,7 +56,7 @@ const base = import.meta.env.BASE_URL.endsWith("/")
                         foundation in building scalable, user-friendly, and
                         high-performance cross-platform mobile applications.
                     </p>
-                    <p class="text-text-muted text-base leading-relaxed">
+                    <p class="text-text-muted text-base/relaxed">
                         My journey in mobile development has been driven by a
                         constant desire to learn and innovate. With Flutter, I
                         enjoy crafting beautiful UIs and seamless user
@@ -113,7 +110,7 @@ const base = import.meta.env.BASE_URL.endsWith("/")
             const paras = data.about.description.split("\n\n");
             paras.forEach((pText: string, i: number) => {
                 const p = document.createElement("p");
-                p.className = "text-text-muted text-base leading-relaxed mb-6";
+                p.className = "text-text-muted mb-6 text-base/relaxed";
                 if (i === 0) {
                     // Try to highlight name
                     p.innerHTML = pText.replace(

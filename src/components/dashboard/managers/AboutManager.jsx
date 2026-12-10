@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { fetchSingleton, saveSingleton } from '../../../lib/supabase';
 import { UploadService } from '../../../lib/uploadService';
 import { optimizeImageUrl } from '../../../lib/imageOptimizer';
@@ -118,27 +118,27 @@ export default function AboutManager() {
 
     return (
         <div className="flex flex-col">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-5 border-b border-white/10 pb-4">
+            <div className="flex flex-col justify-between items-start gap-4 mb-5 border-b border-white/10 pb-4 sm:flex-row sm:items-center">
                 <h3 className="text-xl font-bold text-white tracking-wide">Edit About Section</h3>
-                <button onClick={handleSave} disabled={saving} className="bg-white/5 hover:bg-white/10 border border-white/10 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm flex items-center gap-2 disabled:opacity-50">
+                <button onClick={handleSave} disabled={saving} className="bg-white/5 border border-white/10 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm flex items-center gap-2 hover:bg-white/10 disabled:opacity-50">
                     {saving ? <i className="fas fa-spinner fa-spin"></i> : <i className="fas fa-save"></i>} Save Changes
                 </button>
             </div>
 
             {/* Tabs */}
             <div className="flex gap-2.5 mb-6 bg-white/5 p-2.5 rounded-xl border border-white/10">
-                <button onClick={() => setActiveTab('profile')} className={`flex-1 flex justify-center items-center gap-2 py-3.5 px-4 sm:px-7 rounded-lg text-[14px] font-medium transition-all duration-300 hover:bg-white/5 hover:text-white hover:-translate-y-[2px] ${activeTab === 'profile' ? 'bg-gradient-to-br from-brand-light to-brand-dark text-white shadow-[0_4px_15px_rgba(33,150,243,0.3)]' : 'bg-transparent text-text-secondary border-none'}`}>
+                <button onClick={() => setActiveTab('profile')} className={`flex-1 flex justify-center items-center gap-2 py-3.5 px-4 rounded-lg text-[14px] font-medium transition-all duration-300 sm:px-7 hover:bg-white/5 hover:text-white hover:-translate-y-0.5 ${activeTab === 'profile' ? 'bg-linear-to-br from-brand-light to-brand-dark text-white shadow-[0_4px_15px_rgba(33,150,243,0.3)]' : 'bg-transparent text-text-secondary border-none'}`}>
                     <i className="fas fa-user-circle text-[16px]"></i> Profile
                 </button>
-                <button onClick={() => setActiveTab('paragraphs')} className={`flex-1 flex justify-center items-center gap-2 py-3.5 px-4 sm:px-7 rounded-lg text-[14px] font-medium transition-all duration-300 hover:bg-white/5 hover:text-white hover:-translate-y-[2px] ${activeTab === 'paragraphs' ? 'bg-gradient-to-br from-brand-light to-brand-dark text-white shadow-[0_4px_15px_rgba(33,150,243,0.3)]' : 'bg-transparent text-text-secondary border-none'}`}>
+                <button onClick={() => setActiveTab('paragraphs')} className={`flex-1 flex justify-center items-center gap-2 py-3.5 px-4 rounded-lg text-[14px] font-medium transition-all duration-300 sm:px-7 hover:bg-white/5 hover:text-white hover:-translate-y-0.5 ${activeTab === 'paragraphs' ? 'bg-linear-to-br from-brand-light to-brand-dark text-white shadow-[0_4px_15px_rgba(33,150,243,0.3)]' : 'bg-transparent text-text-secondary border-none'}`}>
                     <i className="fas fa-paragraph text-[16px]"></i> Paragraphs
                 </button>
             </div>
 
             <div className="bg-transparent mt-2">
                 {activeTab === 'profile' && (
-                    <div className="flex flex-col md:flex-row gap-6 items-start">
-                        <div className="w-[120px] h-[120px] rounded-lg bg-black/20 border border-white/10 flex items-center justify-center overflow-hidden shrink-0 mt-7">
+                    <div className="flex flex-col gap-6 items-start md:flex-row">
+                        <div className="w-30 h-30 rounded-lg bg-black/20 border border-white/10 flex items-center justify-center overflow-hidden shrink-0 mt-7">
                             {previewImage ? (
                                 <img
                                     src={optimizeImageUrl(previewImage, { width: 240, height: 240, crop: 'fill', gravity: 'face' })}
@@ -147,7 +147,7 @@ export default function AboutManager() {
                                     height="120"
                                     loading="lazy"
                                     decoding="async"
-                                    className="w-full h-full object-cover"
+                                    className="object-cover size-full"
                                 />
                             ) : (
                                 <i className="fas fa-user text-4xl text-white/20"></i>
@@ -172,16 +172,16 @@ export default function AboutManager() {
                             {profile.paragraphs.map((p, idx) => (
                                 <div key={idx} className="flex gap-4 items-start w-full group">
                                     <div className="flex-1">
-                                        <textarea value={p} onChange={(e) => updateParagraph(idx, e.target.value)} className="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-xl text-white transition-all duration-300 focus:outline-none focus:border-brand-light focus:bg-white/10 min-h-[120px] resize-y" placeholder="Enter paragraph HTML text..."></textarea>
+                                        <textarea value={p} onChange={(e) => updateParagraph(idx, e.target.value)} className="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-xl text-white transition-all duration-300 min-h-30 resize-y focus:outline-none focus:border-brand-light focus:bg-white/10" placeholder="Enter paragraph HTML text..."></textarea>
                                     </div>
-                                    <button onClick={() => removeParagraph(idx)} className="py-3 px-4 text-[14px] font-medium bg-red-500/10 border border-red-500/30 rounded-xl text-red-500 hover:bg-red-500 hover:text-white transition-colors flex items-center justify-center focus:outline-none shrink-0 mt-0">
+                                    <button onClick={() => removeParagraph(idx)} className="py-3 px-4 text-[14px] font-medium bg-red-500/10 border border-red-500/30 rounded-xl text-red-500 transition-colors flex items-center justify-center shrink-0 mt-0 hover:bg-red-500 hover:text-white focus:outline-none">
                                         <i className="fas fa-trash"></i>
                                     </button>
                                 </div>
                             ))}
                         </div>
 
-                        <button onClick={addParagraph} className="mt-2 py-3 px-4 text-[14px] font-medium bg-white/5 border border-white/20 border-dashed rounded-xl text-text-secondary hover:text-brand-light hover:border-brand-light transition-colors flex items-center justify-center gap-2">
+                        <button onClick={addParagraph} className="mt-2 py-3 px-4 text-[14px] font-medium bg-white/5 border border-white/20 border-dashed rounded-xl text-text-secondary transition-colors flex items-center justify-center gap-2 hover:text-brand-light hover:border-brand-light">
                             <i className="fas fa-plus"></i> Add Paragraph
                         </button>
                     </div>

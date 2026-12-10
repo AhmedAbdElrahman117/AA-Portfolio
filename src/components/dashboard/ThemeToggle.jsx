@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { getTheme, toggleTheme, applyTheme, THEME_STORAGE_KEY } from '../../lib/theme';
 
 export default function ThemeToggle({ className = '' }) {
@@ -32,10 +32,10 @@ export default function ThemeToggle({ className = '' }) {
             aria-label={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
             aria-pressed={isLight}
             title={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
-            className={`theme-toggle-btn relative inline-flex items-center gap-2 h-9 px-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 text-white text-xs font-medium transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light shrink-0 ${className}`}
+            className={`theme-toggle-btn relative inline-flex items-center gap-2 h-9 px-3 rounded-xl bg-white/6 border border-white/12 text-white text-xs font-medium transition-all duration-200 cursor-pointer shrink-0 hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${className}`}
         >
             <span
-                className={`w-5 h-5 rounded-lg flex items-center justify-center transition-transform duration-300 ${
+                className={`rounded-lg flex items-center justify-center transition-transform duration-300 size-5 ${
                     isLight ? 'bg-amber-400/20 text-amber-500 rotate-0' : 'bg-brand-light/20 text-brand-light -rotate-12'
                 }`}
                 aria-hidden="true"

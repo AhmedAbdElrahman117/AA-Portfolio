@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { fetchSingleton, saveSingleton } from '../../../lib/supabase';
 import { useDialog } from '../dialogs/DialogContext';
 
@@ -53,9 +53,9 @@ export default function ContactManager() {
 
     return (
         <div className="flex flex-col">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-5 border-b border-white/10 pb-4">
+            <div className="flex flex-col justify-between items-start gap-4 mb-5 border-b border-white/10 pb-4 sm:flex-row sm:items-center">
                 <h3 className="text-xl font-bold text-white tracking-wide">Contact Information</h3>
-                <button onClick={handleSave} disabled={saving} className="bg-white/5 hover:bg-white/10 border border-white/10 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm flex items-center gap-2 disabled:opacity-50">
+                <button onClick={handleSave} disabled={saving} className="bg-white/5 border border-white/10 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm flex items-center gap-2 hover:bg-white/10 disabled:opacity-50">
                     {saving ? <i className="fas fa-spinner fa-spin"></i> : <i className="fas fa-save"></i>} Save Changes
                 </button>
             </div>

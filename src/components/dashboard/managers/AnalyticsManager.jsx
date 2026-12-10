@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { initSupabase } from '../../../lib/supabase';
 import DateRangePicker from '../DateRangePicker';
 
@@ -269,8 +269,8 @@ export default function AnalyticsManager() {
         return Object.entries(data).map(([key, count], idx) => {
             const height = Math.max((count / maxValue) * 100, 2);
             return (
-                <div key={idx} className="flex-1 bg-gradient-to-t from-brand-light to-brand-dark rounded-t-sm relative transition-all duration-300 hover:opacity-80 hover:scale-y-105 origin-bottom cursor-pointer group" style={{ height: `${height}% ` }}>
-                    <span className="absolute -top-6 left-1/2 -translate-x-1/2 text-[11px] text-text-secondary whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">{count}</span>
+                <div key={idx} className="group flex-1 bg-linear-to-t from-brand-light to-brand-dark rounded-t-sm relative transition-all duration-300 origin-bottom cursor-pointer hover:opacity-80 hover:scale-y-105" style={{ height: `${height}% ` }}>
+                    <span className="absolute -top-6 left-1/2 -translate-x-1/2 text-[11px] text-text-secondary whitespace-nowrap opacity-0 transition-opacity group-hover:opacity-100">{count}</span>
                     <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[10px] text-text-muted whitespace-nowrap">{formatLabel(key, idx)}</span>
                 </div>
             );
@@ -288,11 +288,11 @@ export default function AnalyticsManager() {
 
     return (
         <div className="flex flex-col gap-6 w-full animate-fadeIn">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-2">
+            <div className="flex flex-col justify-between items-start gap-4 mb-2 md:flex-row md:items-center">
                 <h3 className="text-xl font-bold text-white tracking-wide">Visitor Analytics</h3>
 
                 {/* Date Filter Controls */}
-                <div className="w-full md:w-auto flex items-center justify-end">
+                <div className="w-full flex items-center justify-end md:w-auto">
                     <DateRangePicker
                         startDate={startDate}
                         endDate={endDate}
@@ -312,9 +312,9 @@ export default function AnalyticsManager() {
             </div>
 
             {/* Stats Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-                <div className="bg-black/20 border border-white/10 rounded-2xl p-5 sm:p-6 flex items-center gap-5 transition-transform hover:-translate-y-1 hover:shadow-lg">
-                    <div className="w-14 h-14 rounded-xl relative flex items-center justify-center overflow-hidden shrink-0 shadow-[0_4px_15px_rgba(33,150,243,0.3)] bg-gradient-to-br from-[#1a2980] to-[#26d0ce]">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
+                <div className="bg-black/20 border border-white/10 rounded-2xl p-5 flex items-center gap-5 transition-transform sm:p-6 hover:-translate-y-1 hover:shadow-lg">
+                    <div className="rounded-xl relative flex items-center justify-center overflow-hidden shrink-0 shadow-[0_4px_15px_rgba(33,150,243,0.3)] bg-linear-to-br from-[#1a2980] to-[#26d0ce] size-14">
                         <i className="fas fa-eye text-2xl text-white relative z-10"></i>
                     </div>
                     <div>
@@ -322,8 +322,8 @@ export default function AnalyticsManager() {
                         <span className="text-[13px] text-text-muted font-medium uppercase tracking-wider">Total Visits</span>
                     </div>
                 </div>
-                <div className="bg-black/20 border border-white/10 rounded-2xl p-5 sm:p-6 flex items-center gap-5 transition-transform hover:-translate-y-1 hover:shadow-lg">
-                    <div className="w-14 h-14 rounded-xl relative flex items-center justify-center overflow-hidden shrink-0 shadow-[0_4px_15px_rgba(33,150,243,0.3)] bg-gradient-to-br from-[#1a2980] to-[#26d0ce]">
+                <div className="bg-black/20 border border-white/10 rounded-2xl p-5 flex items-center gap-5 transition-transform sm:p-6 hover:-translate-y-1 hover:shadow-lg">
+                    <div className="rounded-xl relative flex items-center justify-center overflow-hidden shrink-0 shadow-[0_4px_15px_rgba(33,150,243,0.3)] bg-linear-to-br from-[#1a2980] to-[#26d0ce] size-14">
                         <i className="fas fa-calendar-day text-2xl text-white relative z-10"></i>
                     </div>
                     <div>
@@ -331,8 +331,8 @@ export default function AnalyticsManager() {
                         <span className="text-[13px] text-text-muted font-medium uppercase tracking-wider">Today</span>
                     </div>
                 </div>
-                <div className="bg-black/20 border border-white/10 rounded-2xl p-5 sm:p-6 flex items-center gap-5 transition-transform hover:-translate-y-1 hover:shadow-lg">
-                    <div className="w-14 h-14 rounded-xl relative flex items-center justify-center overflow-hidden shrink-0 shadow-[0_4px_15px_rgba(33,150,243,0.3)] bg-gradient-to-br from-[#1a2980] to-[#26d0ce]">
+                <div className="bg-black/20 border border-white/10 rounded-2xl p-5 flex items-center gap-5 transition-transform sm:p-6 hover:-translate-y-1 hover:shadow-lg">
+                    <div className="rounded-xl relative flex items-center justify-center overflow-hidden shrink-0 shadow-[0_4px_15px_rgba(33,150,243,0.3)] bg-linear-to-br from-[#1a2980] to-[#26d0ce] size-14">
                         <i className="fas fa-calendar-week text-2xl text-white relative z-10"></i>
                     </div>
                     <div>
@@ -340,8 +340,8 @@ export default function AnalyticsManager() {
                         <span className="text-[13px] text-text-muted font-medium uppercase tracking-wider">This Week</span>
                     </div>
                 </div>
-                <div className="bg-black/20 border border-white/10 rounded-2xl p-5 sm:p-6 flex items-center gap-5 transition-transform hover:-translate-y-1 hover:shadow-lg">
-                    <div className="w-14 h-14 rounded-xl relative flex items-center justify-center overflow-hidden shrink-0 shadow-[0_4px_15px_rgba(33,150,243,0.3)] bg-gradient-to-br from-[#1a2980] to-[#26d0ce]">
+                <div className="bg-black/20 border border-white/10 rounded-2xl p-5 flex items-center gap-5 transition-transform sm:p-6 hover:-translate-y-1 hover:shadow-lg">
+                    <div className="rounded-xl relative flex items-center justify-center overflow-hidden shrink-0 shadow-[0_4px_15px_rgba(33,150,243,0.3)] bg-linear-to-br from-[#1a2980] to-[#26d0ce] size-14">
                         <i className="fas fa-calendar-alt text-2xl text-white relative z-10"></i>
                     </div>
                     <div>
@@ -352,30 +352,28 @@ export default function AnalyticsManager() {
             </div>
 
             {/* Charts Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full max-w-full overflow-hidden">
+            <div className="grid grid-cols-1 gap-6 w-full max-w-full overflow-hidden lg:grid-cols-2">
                 <div className="bg-black/20 border border-white/10 rounded-2xl p-6 shadow-xl">
-                    <h3 className="text-[18px] font-bold text-transparent bg-clip-text bg-gradient-to-r from-brand-light to-brand-dark mb-4 drop-shadow-sm">Visits by Day (Last 7 Days)</h3>
-                    <div className="h-[200px] flex items-end gap-2 py-8 overflow-visible px-2 border-b border-l border-white/10 ml-4 relative">
+                    <h3 className="text-[18px] font-bold text-transparent bg-clip-text bg-linear-to-r from-brand-light to-brand-dark mb-4 drop-shadow-sm">Visits by Day (Last 7 Days)</h3>
+                    <div className="h-50 flex items-end gap-2 py-8 overflow-visible px-2 border-b border-l border-white/10 ml-4 relative">
                         {renderChart(stats.byDay, (key) => {
-                            const d = new Date(key);
-                            // Adjust for local timezone issues by appending T12:00:00 if needed, but original uses key directly
                             return daysOfWeek[new Date(key + 'T12:00:00').getDay()] || key.split('-').pop();
                         })}
                     </div>
                 </div>
                 <div className="bg-black/20 border border-white/10 rounded-2xl p-6 shadow-xl">
-                    <h3 className="text-[18px] font-bold text-transparent bg-clip-text bg-gradient-to-r from-brand-light to-brand-dark mb-4 drop-shadow-sm">Visits by Month (This Year)</h3>
-                    <div className="h-[200px] flex items-end gap-2 py-8 overflow-visible px-2 border-b border-l border-white/10 ml-4 relative">
+                    <h3 className="text-[18px] font-bold text-transparent bg-clip-text bg-linear-to-r from-brand-light to-brand-dark mb-4 drop-shadow-sm">Visits by Month (This Year)</h3>
+                    <div className="h-50 flex items-end gap-2 py-8 overflow-visible px-2 border-b border-l border-white/10 ml-4 relative">
                         {renderChart(stats.byMonth, (key) => key)}
                     </div>
                 </div>
             </div>
 
             {/* Recent Visits Table */}
-            <div className="bg-black/20 border border-white/10 rounded-2xl p-4 sm:p-6 shadow-xl w-full max-w-full overflow-hidden">
-                <h3 className="text-[18px] font-bold text-transparent bg-clip-text bg-gradient-to-r from-brand-light to-brand-dark mb-5 drop-shadow-sm">Recent Visitors</h3>
+            <div className="bg-black/20 border border-white/10 rounded-2xl p-4 shadow-xl w-full max-w-full overflow-hidden sm:p-6">
+                <h3 className="text-[18px] font-bold text-transparent bg-clip-text bg-linear-to-r from-brand-light to-brand-dark mb-5 drop-shadow-sm">Recent Visitors</h3>
                 <div className="overflow-x-auto w-full pb-2 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
-                    <table className="w-full min-w-[900px] border-collapse">
+                    <table className="w-full min-w-225 border-collapse">
                         <thead>
                             <tr className="border-b border-white/10">
                                 <th className="py-3 px-4 text-left text-[13px] font-semibold text-text-secondary uppercase tracking-[0.5px]">Date & Time</th>
@@ -412,14 +410,14 @@ export default function AnalyticsManager() {
                                     const duration = formatDuration(visit.duration || 0);
 
                                     return (
-                                        <tr key={visit.id} className="border-b border-white/5 hover:bg-white/5 transition-colors group">
+                                        <tr key={visit.id} className="group border-b border-white/5 transition-colors hover:bg-white/5">
                                             <td className="py-3 px-4 text-[14px] text-white whitespace-nowrap">{formattedDate}</td>
-                                            <td className="py-3 px-4 text-[14px] text-white whitespace-nowrap"><i className="fas fa-clock text-text-muted mr-1.5 group-hover:text-brand-light transition-colors"></i> {duration}</td>
+                                            <td className="py-3 px-4 text-[14px] text-white whitespace-nowrap"><i className="fas fa-clock text-text-muted mr-1.5 transition-colors group-hover:text-brand-light"></i> {duration}</td>
                                             <td className="py-3 px-4 text-[14px] text-white whitespace-nowrap"><i className={`${getBrowserIcon(browser)} mr-1.5`}></i> {browser}</td>
                                             <td className="py-3 px-4 text-[14px] text-white"><code className="bg-black/30 px-2 py-0.5 rounded text-[13px] tracking-wider font-mono text-brand-light/90 border border-white/5">{ip}</code></td>
                                             <td className="py-3 px-4 text-[14px] text-white whitespace-nowrap"><i className="fas fa-map-marker-alt text-red-400 mr-1.5"></i> {location}</td>
                                             <td className="py-3 px-4 text-[14px] text-white whitespace-nowrap"><i className="fas fa-building text-blue-300 mr-1.5"></i> {shortIsp}</td>
-                                            <td className="py-3 px-4 text-[14px] text-white truncate max-w-[200px]" title={visit.referrer}>{referrer}</td>
+                                            <td className="py-3 px-4 text-[14px] text-white truncate max-w-50" title={visit.referrer}>{referrer}</td>
                                         </tr>
                                     );
                                 })
@@ -430,7 +428,7 @@ export default function AnalyticsManager() {
 
                 {/* Pagination Controls */}
                 {totalPages > 1 && (
-                    <div className="flex flex-col sm:flex-row justify-between items-center mt-6 pt-4 border-t border-white/10 px-2 gap-4">
+                    <div className="flex flex-col justify-between items-center mt-6 pt-4 border-t border-white/10 px-2 gap-4 sm:flex-row">
                         <span className="text-[13px] text-text-muted">
                             Showing {((currentPage - 1) * ITEMS_PER_PAGE) + 1} to {Math.min(currentPage * ITEMS_PER_PAGE, visits.length)} of {visits.length} entries
                         </span>
@@ -438,17 +436,17 @@ export default function AnalyticsManager() {
                             <button
                                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                                 disabled={currentPage === 1}
-                                className="px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-white text-[13px] font-medium disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white/10 transition-colors"
+                                className="px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-white text-[13px] font-medium transition-colors disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white/10"
                             >
                                 <i className="fas fa-chevron-left mr-1.5"></i> Previous
                             </button>
-                            <div className="flex items-center justify-center min-w-[30px] h-[30px] rounded bg-brand-light/20 text-brand-light font-bold text-[13px]">
+                            <div className="flex items-center justify-center min-w-7.5 h-7.5 rounded bg-brand-light/20 text-brand-light font-bold text-[13px]">
                                 {currentPage}
                             </div>
                             <button
                                 onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                                 disabled={currentPage === totalPages}
-                                className="px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-white text-[13px] font-medium disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white/10 transition-colors"
+                                className="px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-white text-[13px] font-medium transition-colors disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white/10"
                             >
                                 Next <i className="fas fa-chevron-right ml-1.5"></i>
                             </button>

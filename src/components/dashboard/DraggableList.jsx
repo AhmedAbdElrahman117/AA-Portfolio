@@ -1,4 +1,3 @@
-import React from 'react';
 import {
     DndContext,
     closestCenter,
@@ -49,9 +48,7 @@ function SortableItem({ id, children }) {
                 {...attributes}
                 {...listeners}
                 style={{ touchAction: 'none' }}
-                className="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg
-                           text-white/30 hover:text-white hover:bg-white/10
-                           cursor-grab active:cursor-grabbing transition-colors"
+                className="shrink-0 flex items-center justify-center rounded-lg text-white/30 cursor-grab transition-colors size-8 hover:text-white hover:bg-white/10 active:cursor-grabbing"
                 title="Drag to reorder"
                 aria-label="Drag to reorder"
             >

@@ -7,11 +7,11 @@ const base = import.meta.env.BASE_URL.endsWith("/")
 
 <section
     id="home"
-    class="min-h-screen pt-[90px] pb-[60px] md:pt-[120px] md:pb-[100px] flex items-center justify-center relative overflow-hidden content-auto transition-opacity duration-[1200ms]"
+    class="content-auto min-h-screen pt-22.5 pb-15 flex items-center justify-center relative overflow-hidden transition-opacity duration-1200 md:pt-30 md:pb-section"
 >
     <div class="max-w-container w-full mx-auto px-lg">
         <div
-            class="grid grid-cols-1 md:grid-cols-2 gap-lg md:gap-2xl items-center text-center md:text-left"
+            class="grid grid-cols-1 gap-lg items-center text-center md:grid-cols-2 md:gap-2xl md:text-left"
         >
             <div
                 class="flex flex-col justify-center order-2 md:order-1 home-intro-text"
@@ -22,14 +22,14 @@ const base = import.meta.env.BASE_URL.endsWith("/")
                     id="home-greeting">Welcome, I'm</span
                 >
                 <h1
-                    class="text-3xl md:text-5xl font-bold min-h-[60px] md:min-h-[80px] flex items-center max-md:justify-center"
+                    class="text-3xl font-bold min-h-15 flex items-center md:text-5xl md:min-h-20 max-md:justify-center"
                 >
                     <span id="typewriter" class="gradient-text"></span>
-                    <span class="animate-blink ml-[2px]">|</span>
+                    <span class="animate-blink ml-0.5">|</span>
                 </h1>
 
                 <p
-                    class="text-text-muted text-lg mb-xl leading-relaxed max-w-[500px] max-md:mx-auto"
+                    class="text-text-muted mb-xl max-w-125 text-lg/relaxed max-md:mx-auto"
                     id="home-description"
                 >
                     A passionate software developer creating elegant solutions
@@ -46,20 +46,20 @@ const base = import.meta.env.BASE_URL.endsWith("/")
                 <div class="flex gap-md mt-lg justify-center md:justify-start">
                     <button
                         id="downloadCvBtn"
-                        class="relative overflow-hidden border-none text-white font-medium cursor-pointer rounded-full transition-all duration-300 py-3 px-6 text-sm bg-gradient-to-r from-brand-light to-brand-dark shadow-md hover:-translate-y-[2px] hover:shadow-glow group"
+                        class="relative overflow-hidden border-none text-white font-medium cursor-pointer rounded-full transition-all duration-300 py-3 px-6 text-sm bg-linear-to-r from-brand-light to-brand-dark shadow-md hover:-translate-y-0.5 hover:shadow-glow group"
                     >
                         <span class="relative z-10 flex items-center gap-2"
                             ><i class="fas fa-download" aria-hidden="true"></i> Download
                             CV</span
                         >
                         <div
-                            class="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.3),transparent_60%)] opacity-0 group-hover:opacity-100 transition-opacity duration-400 rounded-full"
+                            class="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.3),transparent_60%)] opacity-0 transition-opacity duration-400 rounded-full group-hover:opacity-100"
                         >
                         </div>
                     </button>
                     <a
                         href="#contact"
-                        class="px-6 py-3 rounded-full font-medium text-sm transition-all duration-300 flex items-center gap-2 border border-brand-light text-brand-light bg-transparent hover:bg-brand-light hover:text-white hover:-translate-y-[2px] hover:shadow-md"
+                        class="px-6 py-3 rounded-full font-medium text-sm transition-all duration-300 flex items-center gap-2 border border-brand-light text-brand-light bg-transparent hover:bg-brand-light hover:text-white hover:-translate-y-0.5 hover:shadow-md"
                     >
                         <i class="fas fa-paper-plane" aria-hidden="true"></i> Contact
                         Me
@@ -68,14 +68,14 @@ const base = import.meta.env.BASE_URL.endsWith("/")
             </div>
 
             <div
-                class="flex justify-center items-center order-1 md:order-2 w-full home-intro-lottie"
+                class="home-intro-lottie flex justify-center items-center order-1 w-full md:order-2"
                 id="home-anim"
             >
                 <div
                     id="home-lottie-container"
                     data-src={`${base}assets/ProgrammingComputer.json`}
                     style="width: 100%; max-width: 480px; aspect-ratio: 1;"
-                    class="w-[220px] md:w-full"
+                    class="w-55 md:w-full"
                     role="img"
                     aria-label="Programming animation showing a developer at a computer"
                 ></div>

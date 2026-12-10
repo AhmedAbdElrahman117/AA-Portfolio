@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import BaseDialog from './BaseDialog';
 import { FieldLabel, TextInput, ImagePickerField, ValidationBanner } from './FormFields';
 import { UploadService } from '../../../lib/uploadService';
@@ -83,12 +83,12 @@ export default function CertificateFormDialog({ open, onClose, initialCert, isEd
             icon="fas fa-certificate"
             size="md"
             footer={
-                <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+                <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
                     <button
                         type="button"
                         onClick={onClose}
                         disabled={submitting}
-                        className="w-full sm:w-auto min-h-[44px] sm:min-h-[40px] px-5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white text-sm font-medium transition-all duration-150 disabled:opacity-50"
+                        className="w-full min-h-11 px-5 py-2.5 rounded-xl bg-white/6 border border-white/10 text-white text-sm font-medium transition-all duration-150 sm:w-auto sm:min-h-10 hover:bg-white/12 disabled:opacity-50"
                     >
                         Cancel
                     </button>
@@ -96,7 +96,7 @@ export default function CertificateFormDialog({ open, onClose, initialCert, isEd
                         type="submit"
                         form="certificate-dialog-form"
                         disabled={submitting}
-                        className="w-full sm:w-auto min-h-[44px] sm:min-h-[40px] px-6 py-2.5 rounded-xl bg-gradient-to-r from-brand-light to-brand-dark hover:brightness-110 text-white text-sm font-medium shadow-[0_6px_20px_-4px_rgba(33,150,243,0.45)] transition-all duration-150 flex items-center justify-center gap-2 disabled:opacity-60"
+                        className="w-full min-h-11 px-6 py-2.5 rounded-xl bg-linear-to-r from-brand-light to-brand-dark text-white text-sm font-medium shadow-[0_6px_20px_-4px_rgba(33,150,243,0.45)] transition-all duration-150 flex items-center justify-center gap-2 sm:w-auto sm:min-h-10 hover:brightness-110 disabled:opacity-60"
                     >
                         {submitting ? (
                             <>

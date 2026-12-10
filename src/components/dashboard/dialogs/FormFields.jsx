@@ -1,4 +1,3 @@
-import React from 'react';
 import {
     DndContext,
     closestCenter,
@@ -38,7 +37,7 @@ export function TextInput({ id, className = '', ...props }) {
         <input
             id={id}
             {...props}
-            className={`w-full min-h-[44px] bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.07] border border-white/12 focus:border-brand-light rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-white/30 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-brand-light/25 disabled:opacity-50 ${className}`}
+            className={`w-full min-h-11 bg-white/4 border border-white/12 rounded-xl px-3.5 py-2.5 text-sm text-white transition-all duration-150 hover:bg-white/6 focus:bg-white/7 focus:border-brand-light focus:outline-none focus:ring-2 focus:ring-brand-light/25 placeholder:text-white/30 disabled:opacity-50 ${className}`}
         />
     );
 }
@@ -48,7 +47,7 @@ export function TextArea({ id, className = '', ...props }) {
         <textarea
             id={id}
             {...props}
-            className={`w-full min-h-[110px] bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.07] border border-white/12 focus:border-brand-light rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-white/30 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-brand-light/25 resize-y disabled:opacity-50 ${className}`}
+            className={`w-full min-h-27.5 bg-white/4 border border-white/12 rounded-xl px-3.5 py-2.5 text-sm text-white transition-all duration-150 resize-y hover:bg-white/6 focus:bg-white/7 focus:border-brand-light focus:outline-none focus:ring-2 focus:ring-brand-light/25 placeholder:text-white/30 disabled:opacity-50 ${className}`}
         />
     );
 }
@@ -58,7 +57,7 @@ export function ValidationBanner({ message }) {
     return (
         <div
             role="alert"
-            className="flex items-start gap-2.5 px-3.5 py-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs sm:text-[13px] leading-relaxed"
+            className="flex items-start gap-2.5 px-3.5 py-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs/relaxed sm:text-[13px]"
         >
             <i className="fas fa-circle-exclamation text-red-400 mt-0.5 shrink-0" aria-hidden="true" />
             <span>{message}</span>
@@ -90,14 +89,14 @@ export function ImagePickerField({
             <div className="flex items-center gap-3">
                 <div
                     className={`${
-                        aspect === 'wide' ? 'w-16 h-12' : 'w-12 h-12'
+                        aspect === 'wide' ? 'w-16 h-12' : 'size-2xl'
                     } rounded-xl bg-black/50 border border-white/10 overflow-hidden flex items-center justify-center shrink-0`}
                 >
                     {resolvedPreview ? (
                         <img
                             src={resolvedPreview}
                             alt="Selected preview"
-                            className="w-full h-full object-cover"
+                            className="object-cover size-full"
                         />
                     ) : (
                         <i className="fas fa-image text-white/25 text-base" aria-hidden="true" />
@@ -109,7 +108,7 @@ export function ImagePickerField({
                     type="button"
                     onClick={onPick}
                     disabled={disabled}
-                    className="flex-1 min-w-0 min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/12 hover:border-brand-light/60 text-left flex items-center justify-between gap-2 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light disabled:opacity-50"
+                    className="flex-1 min-w-0 min-h-11 px-3.5 py-2.5 rounded-xl bg-white/4 border border-white/12 text-left flex items-center justify-between gap-2 transition-all duration-150 hover:bg-white/8 hover:border-brand-light/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light disabled:opacity-50"
                 >
                     <span
                         className={`text-sm truncate ${
@@ -176,14 +175,14 @@ export function DynamicTextList({
                                 }
                             }}
                             placeholder={placeholder}
-                            className="flex-1 min-w-0 min-h-[42px] bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.07] border border-white/12 focus:border-brand-light rounded-xl px-3.5 py-2 text-sm text-white placeholder:text-white/30 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-brand-light/25 disabled:opacity-50"
+                            className="flex-1 min-w-0 min-h-10.5 bg-white/4 border border-white/12 rounded-xl px-3.5 py-2 text-sm text-white transition-all duration-150 hover:bg-white/6 focus:bg-white/7 focus:border-brand-light focus:outline-none focus:ring-2 focus:ring-brand-light/25 placeholder:text-white/30 disabled:opacity-50"
                         />
                         <button
                             type="button"
                             onClick={() => removeItem(idx)}
                             disabled={disabled}
                             aria-label={`Remove ${label} item ${idx + 1}`}
-                            className="w-10 h-[42px] shrink-0 rounded-xl bg-red-500/10 hover:bg-red-500 border border-red-500/20 text-red-400 hover:text-white flex items-center justify-center transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 disabled:opacity-50"
+                            className="w-10 h-10.5 shrink-0 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 flex items-center justify-center transition-all duration-150 hover:bg-red-500 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 disabled:opacity-50"
                         >
                             <i className="fas fa-times text-xs" aria-hidden="true" />
                         </button>
@@ -194,7 +193,7 @@ export function DynamicTextList({
                 type="button"
                 onClick={addItem}
                 disabled={disabled}
-                className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/12 text-xs font-medium text-white/85 hover:text-white transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light disabled:opacity-50"
+                className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/4 border border-white/12 text-xs font-medium text-white/85 transition-all duration-150 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light disabled:opacity-50"
             >
                 <i className="fas fa-plus text-[10px]" aria-hidden="true" />
                 {addLabel}
@@ -245,7 +244,7 @@ function SortableTextRow({
                 style={{ touchAction: 'none' }}
                 aria-label={`Drag to reorder ${label} item ${index + 1}`}
                 title="Drag to reorder"
-                className="w-8 h-[42px] shrink-0 rounded-lg text-white/30 hover:text-white hover:bg-white/[0.08] flex items-center justify-center cursor-grab active:cursor-grabbing transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light disabled:opacity-40 disabled:cursor-not-allowed"
+                className="w-8 h-10.5 shrink-0 rounded-lg text-white/30 flex items-center justify-center cursor-grab transition-colors hover:text-white hover:bg-white/8 active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light disabled:opacity-40 disabled:cursor-not-allowed"
             >
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                     <circle cx="5" cy="3" r="1.5" />
@@ -268,14 +267,14 @@ function SortableTextRow({
                     }
                 }}
                 placeholder={placeholder}
-                className="flex-1 min-w-0 min-h-[42px] bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.07] border border-white/12 focus:border-brand-light rounded-xl px-3.5 py-2 text-sm text-white placeholder:text-white/30 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-brand-light/25 disabled:opacity-50"
+                className="flex-1 min-w-0 min-h-10.5 bg-white/4 border border-white/12 rounded-xl px-3.5 py-2 text-sm text-white transition-all duration-150 hover:bg-white/6 focus:bg-white/7 focus:border-brand-light focus:outline-none focus:ring-2 focus:ring-brand-light/25 placeholder:text-white/30 disabled:opacity-50"
             />
             <button
                 type="button"
                 onClick={onRemove}
                 disabled={disabled}
                 aria-label={`Remove ${label} item ${index + 1}`}
-                className="w-10 h-[42px] shrink-0 rounded-xl bg-red-500/10 hover:bg-red-500 border border-red-500/20 text-red-400 hover:text-white flex items-center justify-center transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 disabled:opacity-50"
+                className="w-10 h-10.5 shrink-0 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 flex items-center justify-center transition-all duration-150 hover:bg-red-500 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 disabled:opacity-50"
             >
                 <i className="fas fa-times text-xs" aria-hidden="true" />
             </button>
@@ -361,7 +360,7 @@ export function SortableDynamicTextList({
                 type="button"
                 onClick={addItem}
                 disabled={disabled}
-                className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/12 text-xs font-medium text-white/85 hover:text-white transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light disabled:opacity-50"
+                className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/4 border border-white/12 text-xs font-medium text-white/85 transition-all duration-150 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light disabled:opacity-50"
             >
                 <i className="fas fa-plus text-[10px]" aria-hidden="true" />
                 {addLabel}

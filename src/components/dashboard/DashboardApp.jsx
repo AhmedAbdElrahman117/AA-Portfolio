@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { initSupabase } from '../../lib/supabase';
 import Login from './Login';
 import CMSManager from './CMSManager';
@@ -46,7 +46,7 @@ export default function DashboardApp() {
     if (loading) {
         return (
             <div className="min-h-screen bg-primary flex flex-col items-center justify-center gap-4">
-                <div className="w-12 h-12 border-4 border-white/10 border-t-brand-light rounded-full animate-spin"></div>
+                <div className="border-4 border-white/10 border-t-brand-light rounded-full animate-spin size-2xl"></div>
                 <span className="text-text-muted text-sm tracking-widest uppercase animate-pulse">Loading environment...</span>
             </div>
         );

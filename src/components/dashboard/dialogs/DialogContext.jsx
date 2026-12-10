@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, useRef } from 'react';
+import { createContext, useContext, useState, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import BaseDialog from './BaseDialog';
 
@@ -31,7 +31,7 @@ const ALERT_VARIANTS = {
     info: {
         icon: 'fas fa-circle-info',
         tone: 'brand',
-        buttonClass: 'bg-gradient-to-r from-brand-light to-brand-dark hover:brightness-110 text-white shadow-[0_6px_20px_-4px_rgba(33,150,243,0.45)]',
+        buttonClass: 'bg-linear-to-r from-brand-light to-brand-dark hover:brightness-110 text-white shadow-[0_6px_20px_-4px_rgba(33,150,243,0.45)]',
     },
 };
 
@@ -188,21 +188,21 @@ export function DialogProvider({ children }) {
                 size="sm"
                 role="alertdialog"
                 footer={
-                    <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+                    <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
                         <button
                             type="button"
                             onClick={() => closeConfirm(false)}
-                            className="w-full sm:w-auto min-h-[44px] sm:min-h-[40px] px-5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light"
+                            className="w-full min-h-11 px-5 py-2.5 rounded-xl bg-white/6 border border-white/10 text-white text-sm font-medium transition-all duration-150 sm:w-auto sm:min-h-10 hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light"
                         >
                             {confirmState?.cancelLabel}
                         </button>
                         <button
                             type="button"
                             onClick={() => closeConfirm(true)}
-                            className={`w-full sm:w-auto min-h-[44px] sm:min-h-[40px] px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0e1015] ${
+                            className={`w-full min-h-11 px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 sm:w-auto sm:min-h-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0e1015] ${
                                 isConfirmDanger
-                                    ? 'bg-red-500 hover:bg-red-600 text-white shadow-[0_6px_20px_-4px_rgba(239,68,68,0.5)] focus-visible:ring-red-400'
-                                    : 'bg-gradient-to-r from-brand-light to-brand-dark hover:brightness-110 text-white shadow-[0_6px_20px_-4px_rgba(33,150,243,0.45)] focus-visible:ring-brand-light'
+                                    ? 'bg-red-500 text-white shadow-[0_6px_20px_-4px_rgba(239,68,68,0.5)] hover:bg-red-600 focus-visible:ring-red-400'
+                                    : 'bg-linear-to-r from-brand-light to-brand-dark text-white shadow-[0_6px_20px_-4px_rgba(33,150,243,0.45)] hover:brightness-110 focus-visible:ring-brand-light'
                             }`}
                         >
                             {confirmState?.confirmLabel}
@@ -210,7 +210,7 @@ export function DialogProvider({ children }) {
                     </div>
                 }
             >
-                <p className="text-sm text-white/85 leading-relaxed">
+                <p className="text-white/85 text-sm/relaxed">
                     {confirmState?.description || 'Please confirm you want to proceed with this action.'}
                 </p>
             </BaseDialog>
@@ -229,7 +229,7 @@ export function DialogProvider({ children }) {
                         <button
                             type="button"
                             onClick={closeAlert}
-                            className={`w-full sm:w-auto min-h-[44px] sm:min-h-[40px] px-6 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${activeAlertVariant.buttonClass}`}
+                            className={`w-full min-h-11 px-6 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 sm:w-auto sm:min-h-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${activeAlertVariant.buttonClass}`}
                         >
                             {alertState?.confirmLabel}
                         </button>
@@ -238,12 +238,12 @@ export function DialogProvider({ children }) {
             >
                 <div className="flex flex-col gap-3">
                     {alertState?.description && (
-                        <p className="text-sm text-white/85 leading-relaxed break-words">
+                        <p className="text-white/85 wrap-break-word text-sm/relaxed">
                             {alertState.description}
                         </p>
                     )}
                     {alertState?.footer && (
-                        <div className="px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-xs font-mono text-text-secondary break-all">
+                        <div className="px-3.5 py-2.5 rounded-xl bg-white/4 border border-white/8 text-xs font-mono text-text-secondary break-all">
                             {alertState.footer}
                         </div>
                     )}
@@ -259,7 +259,7 @@ export function DialogProvider({ children }) {
                 role="alertdialog"
             >
                 <div className="flex flex-col items-center text-center py-4 gap-4">
-                    <div className="relative w-14 h-14 flex items-center justify-center">
+                    <div className="relative flex items-center justify-center size-14">
                         <div className="absolute inset-0 rounded-full border-[3px] border-white/10" />
                         <div className="absolute inset-0 rounded-full border-[3px] border-transparent border-t-brand-light border-r-brand-dark animate-spin" />
                         <i className="fas fa-cloud-arrow-up text-brand-light text-lg" aria-hidden="true" />
@@ -268,7 +268,7 @@ export function DialogProvider({ children }) {
                         <h3 className="text-base font-semibold text-white">
                             {loadingState?.title}
                         </h3>
-                        <p className="text-sm text-text-secondary leading-relaxed">
+                        <p className="text-text-secondary text-sm/relaxed">
                             {loadingState?.description}
                         </p>
                     </div>
@@ -282,7 +282,7 @@ export function DialogProvider({ children }) {
                     <div
                         aria-live="polite"
                         aria-atomic="true"
-                        className="fixed top-4 inset-x-4 sm:inset-x-auto sm:right-5 sm:top-5 z-[120] flex flex-col gap-2.5 sm:w-[360px] pointer-events-none"
+                        className="fixed top-4 inset-x-4 z-120 flex flex-col gap-2.5 pointer-events-none sm:inset-x-auto sm:right-5 sm:top-5 sm:w-90"
                     >
                         {toasts.map((toast) => {
                             const style = TOAST_VARIANTS[toast.variant] || TOAST_VARIANTS.info;
@@ -292,21 +292,21 @@ export function DialogProvider({ children }) {
                                     role="status"
                                     className={`app-toast-card pointer-events-auto relative overflow-hidden rounded-2xl bg-[#11131a]/95 backdrop-blur-xl border ${style.border} shadow-[0_16px_40px_-8px_rgba(0,0,0,0.75)] px-4 py-3.5 flex items-start gap-3 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                                         toast.exiting
-                                            ? 'opacity-0 -translate-y-2 sm:translate-y-0 sm:translate-x-4 scale-95'
-                                            : 'opacity-100 translate-y-0 sm:translate-x-0 scale-100 animate-toastIn'
+                                            ? 'opacity-0 -translate-y-2 scale-95 sm:translate-y-0 sm:translate-x-4'
+                                            : 'opacity-100 translate-y-0 scale-100 animate-toastIn sm:translate-x-0'
                                     }`}
                                 >
                                     <div
-                                        className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 mt-0.5 ${style.badge}`}
+                                        className={`rounded-lg border flex items-center justify-center shrink-0 mt-0.5 size-7 ${style.badge}`}
                                     >
                                         <i className={`${style.icon} text-xs`} aria-hidden="true" />
                                     </div>
                                     <div className="flex-1 min-w-0">
-                                        <p className="text-sm font-semibold text-white leading-snug">
+                                        <p className="font-semibold text-white text-sm/snug">
                                             {toast.title}
                                         </p>
                                         {toast.description && (
-                                            <p className="text-xs text-text-secondary mt-0.5 leading-relaxed">
+                                            <p className="text-text-secondary mt-0.5 text-xs/relaxed">
                                                 {toast.description}
                                             </p>
                                         )}
@@ -315,13 +315,13 @@ export function DialogProvider({ children }) {
                                         type="button"
                                         onClick={() => dismissToast(toast.id)}
                                         aria-label="Dismiss notification"
-                                        className="w-7 h-7 rounded-lg text-text-muted hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors shrink-0"
+                                        className="rounded-lg text-text-muted flex items-center justify-center transition-colors shrink-0 size-7 hover:text-white hover:bg-white/10"
                                     >
                                         <i className="fas fa-times text-xs" aria-hidden="true" />
                                     </button>
                                     {toast.duration > 0 && (
                                         <div
-                                            className={`absolute bottom-0 left-0 h-[2px] ${style.bar} opacity-75 animate-toastProgress`}
+                                            className={`absolute bottom-0 left-0 h-0.5 ${style.bar} opacity-75 animate-toastProgress`}
                                             style={{ animationDuration: `${toast.duration}ms` }}
                                         />
                                     )}

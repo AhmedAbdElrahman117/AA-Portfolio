@@ -8,6 +8,10 @@
  *   right after `/upload/`, preserving any version/folder path and avoiding double transforms.
  * - Relative local asset paths: normalizes leading slash.
  * - Blob/data URLs: returned untouched.
+ *
+ * @param {string} url
+ * @param {{ width?: number | null, height?: number | null, crop?: string, quality?: string, gravity?: string | null }} [options]
+ * @returns {string}
  */
 export function optimizeImageUrl(
     url,
@@ -49,6 +53,11 @@ export function optimizeImageUrl(
 /**
  * Generates a responsive `srcset` string for Cloudinary URLs.
  * Returns empty string for non-Cloudinary URLs so browsers fall back to `src`.
+ *
+ * @param {string} url
+ * @param {number[]} [widths]
+ * @param {{ height?: number | null, crop?: string, quality?: string, gravity?: string | null }} [options]
+ * @returns {string}
  */
 export function buildCloudinarySrcSet(url, widths = [320, 640, 960], options = {}) {
     if (!url || typeof url !== 'string' || !url.includes('res.cloudinary.com')) {

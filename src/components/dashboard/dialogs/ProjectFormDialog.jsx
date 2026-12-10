@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import BaseDialog from './BaseDialog';
 import {
     FieldLabel,
@@ -229,8 +229,8 @@ export default function ProjectFormDialog({ open, onClose, initialProject, isEdi
             icon="fas fa-folder-open"
             size="lg"
             footer={
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div className="text-xs text-brand-light font-medium min-h-[18px] flex items-center gap-2">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="text-xs text-brand-light font-medium min-h-4.5 flex items-center gap-2">
                         {statusText && (
                             <>
                                 <i className="fas fa-spinner fa-spin" aria-hidden="true" />
@@ -238,12 +238,12 @@ export default function ProjectFormDialog({ open, onClose, initialProject, isEdi
                             </>
                         )}
                     </div>
-                    <div className="flex flex-col-reverse sm:flex-row gap-2.5">
+                    <div className="flex flex-col-reverse gap-2.5 sm:flex-row">
                         <button
                             type="button"
                             onClick={onClose}
                             disabled={submitting}
-                            className="w-full sm:w-auto min-h-[44px] sm:min-h-[40px] px-5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white text-sm font-medium transition-all duration-150 disabled:opacity-50"
+                            className="w-full min-h-11 px-5 py-2.5 rounded-xl bg-white/6 border border-white/10 text-white text-sm font-medium transition-all duration-150 sm:w-auto sm:min-h-10 hover:bg-white/12 disabled:opacity-50"
                         >
                             Cancel
                         </button>
@@ -251,7 +251,7 @@ export default function ProjectFormDialog({ open, onClose, initialProject, isEdi
                             type="submit"
                             form="project-dialog-form"
                             disabled={submitting}
-                            className="w-full sm:w-auto min-h-[44px] sm:min-h-[40px] px-6 py-2.5 rounded-xl bg-gradient-to-r from-brand-light to-brand-dark hover:brightness-110 text-white text-sm font-medium shadow-[0_6px_20px_-4px_rgba(33,150,243,0.45)] transition-all duration-150 flex items-center justify-center gap-2 disabled:opacity-60"
+                            className="w-full min-h-11 px-6 py-2.5 rounded-xl bg-linear-to-r from-brand-light to-brand-dark text-white text-sm font-medium shadow-[0_6px_20px_-4px_rgba(33,150,243,0.45)] transition-all duration-150 flex items-center justify-center gap-2 sm:w-auto sm:min-h-10 hover:brightness-110 disabled:opacity-60"
                         >
                             {submitting ? (
                                 <>
@@ -297,7 +297,7 @@ export default function ProjectFormDialog({ open, onClose, initialProject, isEdi
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
                         placeholder="Describe what this project does..."
-                        className="min-h-[110px]"
+                        className="min-h-27.5"
                         disabled={submitting}
                     />
                 </div>
@@ -316,7 +316,7 @@ export default function ProjectFormDialog({ open, onClose, initialProject, isEdi
                 />
 
                 {/* Links */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-5 border-t border-white/[0.08]">
+                <div className="grid grid-cols-1 gap-5 pt-5 border-t border-white/8 sm:grid-cols-2">
                     <div>
                         <FieldLabel htmlFor="project-github">GitHub URL</FieldLabel>
                         <TextInput
@@ -346,7 +346,7 @@ export default function ProjectFormDialog({ open, onClose, initialProject, isEdi
                 </div>
 
                 {/* Technologies & Packages (drag to reorder) */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-5 border-t border-white/[0.08]">
+                <div className="grid grid-cols-1 gap-6 pt-5 border-t border-white/8 md:grid-cols-2">
                     <SortableDynamicTextList
                         label="Technologies"
                         hint="Drag ⠿ to reorder • ≥1 required"
@@ -370,7 +370,7 @@ export default function ProjectFormDialog({ open, onClose, initialProject, isEdi
                 </div>
 
                 {/* Key Features (drag to reorder) */}
-                <div className="pt-5 border-t border-white/[0.08]">
+                <div className="pt-5 border-t border-white/8">
                     <SortableDynamicTextList
                         label="Key Features"
                         hint="Drag ⠿ to reorder • ≥1 required"
@@ -384,7 +384,7 @@ export default function ProjectFormDialog({ open, onClose, initialProject, isEdi
                 </div>
 
                 {/* Screenshots */}
-                <div className="pt-5 border-t border-white/[0.08]">
+                <div className="pt-5 border-t border-white/8">
                     <FieldLabel hint="Optional • Multi-select supported">Screenshots</FieldLabel>
                     {screenshots.length > 0 && (
                         <div className="flex flex-col gap-2 mb-2.5">
@@ -395,7 +395,7 @@ export default function ProjectFormDialog({ open, onClose, initialProject, isEdi
                                             <img
                                                 src={shot.previewUrl}
                                                 alt={`Screenshot ${idx + 1}`}
-                                                className="w-full h-full object-cover"
+                                                className="object-cover size-full"
                                             />
                                         ) : (
                                             <i className="fas fa-image text-white/25 text-xs" aria-hidden="true" />
@@ -405,7 +405,7 @@ export default function ProjectFormDialog({ open, onClose, initialProject, isEdi
                                         type="button"
                                         onClick={() => handleReplaceScreenshot(shot.id)}
                                         disabled={submitting}
-                                        className="flex-1 min-w-0 min-h-[42px] px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/12 hover:border-brand-light/60 text-left flex items-center justify-between gap-2 transition-all duration-150 disabled:opacity-50"
+                                        className="flex-1 min-w-0 min-h-10.5 px-3.5 py-2 rounded-xl bg-white/4 border border-white/12 text-left flex items-center justify-between gap-2 transition-all duration-150 hover:bg-white/8 hover:border-brand-light/60 disabled:opacity-50"
                                     >
                                         <span
                                             className={`text-sm truncate ${
@@ -421,7 +421,7 @@ export default function ProjectFormDialog({ open, onClose, initialProject, isEdi
                                         onClick={() => handleRemoveScreenshot(shot.id)}
                                         disabled={submitting}
                                         aria-label={`Remove screenshot ${idx + 1}`}
-                                        className="w-10 h-[42px] shrink-0 rounded-xl bg-red-500/10 hover:bg-red-500 border border-red-500/20 text-red-400 hover:text-white flex items-center justify-center transition-all duration-150 disabled:opacity-50"
+                                        className="w-10 h-10.5 shrink-0 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 flex items-center justify-center transition-all duration-150 hover:bg-red-500 hover:text-white disabled:opacity-50"
                                     >
                                         <i className="fas fa-times text-xs" aria-hidden="true" />
                                     </button>
@@ -433,7 +433,7 @@ export default function ProjectFormDialog({ open, onClose, initialProject, isEdi
                         type="button"
                         onClick={handleAddScreenshots}
                         disabled={submitting}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/12 text-xs font-medium text-white/85 hover:text-white transition-all duration-150 disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/4 border border-white/12 text-xs font-medium text-white/85 transition-all duration-150 hover:bg-white/10 hover:text-white disabled:opacity-50"
                     >
                         <i className="fas fa-images text-[11px]" aria-hidden="true" />
                         Add Screenshot

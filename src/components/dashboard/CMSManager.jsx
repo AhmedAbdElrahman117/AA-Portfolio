@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { initSupabase } from '../../lib/supabase';
 import { useDialog } from './dialogs/DialogContext';
 import ThemeToggle from './ThemeToggle';
@@ -14,7 +14,26 @@ import ContactManager from './managers/ContactManager';
 export default function CMSManager({ user }) {
     const [activeTab, setActiveTab] = useState('analytics');
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const [isSidebarPinned, setIsSidebarPinned] = useState(() => {
+        try {
+            return localStorage.getItem('aa-sidebar-pinned') === 'true';
+        } catch {
+            return false;
+        }
+    });
     const { confirm } = useDialog();
+
+    const toggleSidebarPinned = () => {
+        setIsSidebarPinned((prev) => {
+            const next = !prev;
+            try {
+                localStorage.setItem('aa-sidebar-pinned', String(next));
+            } catch {
+                // Ignore storage restrictions
+            }
+            return next;
+        });
+    };
 
     const handleLogout = async () => {
         const confirmed = await confirm({
@@ -48,7 +67,7 @@ export default function CMSManager({ user }) {
     ];
 
     return (
-        <div className="dashboard-root h-[100dvh] w-full bg-primary text-text-primary flex overflow-hidden font-sans relative">
+        <div className="dashboard-root h-dvh w-full bg-primary text-text-primary flex overflow-hidden font-sans relative">
             {/* Mobile Sidebar Overlay */}
             {isSidebarOpen && (
                 <div
@@ -57,24 +76,52 @@ export default function CMSManager({ user }) {
                 ></div>
             )}
 
-            {/* Full-Height Sidebar — Collapsed Icon Rail on md+, Expands Smoothly ONLY on Hover */}
+            {/* Full-Height Sidebar — Shrinks to 76px icon rail (expands on hover) or pins open at 260px */}
             <aside
-                className={`dashboard-sidebar group/sidebar fixed inset-y-0 left-0 h-[100dvh] w-[260px] md:w-[76px] md:hover:w-[260px] bg-[#0a0a0a] border-r border-white/10 flex flex-col z-50 overflow-hidden transition-[width,transform,box-shadow] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] md:hover:shadow-[12px_0_40px_rgba(0,0,0,0.35)] ${
-                    isSidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
-                }`}
+                className={`dashboard-sidebar group/sidebar fixed inset-y-0 left-0 h-dvh w-65 bg-[#0a0a0a] border-r border-white/10 flex flex-col z-50 overflow-hidden transition-[width,transform,box-shadow] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isSidebarPinned
+                        ? 'md:w-65'
+                        : 'md:w-19 md:hover:w-65 md:hover:shadow-[12px_0_40px_rgba(0,0,0,0.35)]'
+                } ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
             >
-                <div className="h-[70px] shrink-0 flex items-center justify-between px-4 border-b border-white/10 overflow-hidden">
+                <div className="h-navbar shrink-0 flex items-center justify-between px-4 border-b border-white/10 overflow-hidden">
                     <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-[44px] flex items-center justify-center gap-0.5 shrink-0 animate-scaleIn">
-                            <span className="text-3xl font-bold bg-gradient-to-br from-brand-light to-brand-dark bg-clip-text text-transparent leading-none">A</span>
-                            <span className="text-3xl font-bold bg-gradient-to-br from-brand-light to-brand-dark bg-clip-text text-transparent leading-none transform translate-y-1">A</span>
+                        <div className="w-11 flex items-center justify-center gap-0.5 shrink-0 animate-scaleIn">
+                            <span className="text-3xl font-bold bg-linear-to-br from-brand-light to-brand-dark bg-clip-text text-transparent leading-none">A</span>
+                            <span className="text-3xl font-bold bg-linear-to-br from-brand-light to-brand-dark bg-clip-text text-transparent leading-none transform translate-y-1">A</span>
                         </div>
-                        <span className="text-lg font-semibold text-white tracking-wide whitespace-nowrap md:opacity-0 md:group-hover/sidebar:opacity-100 transition-opacity duration-200">
+                        <span
+                            className={`text-lg font-semibold text-white tracking-wide whitespace-nowrap transition-opacity duration-200 ${
+                                isSidebarPinned ? 'md:opacity-100' : 'md:opacity-0 md:group-hover/sidebar:opacity-100'
+                            }`}
+                        >
                             Dashboard
                         </span>
                     </div>
+
+                    {/* Desktop/Tablet Expand / Shrink Sidebar Toggle */}
                     <button
-                        className="md:hidden text-white/70 hover:text-white p-1.5"
+                        type="button"
+                        onClick={toggleSidebarPinned}
+                        aria-label={isSidebarPinned ? 'Shrink sidebar' : 'Expand sidebar'}
+                        aria-pressed={isSidebarPinned}
+                        title={isSidebarPinned ? 'Shrink sidebar (auto-expand on hover)' : 'Pin sidebar expanded'}
+                        className={`hidden rounded-lg bg-white/5 border border-white/10 text-text-secondary items-center justify-center shrink-0 cursor-pointer transition-all duration-200 size-8 md:flex hover:bg-white/12 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${
+                            isSidebarPinned
+                                ? 'opacity-100'
+                                : 'opacity-0 pointer-events-none group-hover/sidebar:opacity-100 group-hover/sidebar:pointer-events-auto'
+                        }`}
+                    >
+                        <i
+                            className={`fas ${isSidebarPinned ? 'fa-angles-left' : 'fa-angles-right'} text-xs`}
+                            aria-hidden="true"
+                        />
+                    </button>
+
+                    {/* Mobile Close Button */}
+                    <button
+                        type="button"
+                        className="md:hidden text-white/70 p-1.5 hover:text-white"
                         onClick={() => setIsSidebarOpen(false)}
                         aria-label="Close navigation"
                     >
@@ -98,14 +145,18 @@ export default function CMSManager({ user }) {
                                         title={item.label}
                                         className={`w-full flex items-center gap-3.5 px-3 py-3 rounded-lg font-medium transition-colors duration-200 overflow-hidden whitespace-nowrap ${
                                             isActive
-                                                ? 'nav-tab-active bg-gradient-to-r from-brand-light/20 to-brand-dark/20 text-white border-l-4 border-brand-light'
-                                                : 'text-text-muted hover:bg-white/5 hover:text-white border-l-4 border-transparent'
+                                                ? 'nav-tab-active bg-linear-to-r from-brand-light/20 to-brand-dark/20 text-white border-l-4 border-brand-light'
+                                                : 'text-text-muted border-l-4 border-transparent hover:bg-white/5 hover:text-white'
                                         }`}
                                     >
                                         <div className="w-6 shrink-0 flex justify-center">
                                             <i className={`fas ${item.icon} ${isActive ? 'text-brand-light drop-shadow-[0_0_8px_rgba(33,150,243,0.8)]' : ''}`}></i>
                                         </div>
-                                        <span className="md:opacity-0 md:group-hover/sidebar:opacity-100 transition-opacity duration-200 truncate">
+                                        <span
+                                            className={`transition-opacity duration-200 truncate ${
+                                                isSidebarPinned ? 'md:opacity-100' : 'md:opacity-0 md:group-hover/sidebar:opacity-100'
+                                            }`}
+                                        >
                                             {item.label}
                                         </span>
                                     </button>
@@ -121,40 +172,57 @@ export default function CMSManager({ user }) {
                         target="_blank"
                         rel="noopener noreferrer"
                         title="View Portfolio"
-                        className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg border border-white/10 text-text-primary hover:bg-white/5 hover:border-brand-light transition-colors duration-200 font-medium text-sm whitespace-nowrap overflow-hidden"
+                        className={`w-full flex items-center justify-center px-3 py-2.5 rounded-lg border border-white/10 text-text-primary transition-all duration-200 font-medium text-sm whitespace-nowrap overflow-hidden hover:bg-white/5 hover:border-brand-light ${
+                            isSidebarPinned ? 'gap-2' : 'gap-2 md:gap-0 md:group-hover/sidebar:gap-2'
+                        }`}
                     >
-                        <div className="w-5 shrink-0 flex justify-center">
-                            <i className="fas fa-external-link-alt"></i>
-                        </div>
-                        <span className="md:opacity-0 md:group-hover/sidebar:opacity-100 transition-opacity duration-200">
+                        <i className="fas fa-external-link-alt shrink-0" aria-hidden="true"></i>
+                        <span
+                            className={`overflow-hidden transition-all duration-200 ${
+                                isSidebarPinned
+                                    ? 'md:max-w-40 md:opacity-100'
+                                    : 'md:max-w-0 md:opacity-0 md:group-hover/sidebar:max-w-40 md:group-hover/sidebar:opacity-100'
+                            }`}
+                        >
                             View Portfolio
                         </span>
                     </a>
                     <button
+                        type="button"
                         onClick={handleLogout}
                         title="Logout"
-                        className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg bg-red-500 text-white hover:bg-red-600 shadow-[0_4px_10px_rgba(244,67,54,0.3)] hover:shadow-[0_6px_15px_rgba(244,67,54,0.5)] transition-colors duration-200 font-medium text-sm whitespace-nowrap overflow-hidden"
+                        className={`w-full flex items-center justify-center px-3 py-2.5 rounded-lg bg-red-500 text-white shadow-[0_4px_10px_rgba(244,67,54,0.3)] transition-all duration-200 font-medium text-sm whitespace-nowrap overflow-hidden cursor-pointer hover:bg-red-600 hover:shadow-[0_6px_15px_rgba(244,67,54,0.5)] ${
+                            isSidebarPinned ? 'gap-2' : 'gap-2 md:gap-0 md:group-hover/sidebar:gap-2'
+                        }`}
                     >
-                        <div className="w-5 shrink-0 flex justify-center">
-                            <i className="fas fa-sign-out-alt"></i>
-                        </div>
-                        <span className="md:opacity-0 md:group-hover/sidebar:opacity-100 transition-opacity duration-200">
+                        <i className="fas fa-sign-out-alt shrink-0" aria-hidden="true"></i>
+                        <span
+                            className={`overflow-hidden transition-all duration-200 ${
+                                isSidebarPinned
+                                    ? 'md:max-w-40 md:opacity-100'
+                                    : 'md:max-w-0 md:opacity-0 md:group-hover/sidebar:max-w-40 md:group-hover/sidebar:opacity-100'
+                            }`}
+                        >
                             Logout
                         </span>
                     </button>
                 </div>
             </aside>
 
-            {/* Main Content (offset by collapsed 76px rail on md+ so hover expansion never shifts layout) */}
-            <main className="flex-1 md:pl-[76px] flex flex-col h-[100dvh] relative bg-primary w-full max-w-full overflow-x-hidden">
+            {/* Main Content */}
+            <main
+                className={`flex-1 flex flex-col h-dvh relative bg-primary w-full max-w-full overflow-x-hidden transition-[padding] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isSidebarPinned ? 'md:pl-65' : 'md:pl-19'
+                }`}
+            >
                 {/* Background ambient glow (zero-blur radial gradient for smooth 60fps dialogs & scrolling) */}
                 <div
-                    className="absolute top-[-180px] left-[16%] w-[620px] h-[620px] rounded-full pointer-events-none"
+                    className="absolute -top-45 left-[16%] w-155 h-155 rounded-full pointer-events-none"
                     style={{ background: 'radial-gradient(circle, rgba(33,150,243,0.12) 0%, rgba(33,150,243,0.03) 45%, transparent 70%)' }}
                     aria-hidden="true"
                 ></div>
 
-                <header className="dashboard-header h-[70px] bg-primary/80 backdrop-blur-xl border-b border-white/10 flex justify-between items-center px-4 md:px-lg sticky top-0 z-30">
+                <header className="dashboard-header h-navbar bg-primary/80 backdrop-blur-xl border-b border-white/10 flex justify-between items-center px-4 sticky top-0 z-30 md:px-lg">
                     <div className="md:hidden flex items-center gap-3">
                         <button className="text-white text-xl p-2" onClick={() => setIsSidebarOpen(true)} aria-label="Open navigation">
                             <i className="fas fa-bars"></i>
@@ -166,15 +234,15 @@ export default function CMSManager({ user }) {
                     </div>
                     <div className="flex items-center gap-3 sm:gap-4">
                         <ThemeToggle />
-                        <span className="hidden sm:inline text-sm text-text-muted">Welcome, <span className="text-brand-light font-medium">{user.email.split('@')[0]}</span></span>
-                        <div className="keep-white w-8 h-8 rounded-full bg-gradient-to-br from-brand-light to-brand-dark flex items-center justify-center shadow-glow border border-white/20 shrink-0">
+                        <span className="hidden text-sm text-text-muted sm:inline">Welcome, <span className="text-brand-light font-medium">{user.email.split('@')[0]}</span></span>
+                        <div className="keep-white rounded-full bg-linear-to-br from-brand-light to-brand-dark flex items-center justify-center shadow-glow border border-white/20 shrink-0 size-8">
                             <i className="fas fa-user text-white text-xs"></i>
                         </div>
                     </div>
                 </header>
 
-                <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-8 lg:p-10 relative z-10 scroll-smooth w-full">
-                    <div className="max-w-[1200px] mx-auto animate-slideUp w-full">
+                <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 relative z-10 scroll-smooth w-full md:p-8 lg:p-10">
+                    <div className="max-w-max-width mx-auto animate-slideUp w-full">
                         <div className={activeTab === 'analytics' ? 'block' : 'hidden'}><AnalyticsManager /></div>
                         <div className={activeTab === 'home' ? 'block' : 'hidden'}><HomeManager /></div>
                         <div className={activeTab === 'about' ? 'block' : 'hidden'}><AboutManager /></div>

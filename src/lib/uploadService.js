@@ -8,7 +8,7 @@ export const UploadService = {
     pendingFiles: new Map(),
 
     async blobToBase64(blob) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             const reader = new FileReader();
             reader.onloadend = () => resolve(reader.result);
             reader.onerror = reject;
@@ -25,7 +25,7 @@ export const UploadService = {
             return { blob: file, filename: file.name };
         }
 
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             const reader = new FileReader();
             reader.onload = (e) => {
                 const img = new Image();
@@ -73,7 +73,7 @@ export const UploadService = {
         });
     },
 
-    async uploadBlobToCloudinary(blob, folder, originalFilename) {
+    async uploadBlobToCloudinary(blob, folder) {
         // Optimize the image before converting to base64
         const { blob: optimizedBlob, filename: finalFilename } = await this.optimizeImage(blob);
 
@@ -189,7 +189,7 @@ export const UploadService = {
         if (!file) return null;
 
         try {
-            const url = await this.uploadBlobToCloudinary(file, folder, file.name);
+            const url = await this.uploadBlobToCloudinary(file, folder);
             this.pendingFiles.delete(inputId);
             return url;
         } catch (error) {

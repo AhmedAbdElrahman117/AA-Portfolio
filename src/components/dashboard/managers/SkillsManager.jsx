@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { fetchOrderedList, syncOrderedList, deleteListItem } from '../../../lib/supabase';
 import { optimizeImageUrl } from '../../../lib/imageOptimizer';
 import DraggableList from '../DraggableList';
@@ -167,15 +167,15 @@ export default function SkillsManager() {
 
     return (
         <div className="flex flex-col">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-5 border-b border-white/10 pb-4">
+            <div className="flex flex-col justify-between items-start gap-4 mb-5 border-b border-white/10 pb-4 sm:flex-row sm:items-center">
                 <h3 className="text-xl font-bold text-white tracking-wide">Manage Skills</h3>
                 <div className="flex gap-3">
                     {orderChanged && (
-                        <button onClick={saveOrder} disabled={saving} className="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm flex items-center gap-2 shadow-[0_4px_15px_rgba(16,185,129,0.3)]">
+                        <button onClick={saveOrder} disabled={saving} className="bg-emerald-600 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm flex items-center gap-2 shadow-[0_4px_15px_rgba(16,185,129,0.3)] hover:bg-emerald-500 disabled:opacity-50">
                             <i className={saving ? 'fas fa-spinner fa-spin' : 'fas fa-save'}></i> {saving ? 'Saving...' : 'Save Order'}
                         </button>
                     )}
-                    <button onClick={() => openSkillModal(-1)} className="bg-gradient-to-r from-brand-light to-brand-dark hover:brightness-110 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 shadow-[0_4px_15px_rgba(33,150,243,0.3)] text-sm flex items-center gap-2">
+                    <button onClick={() => openSkillModal(-1)} className="bg-linear-to-r from-brand-light to-brand-dark text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 shadow-[0_4px_15px_rgba(33,150,243,0.3)] text-sm flex items-center gap-2 hover:brightness-110">
                         <i className="fas fa-plus"></i> Add {activeTab === 'tech' ? 'Tech' : activeTab === 'soft' ? 'Soft' : 'Language'} Skill
                     </button>
                 </div>
@@ -183,13 +183,13 @@ export default function SkillsManager() {
 
             {/* Tabs */}
             <div className="flex gap-2.5 mb-7 bg-white/5 p-2.5 rounded-xl border border-white/10 flex-wrap sm:flex-nowrap">
-                <button onClick={() => setActiveTab('tech')} className={`flex-1 min-w-[120px] py-3.5 px-4 sm:px-7 rounded-lg text-[14px] font-medium transition-all duration-300 hover:bg-white/5 hover:text-white hover:-translate-y-[2px] ${activeTab === 'tech' ? 'bg-gradient-to-br from-brand-light to-brand-dark text-white shadow-[0_4px_15px_rgba(33,150,243,0.3)]' : 'bg-transparent text-text-secondary border-none'}`}>
+                <button onClick={() => setActiveTab('tech')} className={`flex-1 min-w-30 py-3.5 px-4 rounded-lg text-[14px] font-medium transition-all duration-300 sm:px-7 hover:bg-white/5 hover:text-white hover:-translate-y-0.5 ${activeTab === 'tech' ? 'bg-linear-to-br from-brand-light to-brand-dark text-white shadow-[0_4px_15px_rgba(33,150,243,0.3)]' : 'bg-transparent text-text-secondary border-none'}`}>
                     Tech Stack
                 </button>
-                <button onClick={() => setActiveTab('soft')} className={`flex-1 min-w-[120px] py-3.5 px-4 sm:px-7 rounded-lg text-[14px] font-medium transition-all duration-300 hover:bg-white/5 hover:text-white hover:-translate-y-[2px] ${activeTab === 'soft' ? 'bg-gradient-to-br from-brand-light to-brand-dark text-white shadow-[0_4px_15px_rgba(33,150,243,0.3)]' : 'bg-transparent text-text-secondary border-none'}`}>
+                <button onClick={() => setActiveTab('soft')} className={`flex-1 min-w-30 py-3.5 px-4 rounded-lg text-[14px] font-medium transition-all duration-300 sm:px-7 hover:bg-white/5 hover:text-white hover:-translate-y-0.5 ${activeTab === 'soft' ? 'bg-linear-to-br from-brand-light to-brand-dark text-white shadow-[0_4px_15px_rgba(33,150,243,0.3)]' : 'bg-transparent text-text-secondary border-none'}`}>
                     Soft Skills
                 </button>
-                <button onClick={() => setActiveTab('lang')} className={`flex-1 min-w-[120px] py-3.5 px-4 sm:px-7 rounded-lg text-[14px] font-medium transition-all duration-300 hover:bg-white/5 hover:text-white hover:-translate-y-[2px] ${activeTab === 'lang' ? 'bg-gradient-to-br from-brand-light to-brand-dark text-white shadow-[0_4px_15px_rgba(33,150,243,0.3)]' : 'bg-transparent text-text-secondary border-none'}`}>
+                <button onClick={() => setActiveTab('lang')} className={`flex-1 min-w-30 py-3.5 px-4 rounded-lg text-[14px] font-medium transition-all duration-300 sm:px-7 hover:bg-white/5 hover:text-white hover:-translate-y-0.5 ${activeTab === 'lang' ? 'bg-linear-to-br from-brand-light to-brand-dark text-white shadow-[0_4px_15px_rgba(33,150,243,0.3)]' : 'bg-transparent text-text-secondary border-none'}`}>
                     Languages
                 </button>
             </div>
@@ -201,8 +201,8 @@ export default function SkillsManager() {
                 renderItem={(skill, idx) => {
                     if (activeTab === 'tech') {
                         return (
-                            <div className="bg-white/5 border border-white/10 rounded-xl p-4 flex items-center gap-4 hover:border-brand-light/50 transition-all duration-300">
-                                <div className="w-[50px] h-[50px] shrink-0">
+                            <div className="bg-white/5 border border-white/10 rounded-xl p-4 flex items-center gap-4 transition-all duration-300 hover:border-brand-light/50">
+                                <div className="w-12.5 h-12.5 shrink-0">
                                     {skill.image ? (
                                         <img
                                             src={optimizeImageUrl(skill.image, { width: 120 })}
@@ -211,10 +211,10 @@ export default function SkillsManager() {
                                             height="50"
                                             loading="lazy"
                                             decoding="async"
-                                            className="w-full h-full object-contain drop-shadow-lg"
+                                            className="object-contain drop-shadow-lg size-full"
                                         />
                                     ) : (
-                                        <div className="w-full h-full flex items-center justify-center bg-black/50 text-white/20 rounded-lg">
+                                        <div className="flex items-center justify-center bg-black/50 text-white/20 rounded-lg size-full">
                                             <i className="fas fa-code text-lg"></i>
                                         </div>
                                     )}
@@ -223,10 +223,10 @@ export default function SkillsManager() {
                                     <h4 className="text-sm font-semibold text-white truncate">{skill.name || 'Unnamed Skill'}</h4>
                                 </div>
                                 <div className="flex gap-2 shrink-0">
-                                    <button onClick={() => openSkillModal(idx)} className="py-2 px-3 text-xs font-medium border border-white/20 rounded-lg text-white hover:bg-white/10 transition-colors flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-brand-light">
+                                    <button onClick={() => openSkillModal(idx)} className="py-2 px-3 text-xs font-medium border border-white/20 rounded-lg text-white transition-colors flex items-center gap-1.5 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-brand-light">
                                         <i className="fas fa-edit"></i> Edit
                                     </button>
-                                    <button onClick={() => deleteSkill(idx)} className="py-2 px-3 text-xs font-medium bg-red-500/10 border border-red-500/30 rounded-lg text-red-500 hover:bg-red-500 hover:text-white transition-colors flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-red-500">
+                                    <button onClick={() => deleteSkill(idx)} className="py-2 px-3 text-xs font-medium bg-red-500/10 border border-red-500/30 rounded-lg text-red-500 transition-colors flex items-center gap-1.5 hover:bg-red-500 hover:text-white focus:outline-none focus:ring-2 focus:ring-red-500">
                                         <i className="fas fa-trash"></i>
                                     </button>
                                 </div>
@@ -234,22 +234,22 @@ export default function SkillsManager() {
                         );
                     } else {
                         return (
-                            <div className="bg-white/5 border border-white/10 rounded-xl p-4 flex items-center gap-4 hover:border-brand-light/50 transition-all duration-300">
-                                <div className="flex-1 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 w-full">
-                                    <span className="text-[14px] font-medium min-w-[120px] text-white shrink-0 truncate">{skill.name}</span>
+                            <div className="bg-white/5 border border-white/10 rounded-xl p-4 flex items-center gap-4 transition-all duration-300 hover:border-brand-light/50">
+                                <div className="flex-1 flex flex-col items-start gap-3 w-full sm:flex-row sm:items-center sm:gap-4">
+                                    <span className="text-[14px] font-medium min-w-30 text-white shrink-0 truncate">{skill.name}</span>
                                     {activeTab === 'lang' && skill.level && (
-                                        <span className="text-text-muted text-[12px] sm:mr-2 whitespace-nowrap shrink-0">{skill.level}</span>
+                                        <span className="text-text-muted text-[12px] whitespace-nowrap shrink-0 sm:mr-2">{skill.level}</span>
                                     )}
-                                    <div className="w-full sm:flex-1 h-2 bg-black/40 border border-white/5 rounded-full overflow-hidden mt-2 sm:mt-0 shrink-0">
+                                    <div className="w-full h-2 bg-black/40 border border-white/5 rounded-full overflow-hidden mt-2 shrink-0 sm:flex-1 sm:mt-0">
                                         <div className="h-full rounded-full transition-all duration-500" style={{ width: `${skill.percentage}%`, background: skill.color || 'linear-gradient(90deg, #2196F3, #673AB7)' }}></div>
                                     </div>
-                                    <span className="text-[14px] font-semibold text-brand-light min-w-[40px] text-right shrink-0">{skill.percentage}%</span>
+                                    <span className="text-[14px] font-semibold text-brand-light min-w-10 text-right shrink-0">{skill.percentage}%</span>
                                 </div>
                                 <div className="flex gap-2 shrink-0">
-                                    <button onClick={() => openSkillModal(idx)} className="py-2 px-3 text-xs font-medium border border-white/20 rounded-lg text-white hover:bg-white/10 transition-colors flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-brand-light">
+                                    <button onClick={() => openSkillModal(idx)} className="py-2 px-3 text-xs font-medium border border-white/20 rounded-lg text-white transition-colors flex items-center gap-1.5 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-brand-light">
                                         <i className="fas fa-edit"></i> Edit
                                     </button>
-                                    <button onClick={() => deleteSkill(idx)} className="py-2 px-3 text-xs font-medium bg-red-500/10 border border-red-500/30 rounded-lg text-red-500 hover:bg-red-500 hover:text-white transition-colors flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-red-500">
+                                    <button onClick={() => deleteSkill(idx)} className="py-2 px-3 text-xs font-medium bg-red-500/10 border border-red-500/30 rounded-lg text-red-500 transition-colors flex items-center gap-1.5 hover:bg-red-500 hover:text-white focus:outline-none focus:ring-2 focus:ring-red-500">
                                         <i className="fas fa-trash"></i>
                                     </button>
                                 </div>

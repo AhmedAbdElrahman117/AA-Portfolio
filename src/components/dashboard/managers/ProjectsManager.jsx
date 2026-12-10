@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { fetchOrderedList, syncOrderedList, deleteListItem } from '../../../lib/supabase';
 import { optimizeImageUrl } from '../../../lib/imageOptimizer';
 import DraggableList from '../DraggableList';
@@ -142,15 +142,15 @@ export default function ProjectsManager() {
 
     return (
         <div className="flex flex-col">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-5 border-b border-white/10 pb-4">
+            <div className="flex flex-col justify-between items-start gap-4 mb-5 border-b border-white/10 pb-4 sm:flex-row sm:items-center">
                 <h3 className="text-xl font-bold text-white tracking-wide">Manage Projects</h3>
                 <div className="flex gap-3">
                     {orderChanged && (
-                        <button onClick={saveOrder} disabled={saving} className="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm flex items-center gap-2 shadow-[0_4px_15px_rgba(16,185,129,0.3)]">
+                        <button onClick={saveOrder} disabled={saving} className="bg-emerald-600 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm flex items-center gap-2 shadow-[0_4px_15px_rgba(16,185,129,0.3)] hover:bg-emerald-500 disabled:opacity-50">
                             <i className={saving ? 'fas fa-spinner fa-spin' : 'fas fa-save'}></i> {saving ? 'Saving...' : 'Save Order'}
                         </button>
                     )}
-                    <button onClick={() => openProjectModal(-1)} className="bg-gradient-to-r from-brand-light to-brand-dark hover:brightness-110 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 shadow-[0_4px_15px_rgba(33,150,243,0.3)] text-sm flex items-center gap-2">
+                    <button onClick={() => openProjectModal(-1)} className="bg-linear-to-r from-brand-light to-brand-dark text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 shadow-[0_4px_15px_rgba(33,150,243,0.3)] text-sm flex items-center gap-2 hover:brightness-110">
                         <i className="fas fa-plus"></i> Add Project
                     </button>
                 </div>
@@ -161,8 +161,8 @@ export default function ProjectsManager() {
                 onReorder={handleReorder}
                 getItemId={(item, i) => item.id ?? i}
                 renderItem={(project, idx) => (
-                    <div className="bg-white/5 border border-white/10 rounded-xl p-4 flex items-center gap-4 hover:border-brand-light/50 transition-all duration-300">
-                        <div className="w-[80px] h-[60px] shrink-0 bg-black/40 rounded overflow-hidden">
+                    <div className="bg-white/5 border border-white/10 rounded-xl p-4 flex items-center gap-4 transition-all duration-300 hover:border-brand-light/50">
+                        <div className="w-20 h-15 shrink-0 bg-black/40 rounded overflow-hidden">
                             {project.image ? (
                                 <img
                                     src={optimizeImageUrl(project.image, { width: 200, height: 150, crop: 'fill', gravity: 'auto' })}
@@ -171,10 +171,10 @@ export default function ProjectsManager() {
                                     height="60"
                                     loading="lazy"
                                     decoding="async"
-                                    className="w-full h-full object-cover"
+                                    className="object-cover size-full"
                                 />
                             ) : (
-                                <div className="w-full h-full flex items-center justify-center text-white/20">
+                                <div className="flex items-center justify-center text-white/20 size-full">
                                     <i className="fas fa-image text-2xl"></i>
                                 </div>
                             )}
@@ -184,10 +184,10 @@ export default function ProjectsManager() {
                             <p className="text-xs text-text-secondary truncate">{project.description}</p>
                         </div>
                         <div className="flex gap-2 shrink-0">
-                            <button onClick={() => openProjectModal(idx)} className="py-2 px-3 text-xs font-medium border border-white/20 rounded-lg text-white hover:bg-white/10 transition-colors flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-brand-light">
+                            <button onClick={() => openProjectModal(idx)} className="py-2 px-3 text-xs font-medium border border-white/20 rounded-lg text-white transition-colors flex items-center gap-1.5 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-brand-light">
                                 <i className="fas fa-edit"></i> Edit
                             </button>
-                            <button onClick={() => deleteProject(idx)} className="py-2 px-3 text-xs font-medium bg-red-500/10 border border-red-500/30 rounded-lg text-red-500 hover:bg-red-500 hover:text-white transition-colors flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-red-500">
+                            <button onClick={() => deleteProject(idx)} className="py-2 px-3 text-xs font-medium bg-red-500/10 border border-red-500/30 rounded-lg text-red-500 transition-colors flex items-center gap-1.5 hover:bg-red-500 hover:text-white focus:outline-none focus:ring-2 focus:ring-red-500">
                                 <i className="fas fa-trash"></i>
                             </button>
                         </div>

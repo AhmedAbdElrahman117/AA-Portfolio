@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import {
     format,
@@ -185,7 +185,7 @@ export default function DateRangePicker({
     const pickerContent = (
         <div className="flex flex-col w-full">
             {/* Top accent hairline */}
-            <div className="h-[2px] w-full bg-gradient-to-r from-brand-light via-brand-dark to-brand-accent opacity-90 shrink-0" />
+            <div className="h-0.5 w-full bg-linear-to-r from-brand-light via-brand-dark to-brand-accent opacity-90 shrink-0" />
 
             {/* Mobile drag pill + header */}
             {isMobile && (
@@ -193,9 +193,9 @@ export default function DateRangePicker({
                     <div className="flex justify-center pt-2.5 pb-1 shrink-0" aria-hidden="true">
                         <div className="w-10 h-1 rounded-full bg-white/20" />
                     </div>
-                    <div className="flex items-center justify-between px-5 pt-2 pb-3 border-b border-white/[0.08]">
+                    <div className="flex items-center justify-between px-5 pt-2 pb-3 border-b border-white/8">
                         <div className="flex items-center gap-2.5">
-                            <div className="w-8 h-8 rounded-lg bg-brand-light/15 border border-brand-light/30 flex items-center justify-center text-brand-light">
+                            <div className="rounded-lg bg-brand-light/15 border border-brand-light/30 flex items-center justify-center text-brand-light size-8">
                                 <i className="fas fa-calendar-alt text-xs" aria-hidden="true" />
                             </div>
                             <h3 className="text-base font-semibold text-white">Filter Date Range</h3>
@@ -204,7 +204,7 @@ export default function DateRangePicker({
                             type="button"
                             onClick={() => setOpen(false)}
                             aria-label="Close calendar"
-                            className="w-8 h-8 rounded-lg bg-white/[0.05] hover:bg-red-500 border border-white/10 hover:border-red-500 text-text-secondary hover:text-white flex items-center justify-center transition-colors"
+                            className="rounded-lg bg-white/5 border border-white/10 text-text-secondary flex items-center justify-center transition-colors size-8 hover:bg-red-500 hover:border-red-500 hover:text-white"
                         >
                             <i className="fas fa-times text-xs" aria-hidden="true" />
                         </button>
@@ -213,13 +213,13 @@ export default function DateRangePicker({
             )}
 
             {/* Main body: Presets + Calendar */}
-            <div className="flex flex-col sm:flex-row overflow-y-auto dialog-scroll">
+            <div className="dialog-scroll flex flex-col overflow-y-auto sm:flex-row">
                 {/* Quick Presets */}
-                <div className="sm:w-[156px] sm:border-r border-b sm:border-b-0 border-white/[0.08] p-3 sm:p-3.5 shrink-0 bg-white/[0.015]">
-                    <div className="hidden sm:block text-[11px] font-medium text-text-muted uppercase tracking-wider px-2.5 mb-2">
+                <div className="sm:w-39 sm:border-r sm:border-b-0 sm:p-3.5 border-b border-white/8 p-3 shrink-0 bg-white/1.5">
+                    <div className="hidden text-[11px] font-medium text-text-muted uppercase tracking-wider px-2.5 mb-2 sm:block">
                         Quick Range
                     </div>
-                    <div className="flex sm:flex-col gap-1.5 overflow-x-auto pb-1 sm:pb-0 no-scrollbar">
+                    <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1 sm:flex-col sm:pb-0">
                         {presets.map((preset) => {
                             const active = activePresetId === preset.id;
                             return (
@@ -229,8 +229,8 @@ export default function DateRangePicker({
                                     onClick={() => handlePresetClick(preset)}
                                     className={`calendar-preset-btn whitespace-nowrap text-left px-3 py-2 rounded-xl text-xs font-medium transition-all duration-150 shrink-0 ${
                                         active
-                                            ? 'calendar-preset-active bg-gradient-to-r from-brand-light/25 to-brand-dark/25 text-white border border-brand-light/40 shadow-[0_0_12px_rgba(33,150,243,0.2)]'
-                                            : 'text-text-secondary hover:text-white hover:bg-white/[0.06] border border-transparent'
+                                            ? 'calendar-preset-active bg-linear-to-r from-brand-light/25 to-brand-dark/25 text-white border border-brand-light/40 shadow-[0_0_12px_rgba(33,150,243,0.2)]'
+                                            : 'text-text-secondary border border-transparent hover:text-white hover:bg-white/6'
                                     }`}
                                 >
                                     {preset.label}
@@ -241,14 +241,14 @@ export default function DateRangePicker({
                 </div>
 
                 {/* Calendar Panel */}
-                <div className="p-4 sm:p-5 flex-1 min-w-[290px] sm:w-[320px]">
+                <div className="p-4 flex-1 min-w-72.5 sm:p-5 sm:w-80">
                     {/* Month & Year Navigation */}
                     <div className="flex items-center justify-between gap-2 mb-4">
                         <button
                             type="button"
                             onClick={() => setViewDate((d) => subMonths(d, 1))}
                             aria-label="Previous month"
-                            className="w-8 h-8 rounded-lg bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-white/80 hover:text-white flex items-center justify-center transition-colors shrink-0"
+                            className="rounded-lg bg-white/5 border border-white/10 text-white/80 flex items-center justify-center transition-colors shrink-0 size-8 hover:bg-white/12 hover:text-white"
                         >
                             <i className="fas fa-chevron-left text-xs" aria-hidden="true" />
                         </button>
@@ -262,7 +262,7 @@ export default function DateRangePicker({
                                     next.setMonth(Number(e.target.value));
                                     setViewDate(next);
                                 }}
-                                className="bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 rounded-lg px-2 py-1 text-xs font-semibold text-white focus:outline-none focus:border-brand-light cursor-pointer"
+                                className="bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-xs font-semibold text-white cursor-pointer hover:bg-white/10 focus:outline-none focus:border-brand-light"
                             >
                                 {MONTHS.map((m, idx) => (
                                     <option key={m} value={idx} className="bg-[#12141c] text-white">
@@ -279,7 +279,7 @@ export default function DateRangePicker({
                                     next.setFullYear(Number(e.target.value));
                                     setViewDate(next);
                                 }}
-                                className="bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 rounded-lg px-2 py-1 text-xs font-semibold text-white focus:outline-none focus:border-brand-light cursor-pointer"
+                                className="bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-xs font-semibold text-white cursor-pointer hover:bg-white/10 focus:outline-none focus:border-brand-light"
                             >
                                 {years.map((y) => (
                                     <option key={y} value={y} className="bg-[#12141c] text-white">
@@ -294,7 +294,7 @@ export default function DateRangePicker({
                                 type="button"
                                 onClick={() => setViewDate((d) => addMonths(d, 1))}
                                 aria-label="Next month"
-                                className="w-8 h-8 rounded-lg bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-white/80 hover:text-white flex items-center justify-center transition-colors"
+                                className="rounded-lg bg-white/5 border border-white/10 text-white/80 flex items-center justify-center transition-colors size-8 hover:bg-white/12 hover:text-white"
                             >
                                 <i className="fas fa-chevron-right text-xs" aria-hidden="true" />
                             </button>
@@ -303,7 +303,7 @@ export default function DateRangePicker({
                                     type="button"
                                     onClick={() => setOpen(false)}
                                     aria-label="Close calendar"
-                                    className="w-8 h-8 rounded-lg bg-white/[0.04] hover:bg-red-500 border border-white/[0.08] hover:border-red-500 text-text-muted hover:text-white flex items-center justify-center transition-colors"
+                                    className="rounded-lg bg-white/4 border border-white/8 text-text-muted flex items-center justify-center transition-colors size-8 hover:bg-red-500 hover:border-red-500 hover:text-white"
                                 >
                                     <i className="fas fa-times text-xs" aria-hidden="true" />
                                 </button>
@@ -357,14 +357,14 @@ export default function DateRangePicker({
                                         }}
                                         aria-label={format(day, 'EEEE, MMMM d, yyyy')}
                                         aria-pressed={Boolean(isStart || isEnd)}
-                                        className={`calendar-day-btn w-10 h-10 sm:w-9 sm:h-9 rounded-xl text-xs font-medium flex items-center justify-center transition-all duration-150 relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${
+                                        className={`calendar-day-btn rounded-xl text-xs font-medium flex items-center justify-center transition-all duration-150 relative size-10 sm:size-9 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${
                                             isStart || isEnd
-                                                ? 'calendar-day-selected keep-white bg-gradient-to-br from-brand-light to-brand-dark text-white font-semibold shadow-[0_4px_14px_rgba(33,150,243,0.45)] scale-[1.03]'
+                                                ? 'calendar-day-selected keep-white bg-linear-to-br from-brand-light to-brand-dark text-white font-semibold shadow-[0_4px_14px_rgba(33,150,243,0.45)] scale-[1.03]'
                                                 : isInRange
                                                 ? 'text-white hover:bg-brand-light/25'
                                                 : inCurrentMonth
-                                                ? 'text-white/90 hover:bg-white/[0.08]'
-                                                : 'calendar-day-outside text-white/25 hover:text-white/50 hover:bg-white/[0.04]'
+                                                ? 'text-white/90 hover:bg-white/8'
+                                                : 'calendar-day-outside text-white/25 hover:text-white/50 hover:bg-white/4'
                                         } ${
                                             isTodayDate && !isStart && !isEnd
                                                 ? 'ring-1 ring-brand-light/60 text-brand-light font-semibold'
@@ -391,7 +391,7 @@ export default function DateRangePicker({
             </div>
 
             {/* Footer Summary & Actions */}
-            <div className="calendar-popover-footer px-4 sm:px-5 pt-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:py-3.5 border-t border-white/[0.08] bg-black/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="calendar-popover-footer px-4 pt-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-white/8 bg-black/30 flex flex-col justify-between gap-3 sm:px-5 sm:py-3.5 sm:flex-row sm:items-center">
                 <div className="flex items-center gap-2 text-xs min-w-0">
                     {draftStart ? (
                         <>
@@ -416,7 +416,7 @@ export default function DateRangePicker({
                         <button
                             type="button"
                             onClick={handleClearClick}
-                            className="flex-1 sm:flex-none min-h-[40px] sm:min-h-[36px] px-3.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white/85 hover:text-white text-xs font-medium transition-colors"
+                            className="flex-1 min-h-10 px-3.5 py-1.5 rounded-xl bg-white/6 border border-white/10 text-white/85 text-xs font-medium transition-colors sm:flex-none sm:min-h-9 hover:bg-white/12 hover:text-white"
                         >
                             Clear
                         </button>
@@ -424,7 +424,7 @@ export default function DateRangePicker({
                     <button
                         type="button"
                         onClick={handleApplyClick}
-                        className="flex-1 sm:flex-none min-h-[40px] sm:min-h-[36px] px-4 py-1.5 rounded-xl bg-gradient-to-r from-brand-light to-brand-dark hover:brightness-110 text-white text-xs font-semibold shadow-[0_6px_18px_-4px_rgba(33,150,243,0.45)] transition-all flex items-center justify-center gap-1.5"
+                        className="flex-1 min-h-10 px-4 py-1.5 rounded-xl bg-linear-to-r from-brand-light to-brand-dark text-white text-xs font-semibold shadow-[0_6px_18px_-4px_rgba(33,150,243,0.45)] transition-all flex items-center justify-center gap-1.5 sm:flex-none sm:min-h-9 hover:brightness-110"
                     >
                         <i className="fas fa-filter text-[10px]" aria-hidden="true" />
                         Apply Filter
@@ -442,18 +442,18 @@ export default function DateRangePicker({
                 onClick={() => setOpen((o) => !o)}
                 aria-expanded={open}
                 aria-haspopup="dialog"
-                className={`w-full sm:w-auto min-h-[42px] px-3.5 py-2 rounded-xl border text-sm font-medium flex items-center justify-between sm:justify-start gap-2.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${
+                className={`w-full min-h-10.5 px-3.5 py-2 rounded-xl border text-sm font-medium flex items-center justify-between gap-2.5 transition-all duration-200 sm:w-auto sm:justify-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${
                     filterActive
                         ? 'bg-brand-light/12 border-brand-light/45 text-white shadow-[0_4px_18px_-4px_rgba(33,150,243,0.3)]'
-                        : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/12 hover:border-white/25 text-white/90'
+                        : 'bg-white/4 border-white/12 text-white/90 hover:bg-white/8 hover:border-white/25'
                 }`}
             >
                 <span className="flex items-center gap-2.5 min-w-0">
                     <span
-                        className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                        className={`rounded-lg flex items-center justify-center shrink-0 size-7 ${
                             filterActive
                                 ? 'bg-brand-light/20 text-brand-light'
-                                : 'bg-white/[0.06] text-text-secondary'
+                                : 'bg-white/6 text-text-secondary'
                         }`}
                     >
                         <i className="fas fa-calendar-alt text-xs" aria-hidden="true" />
@@ -464,7 +464,7 @@ export default function DateRangePicker({
                 <span className="flex items-center gap-1.5 shrink-0">
                     {filterActive && (
                         <span
-                            className="w-2 h-2 rounded-full bg-brand-light shadow-[0_0_8px_rgba(33,150,243,0.9)]"
+                            className="rounded-full bg-brand-light shadow-[0_0_8px_rgba(33,150,243,0.9)] size-2"
                             aria-hidden="true"
                         />
                     )}
@@ -484,7 +484,7 @@ export default function DateRangePicker({
                     onClick={handleClearClick}
                     aria-label="Clear date filter"
                     title="Clear date filter"
-                    className="w-[42px] h-[42px] rounded-xl bg-white/[0.05] hover:bg-red-500/20 border border-white/12 hover:border-red-500/40 text-text-secondary hover:text-red-400 flex items-center justify-center transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+                    className="w-10.5 h-10.5 rounded-xl bg-white/5 border border-white/12 text-text-secondary flex items-center justify-center transition-all shrink-0 hover:bg-red-500/20 hover:border-red-500/40 hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
                 >
                     <i className="fas fa-times text-xs" aria-hidden="true" />
                 </button>
@@ -506,7 +506,7 @@ export default function DateRangePicker({
                 isMobile &&
                 typeof document !== 'undefined' &&
                 createPortal(
-                    <div className="fixed inset-0 z-[100] flex items-end justify-center">
+                    <div className="fixed inset-0 z-100 flex items-end justify-center">
                         <div
                             className="fixed inset-0 bg-black/80"
                             aria-hidden="true"

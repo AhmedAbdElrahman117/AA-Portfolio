@@ -1,11 +1,11 @@
-import React, { useEffect, useRef, useState, useId } from 'react';
+import { useEffect, useRef, useState, useId } from 'react';
 import { createPortal } from 'react-dom';
 
 const SIZE_CLASSES = {
-    sm: 'sm:max-w-[420px]',
-    md: 'sm:max-w-[540px]',
-    lg: 'sm:max-w-[680px]',
-    xl: 'sm:max-w-[780px]',
+    sm: 'sm:max-w-105',
+    md: 'sm:max-w-135',
+    lg: 'sm:max-w-170',
+    xl: 'sm:max-w-195',
 };
 
 function getFocusableElements(container) {
@@ -153,7 +153,7 @@ export default function BaseDialog({
 
     return createPortal(
         <div
-            className={`fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-6 md:p-8 transition-opacity duration-200 ease-out will-change-[opacity] ${
+            className={`fixed inset-0 z-100 flex items-end justify-center transition-opacity duration-200 ease-out will-change-[opacity] sm:items-center sm:p-6 md:p-8 ${
                 visible ? 'opacity-100' : 'opacity-0 pointer-events-none'
             }`}
             aria-hidden={!open}
@@ -173,15 +173,15 @@ export default function BaseDialog({
                 aria-describedby={subtitle ? descId : undefined}
                 tabIndex={-1}
                 style={{ contain: 'layout style' }}
-                className={`app-dialog-surface relative z-10 w-full ${SIZE_CLASSES[size] || SIZE_CLASSES.md} flex flex-col max-h-[92dvh] sm:max-h-[88dvh] bg-[#0e1015] border border-white/12 rounded-t-[26px] sm:rounded-2xl shadow-[0_24px_70px_-12px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.06)] overflow-hidden outline-none transform-gpu will-change-[transform,opacity] transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`app-dialog-surface relative z-10 w-full ${SIZE_CLASSES[size] || SIZE_CLASSES.md} flex flex-col max-h-[92dvh] bg-[#0e1015] border border-white/12 rounded-t-[26px] shadow-[0_24px_70px_-12px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.06)] overflow-hidden outline-none transform-gpu will-change-[transform,opacity] transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] sm:max-h-[88dvh] sm:rounded-2xl ${
                     visible
-                        ? 'translate-y-0 sm:scale-100 opacity-100'
-                        : 'translate-y-12 sm:translate-y-3 sm:scale-[0.97] opacity-0'
+                        ? 'translate-y-0 opacity-100 sm:scale-100'
+                        : 'translate-y-12 opacity-0 sm:translate-y-3 sm:scale-[0.97]'
                 }`}
             >
                 {/* Top Accent Hairline */}
                 <div
-                    className={`h-[2px] w-full bg-gradient-to-r ${
+                    className={`h-0.5 w-full bg-linear-to-r ${
                         topAccentStyles[iconTone] || topAccentStyles.brand
                     } opacity-90 shrink-0`}
                 />
@@ -193,11 +193,11 @@ export default function BaseDialog({
 
                 {/* Header */}
                 {(title || canDismiss) && (
-                    <div className={`flex ${subtitle ? 'items-start' : 'items-center'} justify-between gap-4 px-5 sm:px-6 pt-3 sm:pt-5 pb-4 border-b border-white/[0.08] shrink-0`}>
+                    <div className={`flex ${subtitle ? 'items-start' : 'items-center'} justify-between gap-4 px-5 pt-3 pb-4 border-b border-white/8 shrink-0 sm:px-6 sm:pt-5`}>
                         <div className={`flex ${subtitle ? 'items-start' : 'items-center'} gap-3.5 min-w-0`}>
                             {icon && (
                                 <div
-                                    className={`w-10 h-10 rounded-xl bg-gradient-to-br border flex items-center justify-center shrink-0 ${
+                                    className={`rounded-xl bg-linear-to-br border flex items-center justify-center shrink-0 size-10 ${
                                         subtitle ? 'mt-0.5' : ''
                                     } ${
                                         toneStyles[iconTone] || toneStyles.brand
@@ -210,7 +210,7 @@ export default function BaseDialog({
                                 {title && (
                                     <h2
                                         id={titleId}
-                                        className="text-lg sm:text-[19px] font-semibold text-white tracking-tight leading-snug"
+                                        className="font-semibold text-white tracking-tight text-lg/snug sm:text-[19px]"
                                     >
                                         {title}
                                     </h2>
@@ -218,7 +218,7 @@ export default function BaseDialog({
                                 {subtitle && (
                                     <p
                                         id={descId}
-                                        className="text-xs sm:text-[13px] text-text-secondary mt-1 leading-relaxed"
+                                        className="text-text-secondary mt-1 text-xs/relaxed sm:text-[13px]"
                                     >
                                         {subtitle}
                                     </p>
@@ -231,7 +231,7 @@ export default function BaseDialog({
                                 type="button"
                                 onClick={onClose}
                                 aria-label="Close dialog"
-                                className="w-9 h-9 rounded-xl bg-white/[0.04] hover:bg-red-500 border border-white/[0.08] hover:border-red-500 text-text-secondary hover:text-white flex items-center justify-center transition-all duration-150 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+                                className="rounded-xl bg-white/4 border border-white/8 text-text-secondary flex items-center justify-center transition-all duration-150 shrink-0 size-9 hover:bg-red-500 hover:border-red-500 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
                             >
                                 <i className="fas fa-times text-sm" aria-hidden="true" />
                             </button>
@@ -240,13 +240,13 @@ export default function BaseDialog({
                 )}
 
                 {/* Scrollable Body */}
-                <div className="flex-1 overflow-y-auto overscroll-contain px-5 sm:px-6 py-5 dialog-scroll">
+                <div className="dialog-scroll flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6">
                     {children}
                 </div>
 
                 {/* Sticky Footer */}
                 {footer && (
-                    <div className="app-dialog-footer px-5 sm:px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:py-4 border-t border-white/[0.08] bg-black/30 shrink-0">
+                    <div className="app-dialog-footer px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-white/8 bg-black/30 shrink-0 sm:px-6 sm:py-4">
                         {footer}
                     </div>
                 )}
