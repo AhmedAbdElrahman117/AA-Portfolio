@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { initSupabase } from '../../lib/supabase';
 import { useDialog } from './dialogs/DialogContext';
 import ThemeToggle from './ThemeToggle';
@@ -7,12 +7,26 @@ export default function Login() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
+    const failedAttemptsRef = useRef(0);
+    const lockedUntilRef = useRef(0);
     const { alert, notify } = useDialog();
 
     const handleLogin = async (e) => {
         e.preventDefault();
 
-        if (!email || !password) {
+        const now = Date.now();
+        if (now < lockedUntilRef.current) {
+            const waitSecs = Math.ceil((lockedUntilRef.current - now) / 1000);
+            await alert({
+                variant: 'warning',
+                title: 'Too Many Attempts',
+                description: `Please wait ${waitSecs} seconds before trying again.`,
+            });
+            return;
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+        if (!normalizedEmail || !password) {
             await alert({
                 variant: 'error',
                 title: 'Validation Error',
@@ -22,11 +36,11 @@ export default function Login() {
         }
 
         // Domain validation from original code
-        if (!email.endsWith('@aa.com')) {
+        if (!normalizedEmail.endsWith('@aa.com')) {
             await alert({
                 variant: 'error',
-                title: 'Access Denied',
-                description: 'Only authorized administrators can access the dashboard.',
+                title: 'Login Failed',
+                description: 'Invalid email or password, or unauthorized account.',
             });
             return;
         }
@@ -35,9 +49,15 @@ export default function Login() {
         const supabase = await initSupabase();
 
         try {
-            if (!supabase) throw new Error('Supabase client is not initialized.');
-            const { error } = await supabase.auth.signInWithPassword({ email, password });
+            if (!supabase) throw new Error('Authentication service unavailable.');
+            const { error } = await supabase.auth.signInWithPassword({
+                email: normalizedEmail,
+                password,
+            });
             if (error) throw error;
+
+            failedAttemptsRef.current = 0;
+            lockedUntilRef.current = 0;
 
             notify({
                 variant: 'success',
@@ -46,15 +66,17 @@ export default function Login() {
                 duration: 2000,
             });
             // State will be handled by the parent App component (onAuthStateChange)
-        } catch (error) {
-            console.error("Login mapping error", error);
-            let message = error.message || 'Invalid email or password.';
+        } catch {
+            failedAttemptsRef.current += 1;
+            if (failedAttemptsRef.current >= 3) {
+                const backoffMs = Math.min(30000, 5000 * Math.pow(2, failedAttemptsRef.current - 3));
+                lockedUntilRef.current = Date.now() + backoffMs;
+            }
 
             await alert({
                 variant: 'error',
                 title: 'Login Failed',
-                description: message,
-                footer: `Error code: ${error.code || error.status || 'Unknown'}`,
+                description: 'Invalid email or password, or unauthorized account.',
             });
         } finally {
             setLoading(false);

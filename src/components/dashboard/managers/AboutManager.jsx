@@ -172,7 +172,7 @@ export default function AboutManager() {
                             {profile.paragraphs.map((p, idx) => (
                                 <div key={idx} className="flex gap-4 items-start w-full group">
                                     <div className="flex-1">
-                                        <textarea value={p} onChange={(e) => updateParagraph(idx, e.target.value)} className="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-xl text-white transition-all duration-300 min-h-30 resize-y focus:outline-none focus:border-brand-light focus:bg-white/10" placeholder="Enter paragraph HTML text..."></textarea>
+                                        <textarea value={p} onChange={(e) => updateParagraph(idx, e.target.value)} className="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-xl text-white transition-all duration-300 min-h-30 resize-y focus:outline-none focus:border-brand-light focus:bg-white/10" placeholder="Enter paragraph text..."></textarea>
                                     </div>
                                     <button onClick={() => removeParagraph(idx)} className="py-3 px-4 text-[14px] font-medium bg-red-500/10 border border-red-500/30 rounded-xl text-red-500 transition-colors flex items-center justify-center shrink-0 mt-0 hover:bg-red-500 hover:text-white focus:outline-none">
                                         <i className="fas fa-trash"></i>

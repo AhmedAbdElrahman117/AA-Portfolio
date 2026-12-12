@@ -123,6 +123,7 @@ const base = import.meta.env.BASE_URL.endsWith("/")
 
 <script>
     import { getPortfolioData } from "../../lib/supabase";
+    import { sanitizeSafeUrl } from "../../lib/security";
 
     let words = ["Ahmed Abdelrahman", "Flutter Developer", "Mobile Engineer"];
     let i = 0;
@@ -144,7 +145,7 @@ const base = import.meta.env.BASE_URL.endsWith("/")
         function loopTyping() {
             if (instance !== currentTypewriterInstance || !typewriterEl) return;
             if (word.length > 0) {
-                typewriterEl.innerHTML += word.shift();
+                typewriterEl.textContent = (typewriterEl.textContent || "") + (word.shift() || "");
                 setTimeout(loopTyping, 100);
             } else {
                 setTimeout(loopDeleting, 2000);
@@ -153,11 +154,11 @@ const base = import.meta.env.BASE_URL.endsWith("/")
 
         function loopDeleting() {
             if (instance !== currentTypewriterInstance || !typewriterEl) return;
-            let currentText = typewriterEl.innerHTML;
+            let currentText = typewriterEl.textContent || "";
 
             if (currentText.length > 0) {
                 // Remove the last character visually
-                typewriterEl.innerHTML = currentText.slice(0, -1);
+                typewriterEl.textContent = currentText.slice(0, -1);
                 setTimeout(loopDeleting, 50); // Delete next char quickly
             } else {
                 // Move to the next word
@@ -167,7 +168,7 @@ const base = import.meta.env.BASE_URL.endsWith("/")
             }
         }
 
-        typewriterEl.innerHTML = "";
+        typewriterEl.textContent = "";
         loopTyping();
     }
 
@@ -255,13 +256,20 @@ const base = import.meta.env.BASE_URL.endsWith("/")
             downloadBtn.addEventListener("click", async () => {
                 const data = await getPortfolioData();
                 if (data && data.cv && data.cv.path) {
-                    const link = document.createElement("a");
-                    link.href = data.cv.path.startsWith("http")
+                    const rawCvPath = data.cv.path.startsWith("http")
                         ? data.cv.path
-                        : `/${data.cv.path}`;
+                        : `/${data.cv.path.replace(/^\/+/, "")}`;
+                    const safeHref = sanitizeSafeUrl(rawCvPath);
+                    if (!safeHref) {
+                        alert("CV file link is invalid.");
+                        return;
+                    }
+                    const link = document.createElement("a");
+                    link.href = safeHref;
                     link.download =
                         data.cv.filename || "Ahmed_Abdelrahman_CV.pdf";
                     link.target = "_blank";
+                    link.rel = "noopener noreferrer";
                     document.body.appendChild(link);
                     link.click();
                     document.body.removeChild(link);

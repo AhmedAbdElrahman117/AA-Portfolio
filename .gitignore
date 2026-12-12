@@ -13,9 +13,17 @@ yarn-error.log*
 pnpm-debug.log*
 
 
-# environment variables
+# environment variables & secrets
 .env
-.env.production
+.env.*
+!.env.example
+*password*
+*.secret*
+*.pem
+*.key
+supabase/.temp/
+supabase/
+.env.example
 
 # macOS-specific files
 .DS_Store

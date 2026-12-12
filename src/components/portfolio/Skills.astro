@@ -357,6 +357,7 @@ import SectionHeader from '../common/SectionHeader.astro';
 <script>
     import { getPortfolioData } from '../../lib/supabase';
     import { optimizeImageUrl } from '../../lib/imageOptimizer';
+    import { sanitizeSafeUrl, sanitizeHexColor } from '../../lib/security';
 
     // Pause continuous skill animations whenever #skills is outside the viewport
     document.addEventListener('DOMContentLoaded', () => {
@@ -464,20 +465,33 @@ import SectionHeader from '../common/SectionHeader.astro';
         const data = await getPortfolioData();
         if(!data) return;
 
-        // 1. Tech Stack
+        // 1. Tech Stack (safe DOM nodes, zero innerHTML XSS)
         const techContainer = document.getElementById('tech-stack-container');
         if(techContainer && data.techSkills) {
-            techContainer.innerHTML = '';
+            techContainer.textContent = '';
             data.techSkills.forEach((tech: { image: string; name: string }, index: number) => {
-                const imageSource = optimizeImageUrl(tech.image, { width: 120 });
+                const imageSource = sanitizeSafeUrl(optimizeImageUrl(tech.image, { width: 120 }));
                 const div = document.createElement('div');
                 div.className = `tech-card animate-on-scroll`;
                 div.style.transitionDelay = `${index * 0.03}s`;
-                div.setAttribute('data-name', tech.name);
-                div.innerHTML = `
-                    <img src="${imageSource}" alt="${tech.name}" width="50" height="50" loading="lazy" decoding="async" onerror="this.style.display='none'" crossorigin="anonymous">
-                    <span>${tech.name}</span>
-                `;
+                div.setAttribute('data-name', String(tech.name || ''));
+
+                if (imageSource) {
+                    const img = document.createElement('img');
+                    img.src = imageSource;
+                    img.alt = String(tech.name || '');
+                    img.width = 50;
+                    img.height = 50;
+                    img.loading = 'lazy';
+                    img.decoding = 'async';
+                    img.crossOrigin = 'anonymous';
+                    img.addEventListener('error', () => { img.style.display = 'none'; });
+                    div.appendChild(img);
+                }
+
+                const span = document.createElement('span');
+                span.textContent = String(tech.name || '');
+                div.appendChild(span);
                 techContainer.appendChild(div);
             });
         }
@@ -485,20 +499,32 @@ import SectionHeader from '../common/SectionHeader.astro';
         // 2. Soft Skills
         const softContainer = document.getElementById('soft-skills-container');
         if(softContainer && data.softSkills) {
-            softContainer.innerHTML = '';
+            softContainer.textContent = '';
             data.softSkills.forEach((skill: { name: string; percentage: number; color: string }, index: number) => {
+                const pct = Math.min(100, Math.max(0, Number(skill.percentage) || 0));
+                const safeColor = sanitizeHexColor(skill.color, '#2196F3');
+
                 const div = document.createElement('div');
                 div.className = `skill-bar animate-on-scroll`;
                 div.style.transitionDelay = `${index * 0.05}s`;
-                div.innerHTML = `
-                    <div class="skill-info">
-                        <span>${skill.name}</span>
-                        <span>${skill.percentage}%</span>
-                    </div>
-                    <div class="progress-bar">
-                        <div class="progress" data-progress="${skill.percentage}" style="--progress-color: ${skill.color};"></div>
-                    </div>
-                `;
+
+                const info = document.createElement('div');
+                info.className = 'skill-info';
+                const nameSpan = document.createElement('span');
+                nameSpan.textContent = String(skill.name || '');
+                const pctSpan = document.createElement('span');
+                pctSpan.textContent = `${pct}%`;
+                info.append(nameSpan, pctSpan);
+
+                const barWrap = document.createElement('div');
+                barWrap.className = 'progress-bar';
+                const progress = document.createElement('div');
+                progress.className = 'progress';
+                progress.setAttribute('data-progress', String(pct));
+                progress.style.setProperty('--progress-color', safeColor);
+                barWrap.appendChild(progress);
+
+                div.append(info, barWrap);
                 softContainer.appendChild(div);
             });
         }
@@ -506,18 +532,34 @@ import SectionHeader from '../common/SectionHeader.astro';
         // 3. Language Skills
         const langContainer = document.getElementById('lang-skills-container');
         if(langContainer && data.langSkills) {
-            langContainer.innerHTML = '';
+            langContainer.textContent = '';
             data.langSkills.forEach((skill: { name: string; percentage: number; color: string; level: string }, index: number) => {
+                const pct = Math.min(100, Math.max(0, Number(skill.percentage) || 0));
+                const safeColor = sanitizeHexColor(skill.color, '#9C27B0');
+
                 const div = document.createElement('div');
                 div.className = `language-card animate-on-scroll`;
                 div.style.transitionDelay = `${index * 0.1}s`;
-                div.innerHTML = `
-                    <div class="circular-progress" data-progress="${skill.percentage}" style="--progress-color: ${skill.color};">
-                        <div class="progress-value">${skill.percentage}%</div>
-                    </div>
-                    <span class="language-name">${skill.name}</span>
-                    <span class="language-level">${skill.level}</span>
-                `;
+
+                const circle = document.createElement('div');
+                circle.className = 'circular-progress';
+                circle.setAttribute('data-progress', String(pct));
+                circle.style.setProperty('--progress-color', safeColor);
+
+                const valDiv = document.createElement('div');
+                valDiv.className = 'progress-value';
+                valDiv.textContent = `${pct}%`;
+                circle.appendChild(valDiv);
+
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'language-name';
+                nameSpan.textContent = String(skill.name || '');
+
+                const levelSpan = document.createElement('span');
+                levelSpan.className = 'language-level';
+                levelSpan.textContent = String(skill.level || '');
+
+                div.append(circle, nameSpan, levelSpan);
                 langContainer.appendChild(div);
             });
         }

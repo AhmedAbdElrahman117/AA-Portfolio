@@ -43,6 +43,30 @@ export default function DashboardApp() {
         };
     }, []);
 
+    // Security: auto-logout admin session after 30 minutes of inactivity
+    useEffect(() => {
+        if (!user) return;
+        const IDLE_LIMIT_MS = 30 * 60 * 1000;
+        let idleTimer = null;
+
+        const resetIdleTimer = () => {
+            if (idleTimer) window.clearTimeout(idleTimer);
+            idleTimer = window.setTimeout(async () => {
+                const supabase = await initSupabase();
+                if (supabase) await supabase.auth.signOut();
+            }, IDLE_LIMIT_MS);
+        };
+
+        const events = ['mousedown', 'keydown', 'touchstart', 'scroll'];
+        events.forEach((evt) => window.addEventListener(evt, resetIdleTimer, { passive: true }));
+        resetIdleTimer();
+
+        return () => {
+            if (idleTimer) window.clearTimeout(idleTimer);
+            events.forEach((evt) => window.removeEventListener(evt, resetIdleTimer));
+        };
+    }, [user]);
+
     if (loading) {
         return (
             <div className="min-h-screen bg-primary flex flex-col items-center justify-center gap-4">

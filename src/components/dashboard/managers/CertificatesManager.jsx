@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { fetchOrderedList, syncOrderedList, deleteListItem } from '../../../lib/supabase';
 import { optimizeImageUrl } from '../../../lib/imageOptimizer';
+import { sanitizeSafeUrl } from '../../../lib/security';
 import DraggableList from '../DraggableList';
 import { useDialog } from '../dialogs/DialogContext';
 import CertificateFormDialog from '../dialogs/CertificateFormDialog';
@@ -164,8 +165,8 @@ export default function CertificatesManager() {
                         </div>
                         <div className="flex-1 min-w-0">
                             <h4 className="text-sm font-semibold text-white truncate">{cert.title || 'Untitled Certificate'}</h4>
-                            {cert.url && (
-                                <a href={cert.url} target="_blank" rel="noopener noreferrer" className="text-xs text-brand-light mt-1 truncate block hover:underline">
+                            {cert.url && sanitizeSafeUrl(cert.url, { allowRelative: false, autoHttps: true }) && (
+                                <a href={sanitizeSafeUrl(cert.url, { allowRelative: false, autoHttps: true })} target="_blank" rel="noopener noreferrer" className="text-xs text-brand-light mt-1 truncate block hover:underline">
                                     <i className="fas fa-link mr-1"></i> {cert.url}
                                 </a>
                             )}

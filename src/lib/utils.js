@@ -1,5 +1,6 @@
 // src/lib/utils.js
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './supabase';
+import { maskIpAddress, clampText } from './security';
 
 export function getBrowserName(userAgent) {
     if (/Edg\//i.test(userAgent)) return 'Edge';
@@ -46,12 +47,12 @@ export async function getVisitorGeoData() {
         if (data && data.success !== false && data.ip) {
             return {
                 ...base,
-                ip: data.ip || 'Unknown',
-                country: data.country || 'Unknown',
-                city: data.city || 'Unknown',
-                region: data.region || 'Unknown',
-                isp: data.connection?.isp || data.connection?.org || 'Unknown',
-                org: data.connection?.org || data.connection?.isp || 'Unknown',
+                ip: maskIpAddress(data.ip),
+                country: clampText(data.country, 100),
+                city: clampText(data.city, 100),
+                region: clampText(data.region, 100),
+                isp: clampText(data.connection?.isp || data.connection?.org, 160),
+                org: clampText(data.connection?.org || data.connection?.isp, 160),
             };
         }
     } catch {
@@ -64,12 +65,12 @@ export async function getVisitorGeoData() {
         if (data && !data.error && data.ip) {
             return {
                 ...base,
-                ip: data.ip || 'Unknown',
-                country: data.country_name || 'Unknown',
-                city: data.city || 'Unknown',
-                region: data.region || 'Unknown',
-                isp: data.org || 'Unknown',
-                org: data.org || 'Unknown',
+                ip: maskIpAddress(data.ip),
+                country: clampText(data.country_name, 100),
+                city: clampText(data.city, 100),
+                region: clampText(data.region, 100),
+                isp: clampText(data.org, 160),
+                org: clampText(data.org, 160),
             };
         }
     } catch {
@@ -158,16 +159,16 @@ export async function recordVisitor() {
             body: JSON.stringify({
                 id: visitorId,
                 timestamp: geoData.timestamp,
-                ip: geoData.ip,
-                country: geoData.country,
-                city: geoData.city,
-                region: geoData.region,
-                isp: geoData.isp,
-                org: geoData.org,
-                browser: geoData.browser,
+                ip: maskIpAddress(geoData.ip),
+                country: clampText(geoData.country, 100),
+                city: clampText(geoData.city, 100),
+                region: clampText(geoData.region, 100),
+                isp: clampText(geoData.isp, 160),
+                org: clampText(geoData.org, 160),
+                browser: clampText(geoData.browser, 40),
                 device_type: geoData.deviceType,
-                user_agent: navigator.userAgent || '',
-                referrer: document.referrer || 'Direct',
+                user_agent: clampText(navigator.userAgent || '', 512, ''),
+                referrer: clampText(document.referrer || 'Direct', 512, 'Direct'),
                 duration: 0,
             }),
         });
@@ -178,11 +179,9 @@ export async function recordVisitor() {
             safeSessionSet(VISITOR_ID_KEY, visitorId);
             return visitorId;
         } else {
-            console.error('Error recording visitor:', response.status, await response.text().catch(() => ''));
             return null;
         }
-    } catch (error) {
-        console.error('Error recording visitor:', error);
+    } catch {
         return null;
     }
 }

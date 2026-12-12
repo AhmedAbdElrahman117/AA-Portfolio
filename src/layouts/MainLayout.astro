@@ -26,6 +26,11 @@ const {
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="referrer" content="strict-origin-when-cross-origin" />
+        <meta
+            http-equiv="Content-Security-Policy"
+            content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https://res.cloudinary.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self' https://jjsrjotgxhuzzhwjrspc.supabase.co wss://jjsrjotgxhuzzhwjrspc.supabase.co https://ipwho.is https://ipapi.co; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; upgrade-insecure-requests;"
+        />
         <meta name="theme-color" content="#000000" />
         <script is:inline>
             (function () {
@@ -91,40 +96,19 @@ const {
             crossorigin
         />
 
-        <!--
-            PERF: Google Fonts — non-render-blocking preload swap.
-            The browser downloads the CSS file at high priority but doesn't
-            block first paint. The onload handler swaps it to a real stylesheet.
-        -->
+        <!-- Google Fonts & Font Awesome (Pinned with Subresource Integrity) -->
         <link
-            rel="preload"
             href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
-            as="style"
-            onload="this.setAttribute('rel','stylesheet')"
+            rel="stylesheet"
+            referrerpolicy="no-referrer"
         />
-        <noscript>
-            <link
-                href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
-                rel="stylesheet"
-            />
-        </noscript>
-
-        <!--
-            PERF: Font Awesome — non-render-blocking preload swap.
-            Saves ~200ms of render-blocking time on initial load.
-        -->
         <link
-            rel="preload"
+            rel="stylesheet"
             href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
-            as="style"
-            onload="this.setAttribute('rel','stylesheet')"
+            integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+            crossorigin="anonymous"
+            referrerpolicy="no-referrer"
         />
-        <noscript>
-            <link
-                rel="stylesheet"
-                href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
-            />
-        </noscript>
 
         <!-- PERF: Force font-display:swap on Font Awesome webfonts to prevent FOIT -->
         <style>

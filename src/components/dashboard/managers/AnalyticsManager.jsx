@@ -54,11 +54,12 @@ export default function AnalyticsManager() {
             });
 
             try {
-                // 1. Fetch initial session_updates + visitors in parallel
+                // 1. Fetch initial session_updates + visitors in parallel (bounded to prevent OOM)
                 let visitorsQuery = supabase
                     .from('visitors')
                     .select('*')
-                    .order('timestamp', { ascending: false });
+                    .order('timestamp', { ascending: false })
+                    .limit(2000);
 
                 if (rangeStartIso && rangeEndIso) {
                     visitorsQuery = visitorsQuery
@@ -67,7 +68,11 @@ export default function AnalyticsManager() {
                 }
 
                 const [updatesRes, visitsRes] = await Promise.all([
-                    supabase.from('session_updates').select('visitor_id, duration'),
+                    supabase
+                        .from('session_updates')
+                        .select('visitor_id, duration')
+                        .order('timestamp', { ascending: false })
+                        .limit(5000),
                     visitorsQuery,
                 ]);
 

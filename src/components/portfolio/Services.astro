@@ -138,6 +138,7 @@ import SectionHeader from '../common/SectionHeader.astro';
 
 <script>
     import { getPortfolioData } from '../../lib/supabase';
+    import { sanitizeIconClass } from '../../lib/security';
 
     // Intersection Observer for scroll animations
     let scrollObserver: IntersectionObserver | null = null;
@@ -179,21 +180,28 @@ import SectionHeader from '../common/SectionHeader.astro';
         const sig = JSON.stringify(data.services.map((s: any) => s.id ?? s.title));
         if (sig === lastServicesSig) return;
         lastServicesSig = sig;
-        grid.innerHTML = '';
+        grid.textContent = '';
         
         data.services.forEach((service: any, index: number) => {
             const card = document.createElement('div');
             card.className = `service-card animate-on-scroll`;
             card.style.setProperty('--stagger', index.toString());
-            // Original used `animation-delay: ${index * 0.08}s;` but we moved this to CSS with `--stagger` mapping.
-            
-            card.innerHTML = `
-                <div class="service-icon">
-                    <i class="${service.icon}"></i>
-                </div>
-                <h3 class="gradient-text">${service.title}</h3>
-                <p>${service.description}</p>
-            `;
+
+            const iconWrap = document.createElement('div');
+            iconWrap.className = 'service-icon';
+            const iconEl = document.createElement('i');
+            iconEl.className = sanitizeIconClass(service.icon, 'fas fa-star');
+            iconEl.setAttribute('aria-hidden', 'true');
+            iconWrap.appendChild(iconEl);
+
+            const titleEl = document.createElement('h3');
+            titleEl.className = 'gradient-text';
+            titleEl.textContent = String(service.title || '');
+
+            const descEl = document.createElement('p');
+            descEl.textContent = String(service.description || '');
+
+            card.append(iconWrap, titleEl, descEl);
             grid.appendChild(card);
         });
 

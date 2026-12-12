@@ -72,6 +72,7 @@ import SectionHeader from "../common/SectionHeader.astro";
 <script>
     import { getPortfolioData } from "../../lib/supabase";
     import { optimizeImageUrl, buildCloudinarySrcSet } from "../../lib/imageOptimizer";
+    import { sanitizeSafeUrl, stripHtmlTags } from "../../lib/security";
 
     // Scroll Animations
     document.addEventListener("DOMContentLoaded", () => {
@@ -104,19 +105,28 @@ import SectionHeader from "../common/SectionHeader.astro";
             "about-text-container",
         );
         if (aboutTextContainer) {
-            aboutTextContainer.innerHTML = "";
+            aboutTextContainer.textContent = "";
 
-            // Re-create formatting safely
+            // Render paragraphs safely via DOM text nodes (zero innerHTML XSS risk)
             const paras = data.about.description.split("\n\n");
-            paras.forEach((pText: string, i: number) => {
+            const highlightName = stripHtmlTags(data.about.title || "").trim();
+            paras.forEach((rawText: string, i: number) => {
+                const pText = stripHtmlTags(rawText);
                 const p = document.createElement("p");
                 p.className = "text-text-muted mb-6 text-base/relaxed";
-                if (i === 0) {
-                    // Try to highlight name
-                    p.innerHTML = pText.replace(
-                        data.about.title,
-                        `<strong class="gradient-text font-semibold text-lg">${data.about.title}</strong>`,
-                    );
+                if (i === 0 && highlightName && pText.includes(highlightName)) {
+                    const idx = pText.indexOf(highlightName);
+                    if (idx > 0) {
+                        p.appendChild(document.createTextNode(pText.slice(0, idx)));
+                    }
+                    const strong = document.createElement("strong");
+                    strong.className = "gradient-text font-semibold text-lg";
+                    strong.textContent = highlightName;
+                    p.appendChild(strong);
+                    const after = pText.slice(idx + highlightName.length);
+                    if (after) {
+                        p.appendChild(document.createTextNode(after));
+                    }
                 } else {
                     p.textContent = pText;
                 }
@@ -128,12 +138,17 @@ import SectionHeader from "../common/SectionHeader.astro";
             "about-image-element",
         ) as HTMLImageElement;
         if (imgElement && data.about.image) {
-            imgElement.src = optimizeImageUrl(data.about.image, {
-                width: 520,
-                height: 520,
-                crop: "fill",
-                gravity: "face",
-            });
+            const safeImg = sanitizeSafeUrl(
+                optimizeImageUrl(data.about.image, {
+                    width: 520,
+                    height: 520,
+                    crop: "fill",
+                    gravity: "face",
+                }),
+            );
+            if (safeImg) {
+                imgElement.src = safeImg;
+            }
             const srcSet = buildCloudinarySrcSet(data.about.image, [320, 520, 800], {
                 crop: "fill",
                 gravity: "face",

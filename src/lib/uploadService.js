@@ -1,4 +1,48 @@
 // src/lib/uploadService.js
+import { initSupabase } from './supabase';
+
+const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+const ALLOWED_DOC_TYPES = new Set(['application/pdf']);
+const ALLOWED_FOLDERS = new Set(['portfolio']);
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_DOC_BYTES = 10 * 1024 * 1024; // 10 MB
+
+async function getAdminAuthHeader() {
+    const supabase = await initSupabase();
+    if (!supabase) throw new Error('Authentication client unavailable.');
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.access_token) {
+        throw new Error('You must be signed in as an administrator to manage media.');
+    }
+    return { Authorization: `Bearer ${session.access_token}` };
+}
+
+async function validateFileForUpload(file) {
+    if (!file || typeof file.type !== 'string') {
+        throw new Error('Invalid file selected.');
+    }
+
+    const isImage = ALLOWED_IMAGE_TYPES.has(file.type);
+    const isPdf = ALLOWED_DOC_TYPES.has(file.type);
+
+    if (!isImage && !isPdf) {
+        throw new Error('Unsupported file type. Only JPEG, PNG, WebP, GIF, and PDF files are allowed.');
+    }
+
+    const maxBytes = isPdf ? MAX_DOC_BYTES : MAX_IMAGE_BYTES;
+    if (file.size > maxBytes) {
+        throw new Error(`File exceeds the ${isPdf ? '10 MB' : '5 MB'} security limit.`);
+    }
+
+    // Verify PDF magic bytes (%PDF-) so renamed executables/HTML cannot bypass accept filters
+    if (isPdf && typeof file.slice === 'function') {
+        const headerBytes = new Uint8Array(await file.slice(0, 5).arrayBuffer());
+        const header = String.fromCharCode(...headerBytes);
+        if (header !== '%PDF-') {
+            throw new Error('Invalid PDF file header.');
+        }
+    }
+}
 
 export const UploadService = {
     apiEndpoints: {
@@ -8,7 +52,7 @@ export const UploadService = {
     pendingFiles: new Map(),
 
     async blobToBase64(blob) {
-        return new Promise((resolve) => {
+        return new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.onloadend = () => resolve(reader.result);
             reader.onerror = reject;
@@ -73,35 +117,49 @@ export const UploadService = {
         });
     },
 
-    async uploadBlobToCloudinary(blob, folder) {
+    async uploadBlobToCloudinary(blob, folder = 'portfolio') {
+        if (!ALLOWED_FOLDERS.has(folder)) {
+            throw new Error('Invalid upload destination folder.');
+        }
+        await validateFileForUpload(blob);
+
         // Optimize the image before converting to base64
         const { blob: optimizedBlob, filename: finalFilename } = await this.optimizeImage(blob);
 
         const base64 = await this.blobToBase64(optimizedBlob);
+        const authHeader = await getAdminAuthHeader();
         const response = await fetch(this.apiEndpoints.upload, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ file: base64, folder: folder, filename: finalFilename })
+            headers: {
+                'Content-Type': 'application/json',
+                ...authHeader,
+            },
+            body: JSON.stringify({ file: base64, folder, filename: finalFilename })
         });
         if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(errorText || 'Upload failed');
+            throw new Error(`Upload failed (HTTP ${response.status}).`);
         }
         const data = await response.json();
-        if (!data.secure_url) throw new Error('Upload failed: No URL returned');
+        if (!data.secure_url || !String(data.secure_url).startsWith('https://res.cloudinary.com/')) {
+            throw new Error('Upload failed: Invalid asset URL returned.');
+        }
         return data.secure_url;
     },
 
     async deleteFromCloudinary(url) {
-        if (!url || typeof url !== 'string' || !url.includes('res.cloudinary.com')) return false;
+        if (!url || typeof url !== 'string' || !url.startsWith('https://res.cloudinary.com/')) return false;
         try {
+            const authHeader = await getAdminAuthHeader();
             const response = await fetch(this.apiEndpoints.delete, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...authHeader,
+                },
                 body: JSON.stringify({ link: url })
             });
             return response.ok;
-        } catch (error) {
+        } catch {
             return false;
         }
     },
