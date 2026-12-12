@@ -137,7 +137,8 @@ export const UploadService = {
             body: JSON.stringify({ file: base64, folder, filename: finalFilename })
         });
         if (!response.ok) {
-            throw new Error(`Upload failed (HTTP ${response.status}).`);
+            const errJson = await response.json().catch(() => null);
+            throw new Error(errJson?.error || `Upload failed (HTTP ${response.status}).`);
         }
         const data = await response.json();
         if (!data.secure_url || !String(data.secure_url).startsWith('https://res.cloudinary.com/')) {
