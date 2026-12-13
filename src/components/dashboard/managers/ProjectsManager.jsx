@@ -161,8 +161,8 @@ export default function ProjectsManager() {
                 onReorder={handleReorder}
                 getItemId={(item, i) => item.id ?? i}
                 renderItem={(project, idx) => (
-                    <div className="bg-white/5 border border-white/10 rounded-xl p-4 flex items-center gap-4 transition-all duration-300 hover:border-brand-light/50">
-                        <div className="w-20 h-15 shrink-0 bg-black/40 rounded overflow-hidden">
+                    <div className="dashboard-item-card bg-white/5 border border-white/10 rounded-xl p-4 flex items-center gap-4 transition-all duration-300 hover:border-brand-light/50">
+                        <div className="dashboard-media-slot w-20 h-15 shrink-0 bg-black/40 rounded overflow-hidden">
                             {project.image ? (
                                 <img
                                     src={optimizeImageUrl(project.image, { width: 200, height: 150, crop: 'fill', gravity: 'auto' })}
@@ -184,7 +184,7 @@ export default function ProjectsManager() {
                             <p className="text-xs text-text-secondary truncate">{project.description}</p>
                         </div>
                         <div className="flex gap-2 shrink-0">
-                            <button onClick={() => openProjectModal(idx)} className="py-2 px-3 text-xs font-medium border border-white/20 rounded-lg text-white transition-colors flex items-center gap-1.5 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-brand-light">
+                            <button onClick={() => openProjectModal(idx)} className="dashboard-edit-btn py-2 px-3 text-xs font-medium border border-white/20 rounded-lg text-white transition-all duration-200 flex items-center gap-1.5 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-brand-light">
                                 <i className="fas fa-edit"></i> Edit
                             </button>
                             <button onClick={() => deleteProject(idx)} className="py-2 px-3 text-xs font-medium bg-red-500/10 border border-red-500/30 rounded-lg text-red-500 transition-colors flex items-center gap-1.5 hover:bg-red-500 hover:text-white focus:outline-none focus:ring-2 focus:ring-red-500">

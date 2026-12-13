@@ -5,6 +5,7 @@ import { useDialog } from '../dialogs/DialogContext';
 export default function ContactManager() {
     const { alert, notify } = useDialog();
     const [contact, setContact] = useState({ address: '', phone: '', email: '' });
+    const [initialContact, setInitialContact] = useState({ address: '', phone: '', email: '' });
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
 
@@ -16,11 +17,13 @@ export default function ContactManager() {
         try {
             const data = await fetchSingleton('contact_info');
             if (data) {
-                setContact({
+                const loadedContact = {
                     address: data.address || '',
                     phone: data.phone || '',
                     email: data.email || ''
-                });
+                };
+                setContact(loadedContact);
+                setInitialContact(loadedContact);
             }
         } catch (error) {
             console.error("Error loading contact:", error);
@@ -30,7 +33,13 @@ export default function ContactManager() {
         }
     };
 
+    const hasChanges =
+        contact.address !== initialContact.address ||
+        contact.phone !== initialContact.phone ||
+        contact.email !== initialContact.email;
+
     const handleSave = async () => {
+        if (!hasChanges || saving) return;
         setSaving(true);
 
         try {
@@ -40,6 +49,7 @@ export default function ContactManager() {
                 email: contact.email,
             });
 
+            setInitialContact({ ...contact });
             notify({ variant: 'success', title: 'Saved!', description: 'Contact info updated successfully.' });
         } catch (error) {
             console.error("Error saving contact:", error);
@@ -55,7 +65,7 @@ export default function ContactManager() {
         <div className="flex flex-col">
             <div className="flex flex-col justify-between items-start gap-4 mb-5 border-b border-white/10 pb-4 sm:flex-row sm:items-center">
                 <h3 className="text-xl font-bold text-white tracking-wide">Contact Information</h3>
-                <button onClick={handleSave} disabled={saving} className="bg-white/5 border border-white/10 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm flex items-center gap-2 hover:bg-white/10 disabled:opacity-50">
+                <button onClick={handleSave} disabled={saving || !hasChanges} className="dashboard-secondary-btn bg-white/5 border border-white/10 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm flex items-center gap-2 enabled:hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed">
                     {saving ? <i className="fas fa-spinner fa-spin"></i> : <i className="fas fa-save"></i>} Save Changes
                 </button>
             </div>

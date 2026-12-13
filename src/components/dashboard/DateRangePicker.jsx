@@ -442,9 +442,9 @@ export default function DateRangePicker({
                 onClick={() => setOpen((o) => !o)}
                 aria-expanded={open}
                 aria-haspopup="dialog"
-                className={`w-full min-h-10.5 px-3.5 py-2 rounded-xl border text-sm font-medium flex items-center justify-between gap-2.5 transition-all duration-200 sm:w-auto sm:justify-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${
+                className={`dashboard-date-trigger w-full min-h-10.5 px-3.5 py-2 rounded-xl border text-sm font-medium flex items-center justify-between gap-2.5 transition-all duration-200 cursor-pointer sm:w-auto sm:justify-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${
                     filterActive
-                        ? 'bg-brand-light/12 border-brand-light/45 text-white shadow-[0_4px_18px_-4px_rgba(33,150,243,0.3)]'
+                        ? 'dashboard-date-trigger-active bg-brand-light/12 border-brand-light/45 text-white shadow-[0_4px_18px_-4px_rgba(33,150,243,0.3)]'
                         : 'bg-white/4 border-white/12 text-white/90 hover:bg-white/8 hover:border-white/25'
                 }`}
             >
@@ -484,7 +484,7 @@ export default function DateRangePicker({
                     onClick={handleClearClick}
                     aria-label="Clear date filter"
                     title="Clear date filter"
-                    className="w-10.5 h-10.5 rounded-xl bg-white/5 border border-white/12 text-text-secondary flex items-center justify-center transition-all shrink-0 hover:bg-red-500/20 hover:border-red-500/40 hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+                    className="dashboard-date-clear w-10.5 h-10.5 rounded-xl bg-white/5 border border-white/12 text-text-secondary flex items-center justify-center transition-all shrink-0 cursor-pointer hover:bg-red-500/20 hover:border-red-500/40 hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
                 >
                     <i className="fas fa-times text-xs" aria-hidden="true" />
                 </button>

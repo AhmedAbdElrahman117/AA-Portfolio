@@ -106,7 +106,7 @@ export default function CMSManager({ user }) {
                         aria-label={isSidebarPinned ? 'Shrink sidebar' : 'Expand sidebar'}
                         aria-pressed={isSidebarPinned}
                         title={isSidebarPinned ? 'Shrink sidebar (auto-expand on hover)' : 'Pin sidebar expanded'}
-                        className={`hidden rounded-lg bg-white/5 border border-white/10 text-text-secondary items-center justify-center shrink-0 cursor-pointer transition-all duration-200 size-8 md:flex hover:bg-white/12 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${
+                        className={`sidebar-pin-btn hidden rounded-lg bg-white/5 border border-white/10 text-text-secondary items-center justify-center shrink-0 cursor-pointer transition-all duration-200 size-8 md:flex hover:bg-white/12 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${
                             isSidebarPinned
                                 ? 'opacity-100'
                                 : 'opacity-0 pointer-events-none group-hover/sidebar:opacity-100 group-hover/sidebar:pointer-events-auto'
@@ -121,7 +121,7 @@ export default function CMSManager({ user }) {
                     {/* Mobile Close Button */}
                     <button
                         type="button"
-                        className="md:hidden text-white/70 p-1.5 hover:text-white"
+                        className="dashboard-icon-btn md:hidden text-white/70 p-1.5 rounded-lg transition-colors hover:bg-white/10 hover:text-white"
                         onClick={() => setIsSidebarOpen(false)}
                         aria-label="Close navigation"
                     >
@@ -172,7 +172,7 @@ export default function CMSManager({ user }) {
                         target="_blank"
                         rel="noopener noreferrer"
                         title="View Portfolio"
-                        className={`w-full flex items-center justify-center px-3 py-2.5 rounded-lg border border-white/10 text-text-primary transition-all duration-200 font-medium text-sm whitespace-nowrap overflow-hidden hover:bg-white/5 hover:border-brand-light ${
+                        className={`dashboard-ghost-btn w-full flex items-center justify-center px-3 py-2.5 rounded-lg border border-white/10 text-text-primary transition-all duration-200 font-medium text-sm whitespace-nowrap overflow-hidden hover:bg-white/5 hover:border-brand-light ${
                             isSidebarPinned ? 'gap-2' : 'gap-2 md:gap-0 md:group-hover/sidebar:gap-2'
                         }`}
                     >
@@ -224,7 +224,7 @@ export default function CMSManager({ user }) {
 
                 <header className="dashboard-header h-navbar bg-primary/80 backdrop-blur-xl border-b border-white/10 flex justify-between items-center px-4 sticky top-0 z-30 md:px-lg">
                     <div className="md:hidden flex items-center gap-3">
-                        <button className="text-white text-xl p-2" onClick={() => setIsSidebarOpen(true)} aria-label="Open navigation">
+                        <button className="dashboard-icon-btn text-white text-xl p-2 rounded-lg transition-colors hover:bg-white/10" onClick={() => setIsSidebarOpen(true)} aria-label="Open navigation">
                             <i className="fas fa-bars"></i>
                         </button>
                         <span className="font-bold text-lg capitalize">{activeTab}</span>

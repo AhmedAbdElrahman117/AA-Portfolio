@@ -318,7 +318,7 @@ export default function AnalyticsManager() {
 
             {/* Stats Grid */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
-                <div className="bg-black/20 border border-white/10 rounded-2xl p-5 flex items-center gap-5 transition-transform sm:p-6 hover:-translate-y-1 hover:shadow-lg">
+                <div className="dashboard-stat-card bg-black/20 border border-white/10 rounded-2xl p-5 flex items-center gap-5 transition-all duration-300 sm:p-6 hover:-translate-y-1 hover:shadow-lg">
                     <div className="rounded-xl relative flex items-center justify-center overflow-hidden shrink-0 shadow-[0_4px_15px_rgba(33,150,243,0.3)] bg-linear-to-br from-[#1a2980] to-[#26d0ce] size-14">
                         <i className="fas fa-eye text-2xl text-white relative z-10"></i>
                     </div>
@@ -327,7 +327,7 @@ export default function AnalyticsManager() {
                         <span className="text-[13px] text-text-muted font-medium uppercase tracking-wider">Total Visits</span>
                     </div>
                 </div>
-                <div className="bg-black/20 border border-white/10 rounded-2xl p-5 flex items-center gap-5 transition-transform sm:p-6 hover:-translate-y-1 hover:shadow-lg">
+                <div className="dashboard-stat-card bg-black/20 border border-white/10 rounded-2xl p-5 flex items-center gap-5 transition-all duration-300 sm:p-6 hover:-translate-y-1 hover:shadow-lg">
                     <div className="rounded-xl relative flex items-center justify-center overflow-hidden shrink-0 shadow-[0_4px_15px_rgba(33,150,243,0.3)] bg-linear-to-br from-[#1a2980] to-[#26d0ce] size-14">
                         <i className="fas fa-calendar-day text-2xl text-white relative z-10"></i>
                     </div>
@@ -336,7 +336,7 @@ export default function AnalyticsManager() {
                         <span className="text-[13px] text-text-muted font-medium uppercase tracking-wider">Today</span>
                     </div>
                 </div>
-                <div className="bg-black/20 border border-white/10 rounded-2xl p-5 flex items-center gap-5 transition-transform sm:p-6 hover:-translate-y-1 hover:shadow-lg">
+                <div className="dashboard-stat-card bg-black/20 border border-white/10 rounded-2xl p-5 flex items-center gap-5 transition-all duration-300 sm:p-6 hover:-translate-y-1 hover:shadow-lg">
                     <div className="rounded-xl relative flex items-center justify-center overflow-hidden shrink-0 shadow-[0_4px_15px_rgba(33,150,243,0.3)] bg-linear-to-br from-[#1a2980] to-[#26d0ce] size-14">
                         <i className="fas fa-calendar-week text-2xl text-white relative z-10"></i>
                     </div>
@@ -345,7 +345,7 @@ export default function AnalyticsManager() {
                         <span className="text-[13px] text-text-muted font-medium uppercase tracking-wider">This Week</span>
                     </div>
                 </div>
-                <div className="bg-black/20 border border-white/10 rounded-2xl p-5 flex items-center gap-5 transition-transform sm:p-6 hover:-translate-y-1 hover:shadow-lg">
+                <div className="dashboard-stat-card bg-black/20 border border-white/10 rounded-2xl p-5 flex items-center gap-5 transition-all duration-300 sm:p-6 hover:-translate-y-1 hover:shadow-lg">
                     <div className="rounded-xl relative flex items-center justify-center overflow-hidden shrink-0 shadow-[0_4px_15px_rgba(33,150,243,0.3)] bg-linear-to-br from-[#1a2980] to-[#26d0ce] size-14">
                         <i className="fas fa-calendar-alt text-2xl text-white relative z-10"></i>
                     </div>
@@ -441,7 +441,7 @@ export default function AnalyticsManager() {
                             <button
                                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                                 disabled={currentPage === 1}
-                                className="px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-white text-[13px] font-medium transition-colors disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white/10"
+                                className="dashboard-secondary-btn px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-white text-[13px] font-medium transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white/10"
                             >
                                 <i className="fas fa-chevron-left mr-1.5"></i> Previous
                             </button>
@@ -451,7 +451,7 @@ export default function AnalyticsManager() {
                             <button
                                 onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                                 disabled={currentPage === totalPages}
-                                className="px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-white text-[13px] font-medium transition-colors disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white/10"
+                                className="dashboard-secondary-btn px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-white text-[13px] font-medium transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white/10"
                             >
                                 Next <i className="fas fa-chevron-right ml-1.5"></i>
                             </button>

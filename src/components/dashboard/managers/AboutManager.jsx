@@ -3,20 +3,37 @@ import { fetchSingleton, saveSingleton } from '../../../lib/supabase';
 import { UploadService } from '../../../lib/uploadService';
 import { optimizeImageUrl } from '../../../lib/imageOptimizer';
 import { useDialog } from '../dialogs/DialogContext';
+import DashboardTabs, { useTabTransition } from '../DashboardTabs';
+
+const ABOUT_TABS = [
+    { id: 'profile', label: 'Profile', icon: 'fas fa-user-circle text-[16px]' },
+    { id: 'paragraphs', label: 'Paragraphs', icon: 'fas fa-paragraph text-[16px]' },
+];
 
 export default function AboutManager() {
     const { alert, notify, showLoading, hideLoading } = useDialog();
     const [profile, setProfile] = useState({ profileImage: '', fullName: '', paragraphs: [] });
+    const [initialProfile, setInitialProfile] = useState({ profileImage: '', fullName: '', paragraphs: [] });
+    const [hasPendingImage, setHasPendingImage] = useState(false);
     const [previewImage, setPreviewImage] = useState(''); // local object URL for instant preview
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [activeTab, setActiveTab] = useState('profile');
+    const tabAnimationClass = useTabTransition(ABOUT_TABS, activeTab);
     // Tracks the Cloudinary URL currently saved in Firebase so we can delete it when a new image is uploaded
     const savedProfileImage = useRef('');
     const previewObjectUrl = useRef(''); // keeps track of the revocable object URL
 
     useEffect(() => {
+        UploadService.clearPendingFile('about_profile');
         loadAbout();
+        return () => {
+            UploadService.clearPendingFile('about_profile');
+            if (previewObjectUrl.current) {
+                URL.revokeObjectURL(previewObjectUrl.current);
+                previewObjectUrl.current = '';
+            }
+        };
     }, []);
 
     const loadAbout = async () => {
@@ -24,11 +41,18 @@ export default function AboutManager() {
             const data = await fetchSingleton('about_profile');
             if (data) {
                 const loadedImage = data.profile_image || '';
-                setProfile({
+                const loadedParagraphs = Array.isArray(data.paragraphs) ? [...data.paragraphs] : [];
+                const loadedProfile = {
                     profileImage: loadedImage,
                     fullName: data.full_name || '',
-                    paragraphs: Array.isArray(data.paragraphs) ? data.paragraphs : []
+                    paragraphs: loadedParagraphs
+                };
+                setProfile(loadedProfile);
+                setInitialProfile({
+                    ...loadedProfile,
+                    paragraphs: [...loadedParagraphs]
                 });
+                setHasPendingImage(false);
                 savedProfileImage.current = loadedImage;
                 setPreviewImage(loadedImage);
             }
@@ -39,6 +63,16 @@ export default function AboutManager() {
         }
     };
 
+    const hasParagraphChanges =
+        profile.paragraphs.length !== initialProfile.paragraphs.length ||
+        profile.paragraphs.some((paragraph, index) => paragraph !== initialProfile.paragraphs[index]);
+
+    const hasChanges =
+        hasPendingImage ||
+        profile.profileImage !== initialProfile.profileImage ||
+        profile.fullName !== initialProfile.fullName ||
+        hasParagraphChanges;
+
     const handleImageClick = async () => {
         const file = await UploadService.openFilePicker('about_profile', 'image/*');
         if (file) {
@@ -48,10 +82,12 @@ export default function AboutManager() {
             previewObjectUrl.current = localUrl;
             setPreviewImage(localUrl);
             setProfile(prev => ({ ...prev, profileImage: file.name }));
+            setHasPendingImage(true);
         }
     };
 
     const handleSave = async () => {
+        if (!hasChanges || saving) return;
         setSaving(true);
 
         try {
@@ -70,6 +106,7 @@ export default function AboutManager() {
                 }
 
                 finalImage = await UploadService.uploadPendingFile('about_profile', 'portfolio');
+                setHasPendingImage(false);
                 setProfile(prev => ({ ...prev, profileImage: finalImage }));
             }
 
@@ -78,6 +115,18 @@ export default function AboutManager() {
                 profile_image: finalImage,
                 paragraphs: profile.paragraphs,
             });
+
+            const savedProfile = {
+                profileImage: finalImage,
+                fullName: profile.fullName,
+                paragraphs: [...profile.paragraphs],
+            };
+            setProfile(savedProfile);
+            setInitialProfile({
+                ...savedProfile,
+                paragraphs: [...savedProfile.paragraphs],
+            });
+            setHasPendingImage(false);
 
             // Update the tracked URL to the newly saved one
             savedProfileImage.current = finalImage;
@@ -120,25 +169,24 @@ export default function AboutManager() {
         <div className="flex flex-col">
             <div className="flex flex-col justify-between items-start gap-4 mb-5 border-b border-white/10 pb-4 sm:flex-row sm:items-center">
                 <h3 className="text-xl font-bold text-white tracking-wide">Edit About Section</h3>
-                <button onClick={handleSave} disabled={saving} className="bg-white/5 border border-white/10 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm flex items-center gap-2 hover:bg-white/10 disabled:opacity-50">
+                <button onClick={handleSave} disabled={saving || !hasChanges} className="dashboard-secondary-btn bg-white/5 border border-white/10 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm flex items-center gap-2 enabled:hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed">
                     {saving ? <i className="fas fa-spinner fa-spin"></i> : <i className="fas fa-save"></i>} Save Changes
                 </button>
             </div>
 
             {/* Tabs */}
-            <div className="flex gap-2.5 mb-6 bg-white/5 p-2.5 rounded-xl border border-white/10">
-                <button onClick={() => setActiveTab('profile')} className={`flex-1 flex justify-center items-center gap-2 py-3.5 px-4 rounded-lg text-[14px] font-medium transition-all duration-300 sm:px-7 hover:bg-white/5 hover:text-white hover:-translate-y-0.5 ${activeTab === 'profile' ? 'bg-linear-to-br from-brand-light to-brand-dark text-white shadow-[0_4px_15px_rgba(33,150,243,0.3)]' : 'bg-transparent text-text-secondary border-none'}`}>
-                    <i className="fas fa-user-circle text-[16px]"></i> Profile
-                </button>
-                <button onClick={() => setActiveTab('paragraphs')} className={`flex-1 flex justify-center items-center gap-2 py-3.5 px-4 rounded-lg text-[14px] font-medium transition-all duration-300 sm:px-7 hover:bg-white/5 hover:text-white hover:-translate-y-0.5 ${activeTab === 'paragraphs' ? 'bg-linear-to-br from-brand-light to-brand-dark text-white shadow-[0_4px_15px_rgba(33,150,243,0.3)]' : 'bg-transparent text-text-secondary border-none'}`}>
-                    <i className="fas fa-paragraph text-[16px]"></i> Paragraphs
-                </button>
-            </div>
+            <DashboardTabs
+                tabs={ABOUT_TABS}
+                activeTab={activeTab}
+                onChange={setActiveTab}
+                className="mb-6"
+            />
 
-            <div className="bg-transparent mt-2">
+            <div className="bg-transparent mt-2 overflow-x-hidden">
+                <div key={activeTab} className={tabAnimationClass}>
                 {activeTab === 'profile' && (
                     <div className="flex flex-col gap-6 items-start md:flex-row">
-                        <div className="w-30 h-30 rounded-lg bg-black/20 border border-white/10 flex items-center justify-center overflow-hidden shrink-0 mt-7">
+                        <div className="dashboard-media-slot w-30 h-30 rounded-lg bg-black/20 border border-white/10 flex items-center justify-center overflow-hidden shrink-0 mt-7">
                             {previewImage ? (
                                 <img
                                     src={optimizeImageUrl(previewImage, { width: 240, height: 240, crop: 'fill', gravity: 'face' })}
@@ -181,11 +229,12 @@ export default function AboutManager() {
                             ))}
                         </div>
 
-                        <button onClick={addParagraph} className="mt-2 py-3 px-4 text-[14px] font-medium bg-white/5 border border-white/20 border-dashed rounded-xl text-text-secondary transition-colors flex items-center justify-center gap-2 hover:text-brand-light hover:border-brand-light">
+                        <button onClick={addParagraph} className="dashboard-dashed-btn mt-2 py-3 px-4 text-[14px] font-medium bg-white/5 border border-white/20 border-dashed rounded-xl text-text-secondary transition-all duration-200 flex items-center justify-center gap-2 hover:text-brand-light hover:border-brand-light">
                             <i className="fas fa-plus"></i> Add Paragraph
                         </button>
                     </div>
                 )}
+                </div>
             </div>
         </div>
     );

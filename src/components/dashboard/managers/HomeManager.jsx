@@ -2,20 +2,34 @@ import { useState, useEffect } from 'react';
 import { fetchSingleton, saveSingleton } from '../../../lib/supabase';
 import { UploadService } from '../../../lib/uploadService';
 import { useDialog } from '../dialogs/DialogContext';
+import DashboardTabs, { useTabTransition } from '../DashboardTabs';
+
+const HOME_TABS = [
+    { id: 'typewriter', label: 'Typewriter', icon: 'fas fa-keyboard' },
+    { id: 'social', label: 'Social Links', icon: 'fas fa-share-alt' },
+    { id: 'cv', label: 'CV / Resume', icon: 'fas fa-file-pdf' },
+];
 
 export default function HomeManager() {
     const { alert, notify, showLoading, hideLoading } = useDialog();
     const [activeTab, setActiveTab] = useState('typewriter');
+    const tabAnimationClass = useTabTransition(HOME_TABS, activeTab);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
 
     // Form states
     const [typewriterTexts, setTypewriterTexts] = useState([]);
+    const [initialTypewriterTexts, setInitialTypewriterTexts] = useState([]);
     const [social, setSocial] = useState({ linkedin: '', github: '', facebook: '', email: '' });
+    const [initialSocial, setInitialSocial] = useState({ linkedin: '', github: '', facebook: '', email: '' });
     const [cv, setCv] = useState({ path: '', filename: '' });
+    const [initialCv, setInitialCv] = useState({ path: '', filename: '' });
+    const [hasPendingCvFile, setHasPendingCvFile] = useState(false);
 
     useEffect(() => {
+        UploadService.clearPendingFile('cv_upload');
         loadHomeData();
+        return () => UploadService.clearPendingFile('cv_upload');
     }, []);
 
     const loadHomeData = async () => {
@@ -28,25 +42,32 @@ export default function HomeManager() {
 
             if (aboutData) {
                 if (Array.isArray(aboutData.typewriter_texts)) {
-                    setTypewriterTexts(aboutData.typewriter_texts);
+                    const loadedTexts = [...aboutData.typewriter_texts];
+                    setTypewriterTexts(loadedTexts);
+                    setInitialTypewriterTexts(loadedTexts);
                 }
             }
 
             if (socialData) {
-                setSocial({
+                const loadedSocial = {
                     linkedin: socialData.linkedin || '',
                     github: socialData.github || '',
                     facebook: socialData.facebook || '',
                     email: socialData.email || ''
-                });
+                };
+                setSocial(loadedSocial);
+                setInitialSocial(loadedSocial);
             }
 
             if (cvData) {
-                setCv({
+                const loadedCv = {
                     path: cvData.path || '',
                     filename: cvData.filename || ''
-                });
+                };
+                setCv(loadedCv);
+                setInitialCv(loadedCv);
             }
+            setHasPendingCvFile(false);
         } catch (error) {
             alert({ variant: 'error', title: 'Load Failed', description: error.message });
         } finally {
@@ -54,10 +75,27 @@ export default function HomeManager() {
         }
     };
 
+    const hasTypewriterChanges =
+        typewriterTexts.length !== initialTypewriterTexts.length ||
+        typewriterTexts.some((text, index) => text !== initialTypewriterTexts[index]);
+
+    const hasSocialChanges =
+        social.linkedin !== initialSocial.linkedin ||
+        social.github !== initialSocial.github ||
+        social.facebook !== initialSocial.facebook ||
+        social.email !== initialSocial.email;
+
+    const hasCvChanges =
+        hasPendingCvFile ||
+        cv.path !== initialCv.path ||
+        cv.filename !== initialCv.filename;
+
     const handleSaveTypewriter = async () => {
+        if (!hasTypewriterChanges || saving) return;
         setSaving(true);
         try {
             await saveSingleton('about_profile', { typewriter_texts: typewriterTexts });
+            setInitialTypewriterTexts([...typewriterTexts]);
             notify({ variant: 'success', title: 'Saved!', description: 'Typewriter texts updated.' });
         } catch (error) {
             alert({ variant: 'error', title: 'Save Failed', description: error.message });
@@ -67,6 +105,7 @@ export default function HomeManager() {
     };
 
     const handleSaveSocial = async () => {
+        if (!hasSocialChanges || saving) return;
         setSaving(true);
         try {
             await saveSingleton('social_links', {
@@ -75,6 +114,7 @@ export default function HomeManager() {
                 facebook: social.facebook,
                 email: social.email,
             });
+            setInitialSocial({ ...social });
             notify({ variant: 'success', title: 'Saved!', description: 'Social links updated.' });
         } catch (error) {
             alert({ variant: 'error', title: 'Save Failed', description: error.message });
@@ -86,11 +126,13 @@ export default function HomeManager() {
     const handleCvFileClick = async () => {
         const file = await UploadService.openFilePicker('cv_upload', '.pdf,application/pdf');
         if (file) {
-            setCv({ ...cv, path: file.name });
+            setCv(prev => ({ ...prev, path: file.name }));
+            setHasPendingCvFile(true);
         }
     };
 
     const handleSaveCv = async () => {
+        if (!hasCvChanges || saving) return;
         setSaving(true);
         try {
             let finalPath = cv.path;
@@ -101,10 +143,15 @@ export default function HomeManager() {
                     description: 'Uploading CV to Cloudinary...',
                 });
                 finalPath = await UploadService.uploadPendingFile('cv_upload', 'portfolio');
+                setHasPendingCvFile(false);
                 setCv(prev => ({ ...prev, path: finalPath }));
             }
 
             await saveSingleton('cv_settings', { path: finalPath, filename: cv.filename });
+            const savedCv = { path: finalPath, filename: cv.filename };
+            setCv(savedCv);
+            setInitialCv(savedCv);
+            setHasPendingCvFile(false);
             hideLoading();
             notify({ variant: 'success', title: 'Saved!', description: 'CV settings updated.' });
         } catch (error) {
@@ -151,24 +198,20 @@ export default function HomeManager() {
             </div>
 
             {/* Tabs */}
-            <div className="flex gap-2.5 mb-6 bg-white/5 p-2.5 rounded-xl border border-white/10 flex-wrap sm:flex-nowrap">
-                <button onClick={() => setActiveTab('typewriter')} className={`flex-1 min-w-30 py-3.5 px-4 rounded-lg text-[14px] font-medium transition-all duration-300 sm:px-7 hover:bg-white/5 hover:text-white hover:-translate-y-0.5 ${activeTab === 'typewriter' ? 'bg-linear-to-br from-brand-light to-brand-dark text-white shadow-[0_4px_15px_rgba(33,150,243,0.3)]' : 'bg-transparent text-text-secondary border-none'}`}>
-                    <i className="fas fa-keyboard"></i> Typewriter
-                </button>
-                <button onClick={() => setActiveTab('social')} className={`flex-1 min-w-30 py-3.5 px-4 rounded-lg text-[14px] font-medium transition-all duration-300 sm:px-7 hover:bg-white/5 hover:text-white hover:-translate-y-0.5 ${activeTab === 'social' ? 'bg-linear-to-br from-brand-light to-brand-dark text-white shadow-[0_4px_15px_rgba(33,150,243,0.3)]' : 'bg-transparent text-text-secondary border-none'}`}>
-                    <i className="fas fa-share-alt"></i> Social Links
-                </button>
-                <button onClick={() => setActiveTab('cv')} className={`flex-1 min-w-30 py-3.5 px-4 rounded-lg text-[14px] font-medium transition-all duration-300 sm:px-7 hover:bg-white/5 hover:text-white hover:-translate-y-0.5 ${activeTab === 'cv' ? 'bg-linear-to-br from-brand-light to-brand-dark text-white shadow-[0_4px_15px_rgba(33,150,243,0.3)]' : 'bg-transparent text-text-secondary border-none'}`}>
-                    <i className="fas fa-file-pdf"></i> CV / Resume
-                </button>
-            </div>
+            <DashboardTabs
+                tabs={HOME_TABS}
+                activeTab={activeTab}
+                onChange={setActiveTab}
+                className="mb-6 flex-wrap sm:flex-nowrap"
+            />
 
-            <div className="bg-transparent mt-2">
+            <div className="bg-transparent mt-2 overflow-x-hidden">
+                <div key={activeTab} className={tabAnimationClass}>
                 {activeTab === 'typewriter' && (
                     <div className="flex flex-col gap-5">
                         <div className="flex justify-between items-center mb-2">
                             <label className="text-[14px] font-medium text-text-secondary mb-2"><i className="fas fa-keyboard mr-2 text-brand-light"></i> Typewriter Texts</label>
-                            <button onClick={handleSaveTypewriter} disabled={saving} className="bg-white/5 border border-white/10 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm flex items-center gap-2 hover:bg-white/10 disabled:opacity-50">
+                            <button onClick={handleSaveTypewriter} disabled={saving || !hasTypewriterChanges} className="dashboard-secondary-btn bg-white/5 border border-white/10 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm flex items-center gap-2 enabled:hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed">
                                 {saving ? <i className="fas fa-spinner fa-spin"></i> : <i className="fas fa-save"></i>} Save Tab
                             </button>
                         </div>
@@ -184,7 +227,7 @@ export default function HomeManager() {
                             ))}
                         </div>
 
-                        <button onClick={addTypewriter} className="mt-2 py-3 px-4 text-[14px] font-medium bg-white/5 border border-white/20 border-dashed rounded-xl text-text-secondary transition-colors flex items-center justify-center gap-2 w-full text-center hover:text-brand-light hover:border-brand-light">
+                        <button onClick={addTypewriter} className="dashboard-dashed-btn mt-2 py-3 px-4 text-[14px] font-medium bg-white/5 border border-white/20 border-dashed rounded-xl text-text-secondary transition-all duration-200 flex items-center justify-center gap-2 w-full text-center hover:text-brand-light hover:border-brand-light">
                             <i className="fas fa-plus"></i> Add Typewriter Text
                         </button>
                     </div>
@@ -194,7 +237,7 @@ export default function HomeManager() {
                     <div className="flex flex-col gap-6">
                         <div className="flex justify-between items-center mb-2">
                             <label className="text-[14px] font-medium text-text-secondary mb-2"><i className="fas fa-share-alt mr-2 text-brand-light"></i> Social Platforms</label>
-                            <button onClick={handleSaveSocial} disabled={saving} className="bg-white/5 border border-white/10 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm flex items-center gap-2 hover:bg-white/10 disabled:opacity-50">
+                            <button onClick={handleSaveSocial} disabled={saving || !hasSocialChanges} className="dashboard-secondary-btn bg-white/5 border border-white/10 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm flex items-center gap-2 enabled:hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed">
                                 {saving ? <i className="fas fa-spinner fa-spin"></i> : <i className="fas fa-save"></i>} Save Tab
                             </button>
                         </div>
@@ -223,7 +266,7 @@ export default function HomeManager() {
                     <div className="flex flex-col gap-6">
                         <div className="flex justify-between items-center mb-2">
                             <label className="text-[14px] font-medium text-text-secondary mb-2"><i className="fas fa-file-pdf mr-2 text-brand-light"></i> CV File Configuration</label>
-                            <button onClick={handleSaveCv} disabled={saving} className="bg-white/5 border border-white/10 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm flex items-center gap-2 hover:bg-white/10 disabled:opacity-50">
+                            <button onClick={handleSaveCv} disabled={saving || !hasCvChanges} className="dashboard-secondary-btn bg-white/5 border border-white/10 text-white px-4 py-2 rounded-lg font-medium transition-all duration-300 text-sm flex items-center gap-2 enabled:hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed">
                                 {saving ? <i className="fas fa-spinner fa-spin"></i> : <i className="fas fa-save"></i>} Save Tab
                             </button>
                         </div>
@@ -246,12 +289,13 @@ export default function HomeManager() {
                                     <div className="text-[14px] font-medium text-white">Downloads As: <span className="text-text-secondary font-normal ml-2 break-all">{cv.filename || 'Not set'}</span></div>
                                 </div>
                             </div>
-                            <button onClick={testCvDownload} className="py-2.5 px-5 bg-white/5 border border-white/10 rounded-xl text-[14px] text-white flex items-center gap-2 transition-colors hover:bg-white/10">
+                            <button onClick={testCvDownload} className="dashboard-secondary-btn py-2.5 px-5 bg-white/5 border border-white/10 rounded-xl text-[14px] text-white flex items-center gap-2 transition-all duration-200 hover:bg-white/10">
                                 <i className="fas fa-download"></i> Test
                             </button>
                         </div>
                     </div>
                 )}
+                </div>
             </div>
         </div>
     );

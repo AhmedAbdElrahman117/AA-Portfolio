@@ -4,10 +4,18 @@ import { optimizeImageUrl } from '../../../lib/imageOptimizer';
 import DraggableList from '../DraggableList';
 import { useDialog } from '../dialogs/DialogContext';
 import SkillFormDialog from '../dialogs/SkillFormDialog';
+import DashboardTabs, { useTabTransition } from '../DashboardTabs';
+
+const SKILLS_TABS = [
+    { id: 'tech', label: 'Tech Stack' },
+    { id: 'soft', label: 'Soft Skills' },
+    { id: 'lang', label: 'Languages' },
+];
 
 export default function SkillsManager() {
     const { confirm, alert, notify } = useDialog();
     const [activeTab, setActiveTab] = useState('tech');
+    const tabAnimationClass = useTabTransition(SKILLS_TABS, activeTab);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [orderChanged, setOrderChanged] = useState(false);
@@ -182,26 +190,23 @@ export default function SkillsManager() {
             </div>
 
             {/* Tabs */}
-            <div className="flex gap-2.5 mb-7 bg-white/5 p-2.5 rounded-xl border border-white/10 flex-wrap sm:flex-nowrap">
-                <button onClick={() => setActiveTab('tech')} className={`flex-1 min-w-30 py-3.5 px-4 rounded-lg text-[14px] font-medium transition-all duration-300 sm:px-7 hover:bg-white/5 hover:text-white hover:-translate-y-0.5 ${activeTab === 'tech' ? 'bg-linear-to-br from-brand-light to-brand-dark text-white shadow-[0_4px_15px_rgba(33,150,243,0.3)]' : 'bg-transparent text-text-secondary border-none'}`}>
-                    Tech Stack
-                </button>
-                <button onClick={() => setActiveTab('soft')} className={`flex-1 min-w-30 py-3.5 px-4 rounded-lg text-[14px] font-medium transition-all duration-300 sm:px-7 hover:bg-white/5 hover:text-white hover:-translate-y-0.5 ${activeTab === 'soft' ? 'bg-linear-to-br from-brand-light to-brand-dark text-white shadow-[0_4px_15px_rgba(33,150,243,0.3)]' : 'bg-transparent text-text-secondary border-none'}`}>
-                    Soft Skills
-                </button>
-                <button onClick={() => setActiveTab('lang')} className={`flex-1 min-w-30 py-3.5 px-4 rounded-lg text-[14px] font-medium transition-all duration-300 sm:px-7 hover:bg-white/5 hover:text-white hover:-translate-y-0.5 ${activeTab === 'lang' ? 'bg-linear-to-br from-brand-light to-brand-dark text-white shadow-[0_4px_15px_rgba(33,150,243,0.3)]' : 'bg-transparent text-text-secondary border-none'}`}>
-                    Languages
-                </button>
-            </div>
+            <DashboardTabs
+                tabs={SKILLS_TABS}
+                activeTab={activeTab}
+                onChange={setActiveTab}
+                className="mb-7 flex-wrap sm:flex-nowrap"
+            />
 
-            <DraggableList
+            <div className="overflow-x-hidden">
+                <div key={activeTab} className={tabAnimationClass}>
+                <DraggableList
                 items={currentList}
                 onReorder={handleReorder}
                 getItemId={(item, i) => item.id ?? i}
                 renderItem={(skill, idx) => {
                     if (activeTab === 'tech') {
                         return (
-                            <div className="bg-white/5 border border-white/10 rounded-xl p-4 flex items-center gap-4 transition-all duration-300 hover:border-brand-light/50">
+                            <div className="dashboard-item-card bg-white/5 border border-white/10 rounded-xl p-4 flex items-center gap-4 transition-all duration-300 hover:border-brand-light/50">
                                 <div className="w-12.5 h-12.5 shrink-0">
                                     {skill.image ? (
                                         <img
@@ -214,7 +219,7 @@ export default function SkillsManager() {
                                             className="object-contain drop-shadow-lg size-full"
                                         />
                                     ) : (
-                                        <div className="flex items-center justify-center bg-black/50 text-white/20 rounded-lg size-full">
+                                        <div className="dashboard-media-slot flex items-center justify-center bg-black/50 text-white/20 rounded-lg size-full">
                                             <i className="fas fa-code text-lg"></i>
                                         </div>
                                     )}
@@ -223,7 +228,7 @@ export default function SkillsManager() {
                                     <h4 className="text-sm font-semibold text-white truncate">{skill.name || 'Unnamed Skill'}</h4>
                                 </div>
                                 <div className="flex gap-2 shrink-0">
-                                    <button onClick={() => openSkillModal(idx)} className="py-2 px-3 text-xs font-medium border border-white/20 rounded-lg text-white transition-colors flex items-center gap-1.5 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-brand-light">
+                                    <button onClick={() => openSkillModal(idx)} className="dashboard-edit-btn py-2 px-3 text-xs font-medium border border-white/20 rounded-lg text-white transition-all duration-200 flex items-center gap-1.5 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-brand-light">
                                         <i className="fas fa-edit"></i> Edit
                                     </button>
                                     <button onClick={() => deleteSkill(idx)} className="py-2 px-3 text-xs font-medium bg-red-500/10 border border-red-500/30 rounded-lg text-red-500 transition-colors flex items-center gap-1.5 hover:bg-red-500 hover:text-white focus:outline-none focus:ring-2 focus:ring-red-500">
@@ -234,19 +239,19 @@ export default function SkillsManager() {
                         );
                     } else {
                         return (
-                            <div className="bg-white/5 border border-white/10 rounded-xl p-4 flex items-center gap-4 transition-all duration-300 hover:border-brand-light/50">
+                            <div className="dashboard-item-card bg-white/5 border border-white/10 rounded-xl p-4 flex items-center gap-4 transition-all duration-300 hover:border-brand-light/50">
                                 <div className="flex-1 flex flex-col items-start gap-3 w-full sm:flex-row sm:items-center sm:gap-4">
                                     <span className="text-[14px] font-medium min-w-30 text-white shrink-0 truncate">{skill.name}</span>
                                     {activeTab === 'lang' && skill.level && (
                                         <span className="text-text-muted text-[12px] whitespace-nowrap shrink-0 sm:mr-2">{skill.level}</span>
                                     )}
-                                    <div className="w-full h-2 bg-black/40 border border-white/5 rounded-full overflow-hidden mt-2 shrink-0 sm:flex-1 sm:mt-0">
+                                    <div className="dashboard-progress-track w-full h-2 bg-black/40 border border-white/5 rounded-full overflow-hidden mt-2 shrink-0 sm:flex-1 sm:mt-0">
                                         <div className="h-full rounded-full transition-all duration-500" style={{ width: `${skill.percentage}%`, background: skill.color || 'linear-gradient(90deg, #2196F3, #673AB7)' }}></div>
                                     </div>
                                     <span className="text-[14px] font-semibold text-brand-light min-w-10 text-right shrink-0">{skill.percentage}%</span>
                                 </div>
                                 <div className="flex gap-2 shrink-0">
-                                    <button onClick={() => openSkillModal(idx)} className="py-2 px-3 text-xs font-medium border border-white/20 rounded-lg text-white transition-colors flex items-center gap-1.5 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-brand-light">
+                                    <button onClick={() => openSkillModal(idx)} className="dashboard-edit-btn py-2 px-3 text-xs font-medium border border-white/20 rounded-lg text-white transition-all duration-200 flex items-center gap-1.5 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-brand-light">
                                         <i className="fas fa-edit"></i> Edit
                                     </button>
                                     <button onClick={() => deleteSkill(idx)} className="py-2 px-3 text-xs font-medium bg-red-500/10 border border-red-500/30 rounded-lg text-red-500 transition-colors flex items-center gap-1.5 hover:bg-red-500 hover:text-white focus:outline-none focus:ring-2 focus:ring-red-500">
@@ -264,6 +269,8 @@ export default function SkillsManager() {
                     <p className="text-sm">No skills added yet for this category.</p>
                 </div>
             )}
+                </div>
+            </div>
 
             <SkillFormDialog
                 open={modalState.open}
