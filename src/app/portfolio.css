@@ -1436,9 +1436,9 @@
         height: 100%;
         background: linear-gradient(
             135deg,
-            rgba(33, 150, 243, 0.85) 0%,
-            rgba(103, 58, 183, 0.85) 50%,
-            rgba(233, 30, 99, 0.85) 100%
+            rgba(33, 150, 243, 0.86) 0%,
+            rgba(103, 58, 183, 0.86) 50%,
+            rgba(233, 30, 99, 0.86) 100%
         );
         background-size: 200% 200%;
         display: flex;
@@ -1447,61 +1447,94 @@
         justify-content: center;
         gap: 1rem;
         opacity: 0;
-        transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-        transform: scale(0.9);
+        transform: scale(0.96) translateZ(0);
+        transition:
+            opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+            transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: opacity, transform;
         z-index: 2;
     }
 
     .certificate-card:hover .certificate-overlay {
         opacity: 1;
-        transform: scale(1);
+        transform: scale(1) translateZ(0);
         animation: overlayGradient 3s ease infinite;
     }
 
-    .certificate-overlay span:first-child {
-        transform: translateY(30px);
+    .certificate-overlay .cert-title {
+        transform: translate3d(0, 18px, 0);
         opacity: 0;
         transition:
-            transform 0.4s cubic-bezier(0.4, 0, 0.2, 1) 0.1s,
-            opacity 0.4s ease 0.1s;
+            transform 0.36s cubic-bezier(0.16, 1, 0.3, 1) 0.05s,
+            opacity 0.3s ease 0.05s;
+        will-change: transform, opacity;
         text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
         font-size: 1.125rem;
         font-weight: 600;
         text-align: center;
         color: #ffffff !important;
+        pointer-events: none;
     }
 
-    .certificate-card:hover .certificate-overlay span:first-child {
-        transform: translateY(0);
+    .certificate-card:hover .certificate-overlay .cert-title {
+        transform: translate3d(0, 0, 0);
         opacity: 1;
     }
 
-    .certificate-overlay .view-btn {
-        transform: translateY(30px);
+    /* Outer wrapper owns ONLY the card-hover slide/fade entrance (immune to cursor blocking) */
+    .certificate-overlay .view-btn-wrap {
+        display: inline-flex;
         opacity: 0;
+        transform: translate3d(0, 20px, 0);
         transition:
-            transform 0.4s cubic-bezier(0.4, 0, 0.2, 1) 0.2s,
-            opacity 0.4s ease 0.2s,
-            background 0.3s ease,
-            box-shadow 0.3s ease;
-        padding: 0.5rem 1.5rem;
-        background: rgba(255, 255, 255, 0.2);
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.3);
-        border-radius: 0.5rem;
-        font-size: 0.875rem;
-        font-weight: 500;
-        color: #ffffff;
+            transform 0.38s cubic-bezier(0.16, 1, 0.3, 1) 0.09s,
+            opacity 0.3s ease 0.09s;
+        will-change: transform, opacity;
     }
 
-    .certificate-card:hover .certificate-overlay .view-btn {
-        transform: translateY(0);
+    .certificate-card:hover .certificate-overlay .view-btn-wrap {
         opacity: 1;
+        transform: translate3d(0, 0, 0);
     }
-    .view-btn:hover {
+
+    /* Inner pill owns ONLY its own tactile hover highlight, lift & icon nudge (0s delay) */
+    .certificate-overlay .view-btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.55rem 1.35rem;
+        background: rgba(255, 255, 255, 0.18);
+        border: 1px solid rgba(255, 255, 255, 0.38);
+        border-radius: 9999px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        color: #ffffff;
+        box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.35);
+        transform: scale(1) translateZ(0);
+        transition:
+            transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+            background-color 0.22s ease,
+            border-color 0.22s ease,
+            box-shadow 0.22s ease;
+        will-change: transform;
+    }
+
+    .certificate-overlay .view-btn .view-btn-icon {
+        font-size: 0.75rem;
+        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .certificate-overlay .view-btn:hover {
         background: rgba(255, 255, 255, 0.3);
-        transform: scale(1.05) !important;
-        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        border-color: rgba(255, 255, 255, 0.65);
+        transform: scale(1.04) translateZ(0);
+        box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.45);
+    }
+
+    .certificate-overlay .view-btn:hover .view-btn-icon {
+        transform: translate3d(2px, -2px, 0);
     }
 
     /* Scroll Animations for Portfolio Cards */

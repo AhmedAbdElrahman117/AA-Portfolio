@@ -82,9 +82,26 @@ export default function Navbar() {
     }, []);
 
     useEffect(() => {
-        document.body.style.overflow = drawerOpen ? 'hidden' : '';
+        if (!drawerOpen) return;
+        const scrollbarWidth = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+        const navbar = document.getElementById('navbar');
+        const prevBodyOverflow = document.body.style.overflow;
+        const prevBodyPaddingRight = document.body.style.paddingRight;
+        const prevNavbarPaddingRight = navbar ? navbar.style.paddingRight : '';
+
+        document.body.style.overflow = 'hidden';
+        if (scrollbarWidth > 0) {
+            document.body.style.paddingRight = `${scrollbarWidth}px`;
+            if (navbar) {
+                navbar.style.paddingRight = `${scrollbarWidth}px`;
+            }
+        }
         return () => {
-            document.body.style.overflow = '';
+            document.body.style.overflow = prevBodyOverflow;
+            document.body.style.paddingRight = prevBodyPaddingRight;
+            if (navbar) {
+                navbar.style.paddingRight = prevNavbarPaddingRight;
+            }
         };
     }, [drawerOpen]);
 

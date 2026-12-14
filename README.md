@@ -1,17 +1,20 @@
 <div align="center">
 
-# Ahmed Abdelrahman — Dynamic Portfolio & Realtime CMS Dashboard
+# Ahmed Abdelrahman — Dynamic Portfolio & Realtime CMS
 
-**A high-performance, fully dynamic personal portfolio and real-time admin CMS built with Astro 5, React 19, Tailwind CSS v4, Supabase (PostgreSQL + Auth + Realtime), Cloudinary, and Sharp.**
+**A high-performance, security-hardened personal portfolio and real-time admin CMS built with Next.js 16 (App Router + Turbopack), TypeScript 5.9, React 19, Tailwind CSS v4, Supabase (PostgreSQL + SSR Auth + Realtime), and Cloudinary.**
 
-[![Live Demo](https://img.shields.io/badge/Live%20Portfolio-Visit%20Site-2196F3?style=for-the-badge&logo=githubpages&logoColor=white)](https://ahmedabdelrahman117.github.io/AA-Portfolio/)
-[![Astro 5](https://img.shields.io/badge/Astro-5.17-BC52EE?style=for-the-badge&logo=astro&logoColor=white)](https://astro.build/)
+[![Live Portfolio](https://img.shields.io/badge/Live%20Portfolio-aa--portfolio--app.vercel.app-2196F3?style=for-the-badge&logo=vercel&logoColor=white)](https://aa-portfolio-app.vercel.app/)
+[![Next.js 16](https://img.shields.io/badge/Next.js-16.5%20Turbopack-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![TypeScript 5.9](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![React 19](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
 [![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Realtime-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind-v4-38BDF8?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Cloudinary](https://img.shields.io/badge/Cloudinary-Media%20CDN-3448C5?style=for-the-badge&logo=cloudinary&logoColor=white)](https://cloudinary.com/)
 
-[✨ Features](#-features) • [📸 Screenshots](#-screenshots) • [💬 Dialog System](#-custom-adaptive-dialog-system) • [🎛️ Dashboard CMS](#%EF%B8%8F-admin-dashboard-cms) • [🗄️ Architecture & Streams](#%EF%B8%8F-architecture-database--real-time-streams) • [⚡ Performance](#-performance--image-pipeline) • [🚀 Getting Started](#-getting-started)
+<br />
+
+[🌐 Live Site](https://aa-portfolio-app.vercel.app/) • [📸 Screenshots](#-screenshots) • [✨ Features](#-features) • [💬 Dialog System](#-custom-60-fps-adaptive-dialog-system) • [🎛️ Admin CMS](#%EF%B8%8F-admin-dashboard-cms) • [🛡️ Security](#%EF%B8%8F-security-hardening) • [🗄️ Architecture](#%EF%B8%8F-architecture-api-routes--realtime-streams) • [⚡ Performance](#-performance--image-pipeline) • [🚀 Getting Started](#-getting-started)
 
 </div>
 
@@ -25,7 +28,7 @@
   <tr>
     <td width="50%">
       <img src="docs/screenshots/portfolio-home.png" alt="Portfolio Hero Section" />
-      <p align="center"><b>Hero Section</b> — Typewriter roles, social links, CV download & lightweight off-screen-pausing Lottie animation</p>
+      <p align="center"><b>Hero Section</b> — Typewriter roles, social links, CV download & off-screen-pausing Lottie animation</p>
     </td>
     <td width="50%">
       <img src="docs/screenshots/portfolio-skills.png" alt="Portfolio Skills Section" />
@@ -35,16 +38,31 @@
   <tr>
     <td width="50%">
       <img src="docs/screenshots/portfolio-projects.png" alt="Portfolio Projects Grid" />
-      <p align="center"><b>Projects & Certificates</b> — Tabbed gallery with Cloudinary-sized cards & conditional certificate links</p>
+      <p align="center"><b>Projects & Certificates</b> — Tabbed gallery with Cloudinary-sized cards, rebuilt View Certificate hover animation & conditional links</p>
     </td>
     <td width="50%">
       <img src="docs/screenshots/portfolio-project-dialog.png" alt="Portfolio Project Details Dialog" />
-      <p align="center"><b>Rebuilt Project Details Dialog</b> — Matching dashboard glassmorphic modal with ordered features, packages & lightbox screenshots</p>
+      <p align="center"><b>Project Details Modal</b> — 60 FPS compositor-animated glassmorphic modal with ordered features, packages & lightbox screenshots</p>
     </td>
   </tr>
 </table>
 
-### Admin Dashboard & Dialog System
+### Redesigned Contact Me & Get In Touch (Dark & Light Modes)
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/portfolio-contact-dark.png" alt="Redesigned Contact Section — Dark Mode" />
+      <p align="center"><b>Contact Section (Dark Mode)</b> — Paired glassmorphic <i>Get In Touch</i> & <i>Send a Message</i> cards with gradient accent hairlines, interactive blue icon tiles & availability badge</p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/portfolio-contact-light.png" alt="Redesigned Contact Section — Light Mode" />
+      <p align="center"><b>Contact Section (Light Mode)</b> — Automatic browser theme detection, crisp light surfaces, live character counter & themed brand-colored social hover states</p>
+    </td>
+  </tr>
+</table>
+
+### Admin Dashboard & Adaptive Dialog System
 
 <table>
   <tr>
@@ -54,23 +72,23 @@
     </td>
     <td width="50%">
       <img src="docs/screenshots/dashboard-calendar.png" alt="Dashboard Custom Date Range Calendar" />
-      <p align="center"><b>Custom Date Range Calendar</b> — Dark obsidian popover (bottom sheet on mobile) with Quick Range presets & live range preview</p>
+      <p align="center"><b>Custom Date Range Calendar</b> — Adaptive popover (bottom sheet on mobile) with Quick Range presets & live hover range preview</p>
     </td>
   </tr>
   <tr>
     <td width="50%">
       <img src="docs/screenshots/dashboard-projects.png" alt="Dashboard Projects Manager" />
-      <p align="center"><b>Projects Manager</b> — Drag-and-drop reordering with smart "Save Order" diff detection</p>
+      <p align="center"><b>Projects Manager</b> — Drag-and-drop reordering with smart diff-based "Save Order" visibility</p>
     </td>
     <td width="50%">
       <img src="docs/screenshots/dashboard-project-dialog.png" alt="Dashboard Project Form Dialog" />
-      <p align="center"><b>Add / Edit Project Dialog</b> — Live image previews, multi-file screenshots & drag-to-reorder Technologies, Packages & Key Features</p>
+      <p align="center"><b>Add / Edit Project Dialog</b> — Live image previews, multi-file screenshots, drag-to-reorder Technologies/Packages/Features & smart Save validation</p>
     </td>
   </tr>
 </table>
 
 <details>
-<summary><b>🔒 View Confirmation & Alert Dialog Preview</b> (click to expand)</summary>
+<summary><b>🔒 Expand Confirmation & Alert Dialog Preview</b></summary>
 <br />
 <p align="center">
   <img src="docs/screenshots/dashboard-confirm-dialog.png" alt="Dashboard Logout Confirmation Dialog" width="720" />
@@ -83,48 +101,47 @@
 
 ## ✨ Features
 
-### 🌐 Public Portfolio (`/AA-Portfolio/`)
-- **Animated Splash Screen** — Fast GPU-composited radial-gradient intro that unlocks scroll and removes itself from the DOM once portfolio data finishes loading.
-- **Sticky Responsive Navigation** — Active-section scroll spying, accessible skip-to-content link, and mobile drawer.
-- **Home / Hero** — Dynamic typewriter roles, social links, direct CV PDF download, and a local lazy-loaded `lottie_light` animation that automatically pauses via `IntersectionObserver` when scrolled off-screen.
-- **About Me** — Face-centered Cloudinary portrait (`srcset`), full name, and rich formatted bio paragraphs.
-- **Skills Showcase** — Tech Stack cards with mouse-tracking radial highlights, Soft Skills animated progress bars, and Language circular proficiency gauges (continuous animations auto-pause off-screen).
-- **Services Grid** — Responsive card grid powered by Font Awesome icons and smooth scroll reveals.
+### 🌐 Public Portfolio ([`https://aa-portfolio-app.vercel.app/`](https://aa-portfolio-app.vercel.app/))
+- **Next.js 16 SSR + ISR (`revalidate = 60`) & On-Demand Revalidation** — Server-rendered HTML with full SEO metadata + JSON-LD structured data, revalidated instantly via `/api/revalidate` whenever content changes in the CMS.
+- **Native Light & Dark Mode** — Detects the visitor's OS/browser theme (`prefers-color-scheme`) before first paint (zero FOUC), persists preference in `localStorage`, and syncs live across the public portfolio, splash screen, modals, and admin dashboard.
+- **Animated Splash Screen** — Theme-adaptive, GPU-composited intro that cleanly clears once hydration completes.
+- **Sticky Responsive Navigation** — Active-section scroll spying, accessible skip-to-content link, theme switcher, and scrollbar-compensated mobile drawer.
+- **Home / Hero** — Dynamic typewriter roles, social links, direct CV PDF download, and a locally bundled `lottie_light` animation that automatically pauses via `IntersectionObserver` when scrolled off-screen.
+- **About Me & Skills Showcase** — Face-centered Cloudinary portrait (`srcset`), formatted bio paragraphs, Tech Stack cards with mouse-tracking highlights, Soft Skills animated progress bars, and Language circular proficiency gauges.
 - **Projects & Certificates Tabs**:
-  - **Rebuilt Project Details Modal** — Adaptive bottom sheet on mobile & centered modal on tablet/desktop with sticky header/footer, hero hi-res progressive swap, ordered Technologies, Packages, Key Features, GitHub/Store links, and lazy-loaded screenshot thumbnails with a full-screen lightbox.
-  - **Smart Certificates Gallery** — Certificates with a verification/redirect URL display the **View Certificate** external link button; certificates without a URL omit the button and open in the full-screen image preview on click.
-- **Contact Section** — Dynamic location, phone, email, social links, and an interactive floating-label contact form.
-- **Production Visitor & Session Analytics** — Automatic visitor logging (`ipwho.is` → `ipapi.co` cascading geo/ISP lookup, browser & device detection), 30s active heartbeats, and synchronous `fetch(..., { keepalive: true })` duration reporting on `visibilitychange`, `pagehide`, and `beforeunload` (supports `?track=1` for local testing).
+  - **60 FPS Project Details Modal** — Adaptive bottom sheet on mobile & centered modal on tablet/desktop with zero-reflow scrollbar compensation, progressive hi-res Cloudinary hero swap, ordered Technologies, Packages, Key Features, GitHub/Store links, and full-screen screenshot lightbox.
+  - **Certificates Gallery** — Rebuilt two-layer **View Certificate** hover animation (immune to cursor-path interruption); certificates with a verification URL open externally while those without a URL open in the full-screen lightbox.
+- **Redesigned Contact Section** — Paired **Get In Touch** (Location, clickable Phone & Email tiles with unified blue icons, brand-accurate Follow Me social buttons) and **Send a Message** (boxed icon inputs, live `0 / 2000` character counter, `Available for work` badge, anti-bot honeypot & rate throttling).
+- **Ad-Blocker-Proof Server-Side Analytics** — First-party `/api/track` and `/api/track/session` endpoints capture Vercel geo headers, mask visitor IPs, and receive `keepalive` duration beacons on `visibilitychange`, `pagehide`, and `beforeunload`.
 
 ---
 
-## 💬 Custom Adaptive Dialog System
+## 💬 Custom 60 FPS Adaptive Dialog System
 
-Zero third-party modal bloat (`sweetalert2` and `react-datepicker` completely removed). Every modal, confirmation, alert, loading progress indicator, and toast across the dashboard is built from scratch in React (`src/components/dashboard/dialogs/`):
+Zero third-party modal bloat (`sweetalert2` and `react-datepicker` completely eliminated). Every modal, confirmation, alert, loading indicator, calendar picker, and toast is custom-built in TypeScript + React (`src/components/dashboard/dialogs/`):
 
-- **Adaptive Layouts Across All 3 Viewports**:
-  - **Mobile (`< 640px`)**: Portal-mounted bottom sheet (`rounded-t-[26px]`, drag handle pill, `max-h-[92dvh]`, safe-area bottom inset, `44px+` stacked touch buttons).
-  - **Tablet (`640px–1024px`) & Desktop (`> 1024px`)**: Centered elevated modal (`sm` / `md` / `lg` / `xl` sizes) with gradient hairline accent, sticky header & footer, and custom thin scrollbars.
-- **60/120fps Jitter-Free Animations** — GPU-composited `transform-gpu` + `opacity` transitions (`cubic-bezier(0.22, 1, 0.36, 1)`) with zero nested `backdrop-filter` blur bottlenecks, proper `requestAnimationFrame` cleanup, and `prefers-reduced-motion` support.
-- **Locked Backdrop & Red-Hover Close** — Pressing outside any dialog never accidentally discards unsaved edits; all dialogs feature a red-hover `×` close button (`hover:bg-red-500`) alongside explicit Cancel/Action controls.
-- **WCAG Accessibility** — Full `Tab`/`Shift+Tab` focus trap, deferred `{ preventScroll: true }` auto-focus, focus restoration on close, `role="dialog"` / `role="alertdialog"`, `aria-modal="true"`, `aria-labelledby`, and `Escape` key dismissal (automatically locked during active uploads).
-- **Non-Blocking Toast Stack** — Animated status notifications with countdown progress bars and `aria-live="polite"` announcements for instant save/reorder/delete feedback.
+- **Locked 60+ FPS Compositor-Thread Animations** — Pure CSS `@keyframes` (`dialogBackdropIn/Out`, `dialogSurfaceIn/Out`, `dialogSheetIn/Out`, `popoverIn/Out`) animating strictly `transform: translate3d(...) scale(...)` and `opacity` with `animation-fill-mode: both` and `onAnimationEnd` unmounting — completely immune to Tailwind v4 individual-property transition snapping.
+- **Adaptive Across All 3 Viewports**:
+  - **Mobile (`< 640px`)**: Portal bottom sheet (`rounded-t-[26px]`, drag handle pill, `max-h-[92dvh]`, safe-area inset, `44px+` touch targets).
+  - **Tablet & Desktop (`>= 640px`)**: Centered elevated modal (`sm` / `md` / `lg` / `xl`) with top gradient hairline, sticky header/footer, and custom scrollbars.
+- **Smart Form Validation & Dirty-State Save Gating** — When **adding** an item, Save stays disabled until all required fields and optional URLs are valid; when **editing**, Save stays disabled until the form is valid **and** at least one field or drag-reordered array actually changed.
+- **Locked Backdrops, Red-Hover Close & WCAG A11y** — Clicking outside never accidentally discards unsaved edits; all dialogs include a red-hover `×` button (`hover:bg-red-500`), full `Tab`/`Shift+Tab` focus trap, focus restoration on close, `Escape` dismissal (locked while submitting), and `prefers-reduced-motion` support.
 
 <details>
-<summary><b>📋 Full Dialog & Picker Inventory (12 Dialogs + Calendar)</b> — click to expand</summary>
+<summary><b>📋 Explore Full Dialog & Picker Inventory (Click to expand)</b></summary>
 <br />
 
 | Component | Role / Job | Key Capabilities |
 |---|---|---|
-| `BaseDialog.jsx` | Core adaptive modal primitive | Portal rendering, focus trap, locked backdrop, mobile bottom sheet / desktop modal |
-| `DialogContext.jsx` | Global `useDialog()` hook | Promise-based `confirm()`, `alert()`, non-blocking `notify()` toasts, blocking `showLoading()`/`hideLoading()` |
-| `SkillFormDialog.jsx` | Add / Edit Tech, Soft & Language Skills | Live image thumbnail preview (Tech), live color + proficiency bar preview (Soft/Lang), Cloudinary upload |
-| `ServiceFormDialog.jsx` | Add / Edit Service | Live Font Awesome icon badge preview as you type |
-| `ProjectFormDialog.jsx` | Add / Edit Project | Cover image & screenshot previews, multi-file upload with inline progress, **drag-and-drop reordering for Technologies, Packages & Key Features**, GitHub & Store URLs |
-| `CertificateFormDialog.jsx` | Add / Edit Certificate | Live certificate thumbnail preview, optional verification URL |
-| `DateRangePicker.jsx` | Analytics Filter Calendar | Quick Range presets (`Today`, `Last 7d`, `Last 30d`, `This month`, `Last month`, `This year`), month/year dropdowns, live hover range preview, day-count badge |
-| Confirmation Dialogs (×5) | Logout, Delete Skill, Service, Project, Certificate | Danger-toned icon & red destructive CTA, centered header, body confirmation prompt |
-| Upload Progress (×2) | CV PDF & Profile Image Upload | Non-dismissible spinner dialog while replacing/uploading assets on Cloudinary |
+| `BaseDialog.tsx` | Core adaptive modal primitive | Portal rendering, compositor `@keyframes` open/close, focus trap, locked backdrop, mobile bottom sheet / desktop modal |
+| `DialogContext.tsx` | Global `useDialog()` hook | Promise-based `confirm()`, `alert()`, non-blocking `notify()` toast stack with progress bars, blocking `showLoading()`/`hideLoading()` |
+| `SkillFormDialog.tsx` | Add / Edit Tech, Soft & Language Skills | Live image preview (Tech), live color + proficiency bar preview (Soft/Lang), server-signed Cloudinary upload, valid/dirty Save gating |
+| `ServiceFormDialog.tsx` | Add / Edit Service | Live Font Awesome icon badge preview as you type, valid/dirty Save gating |
+| `ProjectFormDialog.tsx` | Add / Edit Project | Cover image & multi-screenshot previews, **drag-and-drop reordering for Technologies, Packages & Key Features**, GitHub & Store URLs, valid/dirty Save gating |
+| `CertificateFormDialog.tsx` | Add / Edit Certificate | Live certificate thumbnail preview, optional verification URL, valid/dirty Save gating |
+| `DateRangePicker.tsx` | Analytics Filter Calendar | Quick Range presets (`Today`, `Last 7d`, `Last 30d`, `This month`, `Last month`, `This year`), month/year dropdowns, live hover range preview, day-count badge |
+| Confirmation Dialogs (×7) | Logout, Delete Skill, Service, Project, Certificate, Typewriter Text & About Paragraph | Danger-toned icon & red destructive CTA preventing accidental deletions |
+| Upload Progress (×2) | CV PDF & Profile Image Upload | Non-dismissible spinner dialog while replacing/uploading assets via `/api/media/*` |
 
 </details>
 
@@ -132,66 +149,105 @@ Zero third-party modal bloat (`sweetalert2` and `react-datepicker` completely re
 
 ## 🎛️ Admin Dashboard (CMS)
 
-Accessible at `/AA-Portfolio/dashboard/` and protected by **Supabase Auth** + PostgreSQL **Row Level Security** (`@aa.com` admin authorization):
+Accessible at [`/dashboard`](https://aa-portfolio-app.vercel.app/dashboard) and protected server-side by Next.js 16 `src/proxy.ts` + **Supabase SSR `httpOnly` Cookies** + PostgreSQL **Row Level Security**:
+
+- **Adaptive Collapsible Sidebar** — Full-height sidebar with a pin/unpin toggle: collapses to a sleek icon rail that smoothly expands on hover when unpinned, or stays pinned open (persisted in `localStorage`), with centered Logout & View Portfolio actions and smooth `tabSwitch` animations.
+- **Smart "Save Order" Diff Detection** — Across Skills, Services, Projects, and Certificates, **Save Order** compares live drag order against the saved database order and automatically hides if items return to their original order.
 
 | Section | Management Capabilities |
 |---|---|
-| **📊 Analytics** | Real-time streaming visitor KPIs (`Total`, `Today`, `This Week`, `This Month`), local-timezone 7-day & 12-month bar charts, custom **Date Range Calendar** filter, live session duration merging, and paginated visitor log table (IP, Location, ISP/Org, Browser, Referrer). |
-| **🏠 Home** | Tabbed editor for **Typewriter Texts** (add/edit/remove), **Social Links** (LinkedIn, GitHub, Facebook, Email), and **CV / Resume** (Cloudinary PDF upload + custom download filename + one-click download test). |
-| **👤 About** | Profile image upload with instant local preview + automatic deletion of the old Cloudinary asset on save, Full Name, and dynamic HTML bio paragraphs. |
-| **⚙️ Skills** | 3-tab manager (**Tech Stack**, **Soft Skills**, **Languages**) with drag-and-drop reordering (`@dnd-kit`), smart **Save Order** visibility, and live-preview add/edit dialogs. |
-| **🛎️ Services** | Add, edit, delete, and drag-and-drop reorder service cards with live Font Awesome icon previews. |
-| **📂 Projects** | Full CRUD + project drag-and-drop reordering, plus **inner drag-and-drop reordering** for **Technologies**, **Packages**, and **Key Features**, cover image & multi-screenshot Cloudinary uploads, GitHub & Store links. |
-| **🏅 Certificates** | Add, edit, delete, and drag-and-drop reorder certificates with Cloudinary image upload and optional verification URLs. |
-| **✉️ Contact Info** | Manage public address, phone number, and email address. |
-
-> **Smart "Save Order" Detection:** Across Skills, Services, Projects, and Certificates, the **Save Order** button compares the live drag order against the persisted database order — if you drag an item and move it back to its original slot, **Save Order** automatically hides.
+| **📊 Analytics** | Real-time streaming KPIs (`Total`, `Today`, `This Week`, `This Month`), local-timezone 7-day & 12-month charts, custom **Date Range Calendar** filter, live session duration merging, and paginated visitor log table. |
+| **🏠 Home** | Tabbed editor for **Typewriter Texts** (with delete confirmation), **Social Links** (LinkedIn, GitHub, Facebook, Email, WhatsApp, Instagram), and **CV / Resume** (Cloudinary PDF upload + custom filename). |
+| **👤 About** | Profile image upload with instant preview + automatic deletion of the old Cloudinary asset on save, Full Name, and dynamic bio paragraphs (with delete confirmation). |
+| **⚙️ Skills** | 3-tab manager (**Tech Stack**, **Soft Skills**, **Languages**) with drag-and-drop reordering (`@dnd-kit`), smart **Save Order**, and live-preview dialogs. |
+| **🛎️ Services** | Full CRUD + drag-and-drop reordering with live Font Awesome icon previews. |
+| **📂 Projects** | Full CRUD + project drag-and-drop reordering, plus **inner drag-and-drop reordering** for **Technologies**, **Packages**, and **Key Features**, cover & multi-screenshot uploads, GitHub & Store links. |
+| **🏅 Certificates** | Full CRUD + drag-and-drop reordering with Cloudinary uploads and optional verification links. |
+| **✉️ Contact Info** | Manage public address, phone number, and email address with instant ISR cache revalidation. |
 
 ---
 
-## 🗄️ Architecture, Database & Real-Time Streams
+## 🛡️ Security Hardening
+
+Hardened end-to-end against the Top 20 web application threats:
+
+<details>
+<summary><b>🔐 View Complete Security Controls Matrix (Click to expand)</b></summary>
+<br />
+
+| Layer | Implemented Protections |
+|---|---|
+| **Server-Side Auth & Proxy (`src/proxy.ts`)** | Next.js 16 request proxy verifies Supabase SSR `httpOnly` session cookies and admin authorization before serving `/dashboard/*`, `/api/media/*`, or `/api/revalidate`. |
+| **Database RLS (`supabase/security_hardening.sql`)** | Strict `app_metadata.role = 'admin'` RLS checks, PostgreSQL `CHECK` length/count anti-DoS constraints, visitor flood-guard & IP-masking triggers, and an immutable `admin_audit_logs` table. |
+| **Server-Side Media Signing** | Cloudinary API credentials stay strictly server-only (`src/app/api/media/upload` & `/delete`), validating MIME types, magic bytes, file sizes, and folder boundaries before signing. |
+| **XSS & Injection Defense (`src/lib/security.ts`)** | Strict URL protocol allowlisting (`sanitizeSafeUrl`), zero raw `innerHTML` sinks, SRI (`integrity`) hashes on external Font Awesome assets, and sanitized `mailto:` / `tel:` links. |
+| **HTTP Security Headers (`next.config.ts`)** | Content-Security-Policy (CSP), `Strict-Transport-Security`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and `Permissions-Policy`. |
+| **Session & Login Hardening** | Exponential login backoff on failed attempts, 30-minute idle auto-logout in the dashboard, `noindex, nofollow` robots rules on `/dashboard/*`, and SHA-pinned GitHub Actions CI. |
+
+</details>
+
+---
+
+## 🗄️ Architecture, API Routes & Realtime Streams
 
 ```mermaid
 flowchart LR
-  subgraph Client["Astro 5 + React 19 Client"]
-    Portfolio["Public Portfolio\n(Static + Client Hydration)"]
-    Dashboard["Admin Dashboard\n(React Island + Custom Dialogs)"]
-    Tracker["Visitor & Session Tracker\n(keepalive REST beacons)"]
+  subgraph Client["Next.js 16 + React 19 Client"]
+    Portfolio["Public Portfolio (/)\nSSR + ISR (60s)"]
+    Dashboard["Admin Dashboard (/dashboard)\nCMS + 60fps Custom Dialogs"]
+    Tracker["VisitorTracker\nkeepalive beacons"]
+  end
+
+  subgraph Server["Next.js 16 Server & Proxy (Vercel)"]
+    Proxy["src/proxy.ts\nSSR Cookie & Admin Guard"]
+    MediaAPI["/api/media/upload & /delete\nSigned Cloudinary Proxy"]
+    TrackAPI["/api/track & /api/track/session\nGeo Headers + IP Masking"]
+    RevalAPI["/api/revalidate\nOn-Demand ISR Purge"]
   end
 
   subgraph Supabase["Supabase Backend"]
-    Auth["Supabase Auth\n(@aa.com Admin)"]
-    DB[("PostgreSQL (12 Tables)\nRLS Enabled")]
+    Auth["Supabase Auth\n(SSR Cookies + Admin Role)"]
+    DB[("PostgreSQL (12 Tables + Audit Log)\nStrict RLS")]
     RT["Supabase Realtime\n(postgres_changes)"]
   end
 
-  subgraph Media["Media Pipeline"]
-    Worker["Cloudflare Worker"]
+  subgraph Media["Media CDN"]
     CDN["Cloudinary CDN\n(f_auto, q_auto, dpr_auto)"]
   end
 
-  Portfolio -- "Parallel SELECT (10 section tables)" --> DB
-  Tracker -- "INSERT visitors & session_updates" --> DB
-  Auth -- "onAuthStateChange stream" --> Dashboard
+  Portfolio -- "Server SELECT (10 section tables)" --> DB
+  Tracker -- "First-party POST" --> TrackAPI
+  TrackAPI -- "INSERT visitors & session_updates" --> DB
+  Dashboard --> Proxy
+  Proxy -- "Verify session" --> Auth
   Dashboard -- "Admin CRUD (RLS verified)" --> DB
+  Dashboard -- "Purge cache after save" --> RevalAPI
+  Dashboard -- "WebP upload / delete" --> MediaAPI
+  MediaAPI -- "Server-signed request" --> CDN
   DB -- "WAL Stream" --> RT
   RT -- "Live visitors + session_updates" --> Dashboard
-  Dashboard -- "WebP compressed upload/delete" --> Worker
-  Worker --> CDN
   CDN -- "Exact-sized srcset images" --> Portfolio
-  CDN -- "Thumbnail previews" --> Dashboard
 ```
 
-### Real-Time Streams Migrated 1-to-1
-1. **Auth State Stream** (`DashboardApp.jsx`): `supabase.auth.getSession()` + `supabase.auth.onAuthStateChange(...)` reactively toggles between `<Login />` and `<CMSManager />`.
-2. **Visitors Live Stream** (`AnalyticsManager.jsx`): Initial date-filtered query + `postgres_changes` Realtime channel on `public.visitors` (`INSERT`/`UPDATE`/`DELETE`) with live range filtering and sorting.
-3. **Session Updates Live Stream** (`AnalyticsManager.jsx`): Initial query + `postgres_changes` Realtime channel on `public.session_updates` that merges updated durations live into displayed visitor rows.
-
 <details>
-<summary><b>🗃️ Dedicated PostgreSQL Tables (12 Tables in <code>supabase/schema.sql</code>)</b> — click to expand</summary>
+<summary><b>🔌 First-Party API Routes (5 Route Handlers)</b> — click to expand</summary>
 <br />
 
-| Table | Type | Columns | RLS Access |
+| Endpoint | Method | Auth | Purpose |
+|---|---|---|---|
+| `/api/media/upload` | `POST` | Admin SSR Cookie | Validates image/PDF uploads and signs Cloudinary uploads server-side |
+| `/api/media/delete` | `POST` | Admin SSR Cookie | Safely destroys replaced/removed Cloudinary assets server-side |
+| `/api/revalidate` | `POST` | Admin SSR Cookie | Instantly purges the `/` ISR cache whenever CMS content is saved |
+| `/api/track` | `POST` | Public (rate-guarded) | Logs visitor metadata using Vercel geo headers and masked IPs |
+| `/api/track/session` | `POST` | Public (rate-guarded) | Records `keepalive` session duration heartbeats and unload updates |
+
+</details>
+
+<details>
+<summary><b>🗃️ Dedicated PostgreSQL Schema (12 Core Tables + Audit Log)</b> — click to expand</summary>
+<br />
+
+| Table | Type | Key Columns | Access |
 |---|---|---|---|
 | `social_links` | Singleton (`id = 1`) | `linkedin`, `github`, `facebook`, `email`, `whatsapp`, `instagram`, `upwork` | Public `SELECT` · Admin Write |
 | `about_profile` | Singleton (`id = 1`) | `full_name`, `profile_image`, `paragraphs text[]`, `typewriter_texts text[]` | Public `SELECT` · Admin Write |
@@ -203,8 +259,9 @@ flowchart LR
 | `services` | Ordered (`sort_order`) | `id`, `title`, `description`, `icon`, `sort_order` | Public `SELECT` · Admin Write |
 | `projects` | Ordered (`sort_order`) | `id`, `title`, `description`, `details`, `image`, `technologies text[]`, `packages text[]`, `features text[]`, `screenshots text[]`, `github`, `store`, `sort_order` | Public `SELECT` · Admin Write |
 | `certificates` | Ordered (`sort_order`) | `id`, `title`, `image`, `url`, `sort_order` | Public `SELECT` · Admin Write |
-| `visitors` | Realtime Stream | `id uuid`, `timestamp`, `ip`, `country`, `city`, `region`, `isp`, `org`, `browser`, `device_type`, `user_agent`, `referrer`, `duration` | Public `INSERT` · Admin `SELECT`/`DELETE` |
-| `session_updates` | Realtime Stream | `id uuid`, `visitor_id fk`, `session_id`, `duration`, `visibility_changes`, `device_type`, `source`, `timestamp` | Public `INSERT` · Admin `SELECT`/`DELETE` |
+| `visitors` | Realtime Stream | `id uuid`, `timestamp`, `ip`, `country`, `city`, `region`, `isp`, `org`, `browser`, `device_type`, `referrer`, `duration` | Server/Public `INSERT` · Admin `SELECT`/`DELETE` |
+| `session_updates` | Realtime Stream | `id uuid`, `visitor_id fk`, `session_id`, `duration`, `visibility_changes`, `device_type`, `source`, `timestamp` | Server/Public `INSERT` · Admin `SELECT`/`DELETE` |
+| `admin_audit_logs` | Immutable Audit | `id`, `actor_email`, `action`, `target_table`, `created_at` | Admin `SELECT` · Trigger `INSERT` |
 
 </details>
 
@@ -212,13 +269,9 @@ flowchart LR
 
 ## ⚡ Performance & Image Pipeline
 
-- **Sharp + Cloudinary Dual Image Pipeline**:
-  - `sharp` powers Astro's `sharpImageService()` for local static assets (e.g., `portfolio.png` compressed by 70%).
-  - Client-side browser uploads compress images to WebP before sending to Cloudinary.
-  - [imageOptimizer.js](src/lib/imageOptimizer.js) injects `f_auto,q_auto,dpr_auto,c_...,w_...` and responsive `srcset` attributes across every Portfolio card, modal, avatar, skill icon, and Dashboard thumbnail so no oversized assets are downloaded.
-- **Zero-Blur GPU Ambient Surfaces**: Replaced continuous `filter: blur(60px–120px)` and nested `backdrop-blur` layers with pre-softened `radial-gradient` layers and `contain: layout style paint`.
-- **Lightweight Lazy Lottie**: Replaced the external CDN `@lottiefiles/lottie-player` Web Component with locally bundled, lazy-loaded `lottie-web/build/player/lottie_light` (~48 KB gzip) that pauses automatically off-screen.
-- **Lazy SDK Loading**: `@supabase/supabase-js` is dynamically imported via `import()` to stay out of the critical rendering path.
+- **Cloudinary Responsive Pipeline ([`src/lib/imageOptimizer.ts`](src/lib/imageOptimizer.ts))** — Injects `f_auto,q_auto,dpr_auto,c_...,w_...` transforms and multi-width `srcset` attributes across every card, avatar, skill icon, modal hero, and dashboard thumbnail, paired with client-side WebP compression prior to upload.
+- **Zero-Reflow Scroll Locking** — Dynamically measures and compensates scrollbar width (`paddingRight`) on `body` and `#navbar` whenever a modal or drawer opens so background project grids never shift or reflow.
+- **60 FPS GPU Compositing** — Off-main-thread `@keyframes` (`translate3d`, `scale`, `opacity`), `contain: layout style paint`, `content-visibility: auto`, zero-blur radial ambient glows, and off-screen-pausing `lottie_light`.
 
 ---
 
@@ -226,71 +279,64 @@ flowchart LR
 
 | Layer | Technology |
 |---|---|
-| **Framework** | [Astro 5](https://astro.build/) (static output + `sharpImageService`) |
-| **Dashboard UI** | [React 19](https://react.dev/) (`@astrojs/react` client island) |
-| **Styling** | [Tailwind CSS v4](https://tailwindcss.com/) |
-| **Database, Auth & Streams** | [Supabase](https://supabase.com/) (`@supabase/supabase-js` — PostgreSQL + Auth + Realtime + RLS) |
-| **Image Optimization & CDN** | [Sharp](https://sharp.pixelplumbing.com/) + [Cloudinary](https://cloudinary.com/) (via Cloudflare Worker) |
-| **Animations** | GPU CSS Keyframes + `lottie-web` (`lottie_light`) |
-| **Drag & Drop** | [@dnd-kit](https://dndkit.com/) (`core`, `sortable`, `utilities`) |
-| **Dialog & Calendar System** | Custom React Portal Dialogs + `date-fns` Date Range Picker |
-| **Deployment** | GitHub Pages via GitHub Actions |
+| **Framework & Bundler** | [Next.js 16.5](https://nextjs.org/) (App Router + Turbopack + ISR) |
+| **Language** | [TypeScript 5.9](https://www.typescriptlang.org/) |
+| **UI Library** | [React 19.2](https://react.dev/) |
+| **Styling** | [Tailwind CSS v4](https://tailwindcss.com/) (`@tailwindcss/postcss`) |
+| **Database, Auth & Streams** | [Supabase](https://supabase.com/) (`@supabase/ssr` + `@supabase/supabase-js` — PostgreSQL, Auth, Realtime, RLS) |
+| **Media CDN** | [Cloudinary](https://cloudinary.com/) (server-signed uploads + responsive transforms) |
+| **Animations** | Compositor-thread CSS `@keyframes` + `lottie-web` (`lottie_light`) |
+| **Drag & Drop & Dates** | [@dnd-kit](https://dndkit.com/) (`core`, `sortable`, `utilities`) + `date-fns` v4 |
+| **Hosting & CI** | [Vercel](https://aa-portfolio-app.vercel.app/) + SHA-pinned GitHub Actions CI |
 
 ---
 
 <details>
-<summary><b>📁 Project Structure</b> — click to expand</summary>
+<summary><b>📁 Project Structure (Click to expand)</b></summary>
 
 ```text
 /
-├── docs/
-│   └── screenshots/                  # Optimized README screenshots (Sharp)
+├── .github/workflows/ci.yml           # SHA-pinned typecheck & production build CI
+├── docs/screenshots/                  # Portfolio, Dark/Light Contact & Dashboard screenshots
+├── public/                            # Static icons, manifest & Lottie JSON
 ├── supabase/
-│   ├── schema.sql                    # 12 dedicated tables, Realtime publication & RLS policies
-│   └── seed_from_firebase.sql        # Migrated portfolio seed data
-├── public/                           # Static icons, SVGs, manifest & Lottie JSON
+│   ├── schema.sql                     # 12 dedicated tables, Realtime publication & RLS
+│   ├── security_hardening.sql         # Strict admin RLS, CHECK bounds, IP masking & audit logs
+│   └── seed_from_firebase.sql         # Initial portfolio seed data
 ├── src/
-│   ├── pages/
-│   │   ├── index.astro               # Public portfolio entry point
-│   │   └── dashboard/index.astro     # Admin dashboard entry point
-│   ├── layouts/
-│   │   └── MainLayout.astro          # SEO, JSON-LD, preconnects & global image lightbox
+│   ├── proxy.ts                       # Next.js 16 SSR auth & admin route guard
+│   ├── types/portfolio.ts             # Shared TypeScript domain interfaces
+│   ├── app/
+│   │   ├── layout.tsx                 # Root layout, Poppins font, zero-FOUC theme init & SEO
+│   │   ├── page.tsx                   # Public portfolio (SSR + 60s ISR + JSON-LD)
+│   │   ├── globals.css                # Tailwind v4 tokens, Light/Dark themes & 60fps keyframes
+│   │   ├── portfolio.css              # Public portfolio section & card styles
+│   │   ├── dashboard/                 # Admin CMS shell & login routes (noindex)
+│   │   ├── login/page.tsx             # Redirect to /dashboard/login
+│   │   └── api/
+│   │       ├── media/upload/route.ts  # Signed server-side Cloudinary upload
+│   │       ├── media/delete/route.ts  # Signed server-side Cloudinary asset deletion
+│   │       ├── revalidate/route.ts    # On-demand ISR revalidation for /
+│   │       └── track/                 # First-party visitor & session duration tracking
 │   ├── components/
-│   │   ├── layout/                   # Navbar, SplashScreen, AnimatedBackground
-│   │   ├── common/                   # SectionHeader
-│   │   ├── portfolio/                # Home, About, Skills, Services, Portfolio, Certificates, Contact
+│   │   ├── common/SectionHeader.tsx
+│   │   ├── portfolio/                 # Navbar, SplashScreen, Home, About, Skills, Services, Portfolio, Contact, VisitorTracker
 │   │   └── dashboard/
-│   │       ├── DashboardApp.jsx      # Auth stream gate + DialogProvider
-│   │       ├── CMSManager.jsx        # Responsive sidebar & tab shell
-│   │       ├── Login.jsx             # Admin login with @aa.com validation
-│   │       ├── DraggableList.jsx     # Reusable @dnd-kit vertical sortable list
-│   │       ├── DateRangePicker.jsx   # Custom adaptive calendar & Quick Range presets
-│   │       ├── ErrorBoundary.jsx
-│   │       ├── dialogs/              # Custom React dialog system
-│   │       │   ├── BaseDialog.jsx
-│   │       │   ├── DialogContext.jsx
-│   │       │   ├── FormFields.jsx    # Inputs, image pickers & SortableDynamicTextList
-│   │       │   ├── SkillFormDialog.jsx
-│   │       │   ├── ServiceFormDialog.jsx
-│   │       │   ├── ProjectFormDialog.jsx
-│   │       │   └── CertificateFormDialog.jsx
-│   │       └── managers/             # Section CMS managers
-│   │           ├── AnalyticsManager.jsx
-│   │           ├── HomeManager.jsx
-│   │           ├── AboutManager.jsx
-│   │           ├── SkillsManager.jsx
-│   │           ├── ServicesManager.jsx
-│   │           ├── ProjectsManager.jsx
-│   │           ├── CertificatesManager.jsx
-│   │           └── ContactManager.jsx
-│   ├── lib/
-│   │   ├── supabase.js               # Lazy Supabase client + per-table CRUD helpers
-│   │   ├── imageOptimizer.js         # Cloudinary transform & srcset generator
-│   │   ├── uploadService.js          # WebP compression + Cloudflare/Cloudinary uploader
-│   │   └── utils.js                  # Visitor geo tracking + keepalive session duration
-│   └── styles/
-│       └── global.css                # Theme tokens, animations & reduced-motion rules
-├── astro.config.mjs
+│   │       ├── DashboardShell.tsx     # Auth provider, idle auto-logout & DialogProvider
+│   │       ├── CMSManager.tsx         # Collapsible hover/pinned sidebar & tab shell
+│   │       ├── DateRangePicker.tsx    # Custom adaptive calendar & Quick Range presets
+│   │       ├── DraggableList.tsx      # Reusable @dnd-kit sortable container
+│   │       ├── ThemeToggle.tsx        # Hydration-safe Light/Dark mode switch
+│   │       ├── dialogs/               # BaseDialog, DialogContext, FormFields & 4 Form Dialogs
+│   │       └── managers/              # Analytics, Home, About, Skills, Services, Projects, Certificates, Contact
+│   └── lib/
+│       ├── supabase/                  # Browser client, SSR server client & portfolio data loader
+│       ├── imageOptimizer.ts          # Cloudinary responsive transform & srcset generator
+│       ├── uploadService.ts           # Client WebP compression + /api/media/* uploader
+│       ├── security.ts                # URL/protocol sanitization & validation helpers
+│       └── theme.ts                   # Theme detection, localStorage sync & custom events
+├── next.config.ts                     # Security headers (CSP/HSTS/XFO) & Turbopack config
+├── tsconfig.json
 └── package.json
 ```
 
@@ -301,8 +347,8 @@ flowchart LR
 ## 🚀 Getting Started
 
 ### Prerequisites
-- **Node.js 18+** & **npm 9+**
-- A [Supabase](https://supabase.com/) project
+- **Node.js 20+** & **npm 10+**
+- A [Supabase](https://supabase.com/) project and [Cloudinary](https://cloudinary.com/) account
 
 ### 1. Clone & Install
 
@@ -314,18 +360,28 @@ npm install
 
 ### 2. Configure Environment Variables
 
-Create a `.env` file in the project root:
+Copy [`.env.example`](.env.example) to `.env.local` and fill in your credentials:
 
 ```env
-PUBLIC_SUPABASE_URL=https://<your-project-ref>.supabase.co
-PUBLIC_SUPABASE_PUBLISHABLE_KEY=<your-publishable-key>
+# Public site URL (for Open Graph & canonical metadata)
+NEXT_PUBLIC_SITE_URL=https://aa-portfolio-app.vercel.app
+
+# Supabase (Public client credentials)
+NEXT_PUBLIC_SUPABASE_URL=https://<your-project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<your-publishable-key>
+
+# Server-Only Cloudinary Secrets (NEVER prefix with NEXT_PUBLIC_)
+CLOUDINARY_CLOUD_NAME=<your-cloud-name>
+CLOUDINARY_API_KEY=<your-api-key>
+CLOUDINARY_API_SECRET=<your-api-secret>
 ```
 
 ### 3. Initialize Database & Admin Auth
 
-1. Open your Supabase **SQL Editor** and run [`supabase/schema.sql`](supabase/schema.sql) to create all 12 tables, indexes, Realtime publications, and RLS policies.
-2. *(Optional)* Run [`supabase/seed_from_firebase.sql`](supabase/seed_from_firebase.sql) to seed initial portfolio data.
-3. In **Authentication → Users**, create your admin user with an `@aa.com` email address (enable **Auto Confirm User**).
+1. Run [`supabase/schema.sql`](supabase/schema.sql) in your Supabase **SQL Editor** to create all 12 tables, indexes, Realtime publications, and base RLS policies.
+2. Run [`supabase/security_hardening.sql`](supabase/security_hardening.sql) to apply strict `app_metadata.role = 'admin'` RLS, anti-DoS `CHECK` constraints, IP masking, and `admin_audit_logs`.
+3. *(Optional)* Run [`supabase/seed_from_firebase.sql`](supabase/seed_from_firebase.sql) to populate starter content.
+4. Create your admin user in **Supabase Auth → Users** and set `app_metadata: { "role": "admin" }`.
 
 ### 4. Run Locally
 
@@ -333,8 +389,8 @@ PUBLIC_SUPABASE_PUBLISHABLE_KEY=<your-publishable-key>
 npm run dev
 ```
 
-- **Portfolio:** `http://localhost:4321/AA-Portfolio/` *(append `?track=1` to test visitor analytics locally)*
-- **Admin Dashboard:** `http://localhost:4321/AA-Portfolio/dashboard`
+- **Public Portfolio:** `http://localhost:3000/` *(append `?track=1` to test visitor analytics locally)*
+- **Admin Dashboard:** `http://localhost:3000/dashboard`
 
 ---
 
@@ -342,24 +398,16 @@ npm run dev
 
 | Command | Action |
 |---|---|
-| `npm run dev` | Start local dev server at `localhost:4321` |
-| `npm run build` | Build production static site to `./dist/` |
-| `npm run preview` | Preview the production build locally |
-| `npm run astro ...` | Run Astro CLI commands |
+| `npm run dev` | Start Next.js 16 Turbopack dev server at `http://localhost:3000` |
+| `npm run typecheck` | Run strict TypeScript checking (`tsc --noEmit`) |
+| `npm run build` | Create an optimized production build |
+| `npm run start` | Serve the production build locally |
 
 ---
 
 ## ☁️ Deployment
 
-Deployed automatically to **GitHub Pages** via [`.github/workflows/astro.yml`](.github/workflows/astro.yml) on every push to `main`:
-
-```js
-// astro.config.mjs
-export default defineConfig({
-  site: 'https://ahmedabdelrahman117.github.io',
-  base: '/AA-Portfolio/',
-});
-```
+Live in production on **Vercel** at **[`https://aa-portfolio-app.vercel.app/`](https://aa-portfolio-app.vercel.app/)**, with automated typecheck and production build verification on every push via [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
 ---
 

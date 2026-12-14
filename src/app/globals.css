@@ -589,10 +589,54 @@ html[data-theme="light"] .social-links a[data-social="github"]:hover {
   color: #ffffff;
   box-shadow: 0 5px 15px rgba(24, 23, 23, 0.35);
 }
-html[data-theme="light"] #publicContactForm input,
-html[data-theme="light"] #publicContactForm textarea {
-  border-bottom-color: rgba(15, 23, 42, 0.22);
+html[data-theme="light"] .contact-info-card,
+html[data-theme="light"] .contact-form-card {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.09);
+  box-shadow: 0 20px 50px -20px rgba(15, 23, 42, 0.12), 0 4px 16px -6px rgba(15, 23, 42, 0.05);
+}
+html[data-theme="light"] .contact-info-card .contact-card-divider,
+html[data-theme="light"] .contact-form-card .contact-card-divider {
+  border-color: rgba(15, 23, 42, 0.08);
+}
+html[data-theme="light"] .contact-info-card .contact-info-tile {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+html[data-theme="light"] .contact-info-card .contact-info-tile:hover {
+  background-color: #eff6ff;
+  border-color: rgba(33, 150, 243, 0.4);
+  box-shadow: 0 10px 24px -14px rgba(33, 150, 243, 0.35);
+}
+html[data-theme="light"] .contact-info-card .contact-tile-icon {
+  background-color: rgba(33, 150, 243, 0.1);
+  border-color: rgba(33, 150, 243, 0.22);
+}
+html[data-theme="light"] .contact-info-card .contact-info-tile:hover .contact-tile-icon {
+  background-color: #2196f3;
+  border-color: #2196f3;
+  color: #ffffff;
+}
+html[data-theme="light"] .contact-form-card .contact-badge {
+  background-color: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.28);
+  color: #059669;
+}
+html[data-theme="light"] #publicContactForm .contact-input {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.13);
   color: #0f172a;
+}
+html[data-theme="light"] #publicContactForm .contact-input::placeholder {
+  color: #94a3b8;
+}
+html[data-theme="light"] #publicContactForm .contact-input:hover {
+  border-color: rgba(15, 23, 42, 0.25);
+  background-color: #ffffff;
+}
+html[data-theme="light"] #publicContactForm .contact-input:focus {
+  background-color: #ffffff;
+  border-color: #2196f3;
 }
 
 /* ---- Dashboard Theme-Adaptive Hover & Interactive Polish (Dark + Light) ---- */

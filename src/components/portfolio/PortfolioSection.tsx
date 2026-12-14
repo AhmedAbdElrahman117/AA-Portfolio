@@ -85,17 +85,39 @@ export default function PortfolioSection({ projects, certificates }: PortfolioSe
         };
     }, [selectedProject, modalMounted]);
 
-    // Lock scroll while modal or lightbox is mounted (prevents scrollbar reflow stutter during close)
+    const isScrollLocked = Boolean(modalMounted || previewMounted);
+
+    // Lock scroll while modal or lightbox is mounted and compensate for scrollbar width
+    // so hiding the scrollbar never widens the viewport or reflows/shrinks project cards
     useEffect(() => {
-        const locked = Boolean(modalMounted || previewMounted);
-        if (!locked) return;
-        document.body.style.overflow = 'hidden';
+        if (!isScrollLocked) return;
+
+        const scrollbarWidth = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+        const navbar = document.getElementById('navbar');
+
+        const prevHtmlOverflow = document.documentElement.style.overflow;
+        const prevBodyOverflow = document.body.style.overflow;
+        const prevBodyPaddingRight = document.body.style.paddingRight;
+        const prevNavbarPaddingRight = navbar ? navbar.style.paddingRight : '';
+
         document.documentElement.style.overflow = 'hidden';
+        document.body.style.overflow = 'hidden';
+        if (scrollbarWidth > 0) {
+            document.body.style.paddingRight = `${scrollbarWidth}px`;
+            if (navbar) {
+                navbar.style.paddingRight = `${scrollbarWidth}px`;
+            }
+        }
+
         return () => {
-            document.body.style.overflow = '';
-            document.documentElement.style.overflow = '';
+            document.documentElement.style.overflow = prevHtmlOverflow;
+            document.body.style.overflow = prevBodyOverflow;
+            document.body.style.paddingRight = prevBodyPaddingRight;
+            if (navbar) {
+                navbar.style.paddingRight = prevNavbarPaddingRight;
+            }
         };
-    }, [modalMounted, previewMounted]);
+    }, [isScrollLocked]);
 
     // Escape key handling for active modal or lightbox
     useEffect(() => {
@@ -295,11 +317,16 @@ export default function PortfolioSection({ projects, certificates }: PortfolioSe
                                         />
                                     )}
                                     <div className="certificate-overlay">
-                                        <span className="px-4">{cert.title}</span>
+                                        <span className="cert-title px-4">{cert.title}</span>
                                         {hasLink && (
-                                            <span className="view-btn">
-                                                View Certificate{' '}
-                                                <i className="fas fa-external-link-alt ml-1" aria-hidden="true" />
+                                            <span className="view-btn-wrap">
+                                                <span className="view-btn">
+                                                    <span>View Certificate</span>
+                                                    <i
+                                                        className="fas fa-arrow-up-right-from-square view-btn-icon"
+                                                        aria-hidden="true"
+                                                    />
+                                                </span>
                                             </span>
                                         )}
                                     </div>
