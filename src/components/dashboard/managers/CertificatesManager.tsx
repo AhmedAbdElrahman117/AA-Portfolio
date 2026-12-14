@@ -193,7 +193,7 @@ export default function CertificatesManager() {
 
             <CertificateFormDialog
                 open={modalState.open}
-                onClose={() => setModalState({ open: false, index: -1 })}
+                onClose={() => setModalState((prev) => ({ ...prev, open: false }))}
                 isEdit={modalState.index >= 0}
                 initialCert={modalState.index >= 0 ? certificates[modalState.index] : null}
                 onSave={handleSaveCertificate}

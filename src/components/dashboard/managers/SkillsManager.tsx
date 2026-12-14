@@ -276,7 +276,7 @@ export default function SkillsManager() {
 
             <SkillFormDialog
                 open={modalState.open}
-                onClose={() => setModalState({ open: false, index: -1 })}
+                onClose={() => setModalState((prev) => ({ ...prev, open: false }))}
                 category={activeTab}
                 isEdit={modalState.index >= 0}
                 initialSkill={modalState.index >= 0 ? currentList[modalState.index] : null}

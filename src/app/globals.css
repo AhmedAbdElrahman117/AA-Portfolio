@@ -450,7 +450,17 @@ html[data-theme="light"] .contact-social-links a {
 }
 html[data-theme="light"] .contact-social-links a:hover,
 html[data-theme="light"] .social-links a:hover {
+  background-color: var(--hover-color, #2196f3);
+  border-color: transparent;
   color: #ffffff;
+  box-shadow: 0 5px 15px var(--shadow-color, rgba(33, 150, 243, 0.4));
+}
+html[data-theme="light"] .contact-social-links a[data-social="github"]:hover,
+html[data-theme="light"] .social-links a[data-social="github"]:hover {
+  background-color: #181717;
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 5px 15px rgba(24, 23, 23, 0.35);
 }
 html[data-theme="light"] #publicContactForm input,
 html[data-theme="light"] #publicContactForm textarea {

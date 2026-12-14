@@ -1,9 +1,11 @@
 import path from 'node:path';
 import type { NextConfig } from 'next';
 
+const isDev = process.env.NODE_ENV !== 'production';
+
 const cspHeader = [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline'",
+    isDev ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'" : "script-src 'self' 'unsafe-inline'",
     "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com",
     "img-src 'self' data: blob: https://res.cloudinary.com",
     "font-src 'self' https://cdnjs.cloudflare.com",
@@ -12,7 +14,7 @@ const cspHeader = [
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self' mailto:",
-    "upgrade-insecure-requests",
+    ...(isDev ? [] : ['upgrade-insecure-requests']),
 ].join('; ');
 
 const projectRoot = path.resolve(import.meta.dirname);

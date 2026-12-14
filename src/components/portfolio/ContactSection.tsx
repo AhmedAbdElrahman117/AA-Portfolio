@@ -204,6 +204,7 @@ export default function ContactSection({ contact, social }: ContactSectionProps)
                                         href={href}
                                         target="_blank"
                                         rel="noopener noreferrer"
+                                        data-social={key}
                                         aria-label={key.charAt(0).toUpperCase() + key.slice(1)}
                                         style={
                                             {
@@ -211,7 +212,9 @@ export default function ContactSection({ contact, social }: ContactSectionProps)
                                                 '--shadow-color': hexToShadowRgba(meta.color),
                                             } as CSSProperties
                                         }
-                                        className="group rounded-full flex items-center justify-center bg-white/5 border border-border text-text-primary text-sm transition-all duration-300 size-10 hover:-translate-y-1 hover:bg-(--hover-color) hover:border-transparent hover:shadow-[0_5px_15px_var(--shadow-color)]"
+                                        className={`group rounded-full flex items-center justify-center bg-white/5 border border-border text-text-primary text-sm transition-all duration-300 size-10 hover:-translate-y-1 hover:bg-(--hover-color) hover:border-transparent hover:shadow-[0_5px_15px_var(--shadow-color)] ${
+                                            key === 'github' ? 'hover:text-[#0f172a]' : 'hover:text-white'
+                                        }`}
                                     >
                                         <i
                                             className={`fab ${meta.icon} transition-transform duration-300 group-hover:scale-110`}

@@ -55,15 +55,16 @@ export default function BaseDialog({
     children,
 }: BaseDialogProps) {
     const [mounted, setMounted] = useState(open);
-    const [visible, setVisible] = useState(false);
+    const [entered, setEntered] = useState(false);
     const dialogRef = useRef<HTMLDivElement | null>(null);
     const previousFocusRef = useRef<HTMLElement | null>(null);
     const titleId = useId();
     const descId = useId();
 
     const canDismiss = dismissible && !busy;
+    const visible = open && entered;
 
-    // Handle mount / enter / exit animation lifecycle (proper RAF cleanup for jitter-free frames)
+    // Handle mount / enter / exit animation lifecycle (single-render close start, GPU-only exit)
     useEffect(() => {
         let raf1 = 0;
         let raf2 = 0;
@@ -74,12 +75,12 @@ export default function BaseDialog({
             setMounted(true);
             raf1 = requestAnimationFrame(() => {
                 raf2 = requestAnimationFrame(() => {
-                    setVisible(true);
+                    setEntered(true);
                 });
             });
-        } else {
-            setVisible(false);
+        } else if (mounted) {
             closeTimer = window.setTimeout(() => {
+                setEntered(false);
                 setMounted(false);
                 if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
                     previousFocusRef.current.focus({ preventScroll: true });
@@ -92,7 +93,7 @@ export default function BaseDialog({
             if (raf2) cancelAnimationFrame(raf2);
             if (closeTimer) clearTimeout(closeTimer);
         };
-    }, [open]);
+    }, [open, mounted]);
 
     // Focus management & keyboard navigation (Escape + Tab trap)
     useEffect(() => {
@@ -170,18 +171,22 @@ export default function BaseDialog({
 
     return createPortal(
         <div
-            className={`fixed inset-0 z-100 flex items-end justify-center transition-opacity duration-250 ease-out will-change-[opacity] sm:items-center sm:p-6 md:p-8 ${
-                visible ? 'opacity-100' : 'opacity-0 pointer-events-none'
+            className={`fixed inset-0 z-100 flex items-end justify-center sm:items-center sm:p-6 md:p-8 ${
+                visible ? 'pointer-events-auto' : 'pointer-events-none'
             }`}
             aria-hidden={!open}
         >
-            {/* Backdrop (locked: clicking outside does not close the dialog; solid scrim avoids GPU blur stutter) */}
+            {/* Independent GPU-composited Backdrop Layer (avoids double-opacity RenderSurface jank) */}
             <div
-                className="fixed inset-0 bg-black/80"
+                className={`fixed inset-0 bg-black/75 will-change-[opacity] transition-opacity ${
+                    visible
+                        ? 'duration-250 ease-out opacity-100'
+                        : 'duration-200 ease-out opacity-0'
+                }`}
                 aria-hidden="true"
             />
 
-            {/* Dialog Surface: Bottom Sheet on mobile (<640px), Centered Modal on tablet/desktop */}
+            {/* Independent GPU-composited Dialog Surface */}
             <div
                 ref={dialogRef}
                 role={role}
@@ -189,11 +194,11 @@ export default function BaseDialog({
                 aria-labelledby={title ? titleId : undefined}
                 aria-describedby={subtitle ? descId : undefined}
                 tabIndex={-1}
-                style={{ contain: 'layout style' }}
-                className={`app-dialog-surface relative z-10 w-full ${SIZE_CLASSES[size] || SIZE_CLASSES.md} flex flex-col max-h-[92dvh] bg-[#0e1015] border border-white/12 rounded-t-[26px] shadow-[0_24px_70px_-12px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.06)] overflow-hidden outline-none transform-gpu will-change-[transform,opacity] transition-[transform,opacity] sm:max-h-[88dvh] sm:rounded-2xl ${
+                style={{ contain: 'layout style paint', backfaceVisibility: 'hidden' }}
+                className={`app-dialog-surface relative z-10 w-full ${SIZE_CLASSES[size] || SIZE_CLASSES.md} flex flex-col max-h-[92dvh] bg-[#0e1015] border border-white/12 rounded-t-[26px] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.85),0_0_0_1px_rgba(255,255,255,0.06)] overflow-hidden outline-none transform-gpu will-change-[transform,opacity] transition-[transform,opacity] sm:max-h-[88dvh] sm:rounded-2xl ${
                     visible
-                        ? 'duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] translate-y-0 opacity-100 sm:scale-100'
-                        : 'duration-220 ease-[cubic-bezier(0.4,0,1,1)] translate-y-14 opacity-0 sm:translate-y-5 sm:scale-[0.93]'
+                        ? 'duration-260 ease-[cubic-bezier(0.16,1,0.3,1)] translate-y-0 opacity-100 sm:scale-100'
+                        : 'duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] translate-y-10 opacity-0 sm:translate-y-3 sm:scale-[0.96] pointer-events-none'
                 }`}
             >
                 {/* Top Accent Hairline */}

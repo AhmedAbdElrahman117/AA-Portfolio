@@ -5,6 +5,17 @@ import BaseDialog from './BaseDialog';
 import { FieldLabel, TextInput, ImagePickerField, ValidationBanner } from './FormFields';
 import { UploadService } from '../../../lib/uploadService';
 
+function isValidOptionalUrl(value: string): boolean {
+    const trimmed = value.trim();
+    if (!trimmed) return true;
+    try {
+        const parsed = new URL(trimmed);
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    } catch {
+        return false;
+    }
+}
+
 export default function CertificateFormDialog({ open, onClose, initialCert, isEdit, onSave }) {
     const [title, setTitle] = useState('');
     const [image, setImage] = useState('');
@@ -14,6 +25,7 @@ export default function CertificateFormDialog({ open, onClose, initialCert, isEd
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState('');
     const objectUrlRef = useRef('');
+    const initialSnapshotRef = useRef({ title: '', image: '', url: '' });
 
     useEffect(() => {
         if (!open) return;
@@ -30,16 +42,23 @@ export default function CertificateFormDialog({ open, onClose, initialCert, isEd
         setPreviewUrl('');
         setIsPendingImage(false);
         setUrl(cert.url || '');
+        initialSnapshotRef.current = {
+            title: (cert.title || '').trim(),
+            image: (cert.image || '').trim(),
+            url: (cert.url || '').trim(),
+        };
         setError('');
         setSubmitting(false);
+    }, [open, initialCert, isEdit]);
 
+    useEffect(() => {
         return () => {
             if (objectUrlRef.current) {
                 URL.revokeObjectURL(objectUrlRef.current);
                 objectUrlRef.current = '';
             }
         };
-    }, [open, initialCert, isEdit]);
+    }, []);
 
     const handlePickImage = async () => {
         const file = await UploadService.openFilePicker('cert_image', 'image/*');
@@ -54,8 +73,23 @@ export default function CertificateFormDialog({ open, onClose, initialCert, isEd
         }
     };
 
+    const isFormValid =
+        title.trim().length > 0 &&
+        image.trim().length > 0 &&
+        isValidOptionalUrl(url);
+
+    const snap = initialSnapshotRef.current;
+    const hasChanges =
+        title.trim() !== snap.title ||
+        isPendingImage ||
+        image.trim() !== snap.image ||
+        url.trim() !== snap.url;
+
+    const canSave = !submitting && isFormValid && (!isEdit || hasChanges);
+
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (!canSave) return;
         setError('');
         setSubmitting(true);
 
@@ -97,8 +131,8 @@ export default function CertificateFormDialog({ open, onClose, initialCert, isEd
                     <button
                         type="submit"
                         form="certificate-dialog-form"
-                        disabled={submitting}
-                        className="w-full min-h-11 px-6 py-2.5 rounded-xl bg-linear-to-r from-brand-light to-brand-dark text-white text-sm font-medium shadow-[0_6px_20px_-4px_rgba(33,150,243,0.45)] transition-all duration-150 flex items-center justify-center gap-2 sm:w-auto sm:min-h-10 hover:brightness-110 disabled:opacity-60"
+                        disabled={!canSave}
+                        className="w-full min-h-11 px-6 py-2.5 rounded-xl bg-linear-to-r from-brand-light to-brand-dark text-white text-sm font-medium shadow-[0_6px_20px_-4px_rgba(33,150,243,0.45)] transition-all duration-150 flex items-center justify-center gap-2 sm:w-auto sm:min-h-10 enabled:hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         {submitting ? (
                             <>

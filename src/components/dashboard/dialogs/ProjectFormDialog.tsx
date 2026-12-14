@@ -18,6 +18,21 @@ const toSortableItems = (arr, prefix) =>
         ? arr.map((value, i) => ({ id: `${prefix}_${i}_${Date.now()}`, value }))
         : [{ id: `${prefix}_0_${Date.now()}`, value: '' }];
 
+function isValidOptionalUrl(value: string): boolean {
+    const trimmed = value.trim();
+    if (!trimmed) return true;
+    try {
+        const parsed = new URL(trimmed);
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    } catch {
+        return false;
+    }
+}
+
+function areStringArraysEqual(a: string[], b: string[]): boolean {
+    return a.length === b.length && a.every((v, i) => v === b[i]);
+}
+
 export default function ProjectFormDialog({ open, onClose, initialProject, isEdit, onSave }) {
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
@@ -39,6 +54,17 @@ export default function ProjectFormDialog({ open, onClose, initialProject, isEdi
     const [error, setError] = useState('');
 
     const objectUrlsRef = useRef([]);
+    const initialSnapshotRef = useRef({
+        title: '',
+        description: '',
+        image: '',
+        github: '',
+        store: '',
+        technologies: [] as string[],
+        packages: [] as string[],
+        features: [] as string[],
+        screenshots: [] as string[],
+    });
 
     const trackUrl = (url) => {
         objectUrlsRef.current.push(url);
@@ -87,14 +113,27 @@ export default function ProjectFormDialog({ open, onClose, initialProject, isEdi
 
         setGithub(proj.github || '');
         setStore(proj.store || '');
+        initialSnapshotRef.current = {
+            title: (proj.title || '').trim(),
+            description: (proj.description || '').trim(),
+            image: (proj.image || '').trim(),
+            github: (proj.github || '').trim(),
+            store: (proj.store || '').trim(),
+            technologies: initTech.map((t) => String(t).trim()).filter(Boolean),
+            packages: initPkg.map((p) => String(p).trim()).filter(Boolean),
+            features: initFeat.map((f) => String(f).trim()).filter(Boolean),
+            screenshots: initShots.map((s) => String(s).trim()).filter(Boolean),
+        };
         setError('');
         setStatusText('');
         setSubmitting(false);
+    }, [open, initialProject, isEdit]);
 
+    useEffect(() => {
         return () => {
             revokeTrackedUrls();
         };
-    }, [open, initialProject, isEdit]);
+    }, []);
 
     const handlePickMainImage = async () => {
         const file = await UploadService.openFilePicker('project_image', 'image/*');
@@ -152,13 +191,41 @@ export default function ProjectFormDialog({ open, onClose, initialProject, isEdi
         });
     };
 
+    const cleanTechnologies = technologies.map((t) => t.value.trim()).filter(Boolean);
+    const cleanPackages = packages.map((p) => p.value.trim()).filter(Boolean);
+    const cleanFeatures = features.map((f) => f.value.trim()).filter(Boolean);
+    const cleanScreenshots = screenshots.map((s) => String(s.value || '').trim()).filter(Boolean);
+
+    const isFormValid =
+        title.trim().length > 0 &&
+        description.trim().length > 0 &&
+        image.trim().length > 0 &&
+        cleanTechnologies.length > 0 &&
+        cleanPackages.length > 0 &&
+        cleanFeatures.length > 0 &&
+        isValidOptionalUrl(github) &&
+        isValidOptionalUrl(store);
+
+    const snap = initialSnapshotRef.current;
+    const hasChanges =
+        title.trim() !== snap.title ||
+        description.trim() !== snap.description ||
+        isPendingImage ||
+        image.trim() !== snap.image ||
+        github.trim() !== snap.github ||
+        store.trim() !== snap.store ||
+        !areStringArraysEqual(cleanTechnologies, snap.technologies) ||
+        !areStringArraysEqual(cleanPackages, snap.packages) ||
+        !areStringArraysEqual(cleanFeatures, snap.features) ||
+        screenshots.some((s) => s.pending) ||
+        !areStringArraysEqual(cleanScreenshots, snap.screenshots);
+
+    const canSave = !submitting && isFormValid && (!isEdit || hasChanges);
+
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (!canSave) return;
         setError('');
-
-        const cleanTechnologies = technologies.map((t) => t.value.trim()).filter(Boolean);
-        const cleanPackages = packages.map((p) => p.value.trim()).filter(Boolean);
-        const cleanFeatures = features.map((f) => f.value.trim()).filter(Boolean);
 
         if (cleanTechnologies.length === 0) {
             setError('At least 1 Technology is required.');
@@ -252,8 +319,8 @@ export default function ProjectFormDialog({ open, onClose, initialProject, isEdi
                         <button
                             type="submit"
                             form="project-dialog-form"
-                            disabled={submitting}
-                            className="w-full min-h-11 px-6 py-2.5 rounded-xl bg-linear-to-r from-brand-light to-brand-dark text-white text-sm font-medium shadow-[0_6px_20px_-4px_rgba(33,150,243,0.45)] transition-all duration-150 flex items-center justify-center gap-2 sm:w-auto sm:min-h-10 hover:brightness-110 disabled:opacity-60"
+                            disabled={!canSave}
+                            className="w-full min-h-11 px-6 py-2.5 rounded-xl bg-linear-to-r from-brand-light to-brand-dark text-white text-sm font-medium shadow-[0_6px_20px_-4px_rgba(33,150,243,0.45)] transition-all duration-150 flex items-center justify-center gap-2 sm:w-auto sm:min-h-10 enabled:hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {submitting ? (
                                 <>

@@ -17,14 +17,16 @@ export default function PortfolioSection({ projects, certificates }: PortfolioSe
     const [activeTab, setActiveTab] = useState<'projects' | 'certificates'>('projects');
     const [revealed, setRevealed] = useState(false);
 
-    // Project Details Modal state (smooth open/close choreography)
+    // Project Details Modal state (displayProject stays mounted until closing animation completes)
     const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+    const [displayProject, setDisplayProject] = useState<ProjectItem | null>(null);
     const [modalMounted, setModalMounted] = useState(false);
     const [modalVisible, setModalVisible] = useState(false);
     const [heroSrc, setHeroSrc] = useState('');
 
-    // Full-screen Image Preview Lightbox state
+    // Full-screen Image Preview Lightbox state (mounted only on client interaction -> zero hydration mismatch)
     const [previewSrc, setPreviewSrc] = useState('');
+    const [previewMounted, setPreviewMounted] = useState(false);
     const [previewVisible, setPreviewVisible] = useState(false);
 
     useEffect(() => {
@@ -60,6 +62,7 @@ export default function PortfolioSection({ projects, certificates }: PortfolioSe
                 optimizeImageUrl(selectedProject.image, { width: 600, crop: 'fill', gravity: 'auto' })
             );
             const hiResUrl = sanitizeSafeUrl(optimizeImageUrl(selectedProject.image, { width: 960 }));
+            setDisplayProject(selectedProject);
             setHeroSrc(thumb);
             setModalMounted(true);
 
@@ -82,7 +85,8 @@ export default function PortfolioSection({ projects, certificates }: PortfolioSe
             setModalVisible(false);
             closeTimer = window.setTimeout(() => {
                 setModalMounted(false);
-            }, 240);
+                setDisplayProject(null);
+            }, 250);
         }
 
         return () => {
@@ -93,23 +97,23 @@ export default function PortfolioSection({ projects, certificates }: PortfolioSe
         };
     }, [selectedProject]);
 
-    // Lock scroll when modal or lightbox is open + Escape key handling
+    // Lock scroll while modal or lightbox is mounted (prevents scrollbar reflow stutter during close)
     useEffect(() => {
-        const locked = Boolean(selectedProject || previewVisible);
+        const locked = Boolean(modalMounted || previewMounted);
         document.body.style.overflow = locked ? 'hidden' : '';
         document.documentElement.style.overflow = locked ? 'hidden' : '';
 
         const onKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
                 if (previewVisible) {
-                    setPreviewVisible(false);
+                    closeImagePreview();
                 } else if (selectedProject) {
                     setSelectedProject(null);
                 }
             }
         };
 
-        if (locked) {
+        if (selectedProject || previewVisible) {
             document.addEventListener('keydown', onKeyDown);
         }
         return () => {
@@ -117,20 +121,33 @@ export default function PortfolioSection({ projects, certificates }: PortfolioSe
             document.body.style.overflow = '';
             document.documentElement.style.overflow = '';
         };
-    }, [selectedProject, previewVisible]);
+    }, [modalMounted, previewMounted, selectedProject, previewVisible]);
 
     const openImagePreview = (src: string) => {
         const safe = sanitizeSafeUrl(src);
         if (!safe) return;
         setPreviewSrc(safe);
-        setPreviewVisible(true);
+        setPreviewMounted(true);
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                setPreviewVisible(true);
+            });
+        });
     };
 
-    const safeGithub = selectedProject
-        ? sanitizeSafeUrl(selectedProject.github || '', { allowRelative: false, autoHttps: true })
+    const closeImagePreview = () => {
+        setPreviewVisible(false);
+        window.setTimeout(() => {
+            setPreviewMounted(false);
+        }, 210);
+    };
+
+    const modalProject = displayProject;
+    const safeGithub = modalProject
+        ? sanitizeSafeUrl(modalProject.github || '', { allowRelative: false, autoHttps: true })
         : '';
-    const safeStore = selectedProject
-        ? sanitizeSafeUrl(selectedProject.store || '', { allowRelative: false, autoHttps: true })
+    const safeStore = modalProject
+        ? sanitizeSafeUrl(modalProject.store || '', { allowRelative: false, autoHttps: true })
         : '';
 
     return (
@@ -346,27 +363,32 @@ export default function PortfolioSection({ projects, certificates }: PortfolioSe
 
             {/* Project Details Modal via Portal */}
             {modalMounted &&
-                selectedProject &&
+                modalProject &&
                 typeof document !== 'undefined' &&
                 createPortal(
                     <div
                         id="project-modal"
-                        className={`fixed inset-0 z-1100 flex items-end justify-center transition-opacity duration-250 ease-out will-change-[opacity] sm:items-center sm:p-6 md:p-8 ${
-                            modalVisible ? 'opacity-100 visible pointer-events-auto' : 'opacity-0 pointer-events-none'
+                        className={`fixed inset-0 z-1100 flex items-end justify-center sm:items-center sm:p-6 md:p-8 ${
+                            modalVisible ? 'pointer-events-auto' : 'pointer-events-none'
                         }`}
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="project-modal-title"
                     >
-                        <div className="fixed inset-0 bg-black/80" aria-hidden="true" />
+                        <div
+                            className={`fixed inset-0 bg-black/75 will-change-[opacity] transition-opacity ${
+                                modalVisible ? 'duration-250 ease-out opacity-100' : 'duration-200 ease-out opacity-0'
+                            }`}
+                            aria-hidden="true"
+                        />
 
                         <div
                             id="modal-content"
-                            style={{ contain: 'layout style' }}
-                            className={`relative z-10 w-full max-h-[92dvh] flex flex-col bg-[#0e1015] border border-white/12 rounded-t-[26px] shadow-[0_24px_70px_-12px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.06)] overflow-hidden transform-gpu will-change-[transform,opacity] transition-[transform,opacity] sm:max-w-205 sm:max-h-[88dvh] sm:rounded-2xl ${
+                            style={{ contain: 'layout style paint', backfaceVisibility: 'hidden' }}
+                            className={`relative z-10 w-full max-h-[92dvh] flex flex-col bg-[#0e1015] border border-white/12 rounded-t-[26px] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.85),0_0_0_1px_rgba(255,255,255,0.06)] overflow-hidden transform-gpu will-change-[transform,opacity] transition-[transform,opacity] sm:max-w-205 sm:max-h-[88dvh] sm:rounded-2xl ${
                                 modalVisible
-                                    ? 'duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] translate-y-0 opacity-100 sm:scale-100'
-                                    : 'duration-220 ease-[cubic-bezier(0.4,0,1,1)] translate-y-14 opacity-0 sm:translate-y-5 sm:scale-[0.93]'
+                                    ? 'duration-260 ease-[cubic-bezier(0.16,1,0.3,1)] translate-y-0 opacity-100 sm:scale-100'
+                                    : 'duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] translate-y-10 opacity-0 sm:translate-y-3 sm:scale-[0.96] pointer-events-none'
                             }`}
                         >
                             <div className="h-0.5 w-full bg-linear-to-r from-brand-light via-brand-dark to-brand-accent opacity-90 shrink-0" />
@@ -385,7 +407,7 @@ export default function PortfolioSection({ projects, certificates }: PortfolioSe
                                             id="project-modal-title"
                                             className="font-semibold text-white tracking-tight truncate text-lg/snug sm:text-[19px]"
                                         >
-                                            {selectedProject.title || 'Project Details'}
+                                            {modalProject.title || 'Project Details'}
                                         </h2>
                                     </div>
                                 </div>
@@ -411,7 +433,7 @@ export default function PortfolioSection({ projects, certificates }: PortfolioSe
                                             <img
                                                 id="modal-hero-img"
                                                 src={heroSrc}
-                                                alt={selectedProject.title}
+                                                alt={modalProject.title}
                                                 className="object-cover size-full"
                                                 decoding="async"
                                             />
@@ -419,9 +441,9 @@ export default function PortfolioSection({ projects, certificates }: PortfolioSe
                                         </div>
                                     )}
 
-                                    {(selectedProject.technologies || selectedProject.tags || []).length > 0 && (
+                                    {(modalProject.technologies || modalProject.tags || []).length > 0 && (
                                         <div className="flex flex-wrap gap-2">
-                                            {(selectedProject.technologies || selectedProject.tags).map((tag, idx) => (
+                                            {(modalProject.technologies || modalProject.tags).map((tag, idx) => (
                                                 <span
                                                     key={idx}
                                                     className="px-3 py-1 rounded-full bg-brand-light/15 border border-brand-light/25 text-brand-light text-xs font-medium sm:text-[13px]"
@@ -433,17 +455,17 @@ export default function PortfolioSection({ projects, certificates }: PortfolioSe
                                     )}
 
                                     <p className="text-white/80 whitespace-pre-line m-0 text-sm/relaxed sm:text-[15px]">
-                                        {selectedProject.details || selectedProject.description}
+                                        {modalProject.details || modalProject.description}
                                     </p>
 
-                                    {selectedProject.features && selectedProject.features.length > 0 && (
+                                    {modalProject.features && modalProject.features.length > 0 && (
                                         <div className="pt-4 border-t border-white/8">
                                             <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-3.5 flex items-center gap-2">
                                                 <i className="fas fa-star text-brand-light text-xs" aria-hidden="true" />
                                                 Key Features
                                             </h3>
                                             <ul className="list-none p-0 m-0 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                                                {selectedProject.features.map((f, idx) => (
+                                                {modalProject.features.map((f, idx) => (
                                                     <li
                                                         key={idx}
                                                         className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl bg-white/3 border border-white/7 text-xs text-white/85 sm:text-sm"
@@ -459,14 +481,14 @@ export default function PortfolioSection({ projects, certificates }: PortfolioSe
                                         </div>
                                     )}
 
-                                    {selectedProject.packages && selectedProject.packages.length > 0 && (
+                                    {modalProject.packages && modalProject.packages.length > 0 && (
                                         <div className="pt-4 border-t border-white/8">
                                             <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-3 flex items-center gap-2">
                                                 <i className="fas fa-cube text-brand-light text-xs" aria-hidden="true" />
                                                 Packages &amp; Tools
                                             </h3>
                                             <div className="flex flex-wrap gap-2">
-                                                {selectedProject.packages.map((p, idx) => (
+                                                {modalProject.packages.map((p, idx) => (
                                                     <span
                                                         key={idx}
                                                         className="px-3 py-1 rounded-lg bg-white/4 border border-white/10 text-text-secondary text-xs font-mono"
@@ -478,7 +500,7 @@ export default function PortfolioSection({ projects, certificates }: PortfolioSe
                                         </div>
                                     )}
 
-                                    {selectedProject.screenshots && selectedProject.screenshots.length > 0 && (
+                                    {modalProject.screenshots && modalProject.screenshots.length > 0 && (
                                         <div className="pt-4 border-t border-white/8">
                                             <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-3.5 flex items-center gap-2">
                                                 <i
@@ -491,7 +513,7 @@ export default function PortfolioSection({ projects, certificates }: PortfolioSe
                                                 </span>
                                             </h3>
                                             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                                                {selectedProject.screenshots.map((shot, idx) => {
+                                                {modalProject.screenshots.map((shot, idx) => {
                                                     const raw =
                                                         typeof shot === 'string'
                                                             ? shot
@@ -574,12 +596,13 @@ export default function PortfolioSection({ projects, certificates }: PortfolioSe
                 )}
 
             {/* Global Full-Screen Image Preview Lightbox */}
-            {typeof document !== 'undefined' &&
+            {previewMounted &&
+                typeof document !== 'undefined' &&
                 createPortal(
                     <div
                         id="image-preview-modal"
                         onClick={(e) => {
-                            if (e.target === e.currentTarget) setPreviewVisible(false);
+                            if (e.target === e.currentTarget) closeImagePreview();
                         }}
                         className={`fixed inset-0 z-99999 bg-black/95 flex items-center justify-center p-4 transition-opacity duration-200 will-change-[opacity] ${
                             previewVisible ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
@@ -591,7 +614,7 @@ export default function PortfolioSection({ projects, certificates }: PortfolioSe
                         <button
                             id="close-preview-modal"
                             type="button"
-                            onClick={() => setPreviewVisible(false)}
+                            onClick={closeImagePreview}
                             className="absolute top-4 right-4 bg-white/8 text-white rounded-xl flex items-center justify-center transition-colors duration-150 z-10 border border-white/15 shadow-lg cursor-pointer size-11 hover:bg-red-500 hover:border-red-500"
                             aria-label="Close image preview"
                         >

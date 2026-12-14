@@ -16,6 +16,13 @@ export default function SkillFormDialog({ open, onClose, category, initialSkill,
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState('');
     const objectUrlRef = useRef('');
+    const initialSnapshotRef = useRef({
+        name: '',
+        image: '',
+        percentage: 90,
+        color: '#2196F3',
+        level: '',
+    });
 
     useEffect(() => {
         if (!open) return;
@@ -35,23 +42,35 @@ export default function SkillFormDialog({ open, onClose, category, initialSkill,
 
         const skill = isEdit && initialSkill ? initialSkill : defaults;
 
+        const initPct = skill.percentage ?? (category === 'tech' ? 0 : 90);
+        const initColor = skill.color || (category === 'lang' ? '#9C27B0' : '#2196F3');
+
         setName(skill.name || '');
         setImage(skill.image || '');
         setPreviewUrl('');
         setIsPendingImage(false);
-        setPercentage(skill.percentage ?? (category === 'tech' ? 0 : 90));
-        setColor(skill.color || (category === 'lang' ? '#9C27B0' : '#2196F3'));
+        setPercentage(initPct);
+        setColor(initColor);
         setLevel(skill.level || '');
+        initialSnapshotRef.current = {
+            name: (skill.name || '').trim(),
+            image: (skill.image || '').trim(),
+            percentage: Number(initPct) || 0,
+            color: String(initColor).toLowerCase(),
+            level: (skill.level || '').trim(),
+        };
         setError('');
         setSubmitting(false);
+    }, [open, category, initialSkill, isEdit]);
 
+    useEffect(() => {
         return () => {
             if (objectUrlRef.current) {
                 URL.revokeObjectURL(objectUrlRef.current);
                 objectUrlRef.current = '';
             }
         };
-    }, [open, category, initialSkill, isEdit]);
+    }, []);
 
     const handlePickImage = async () => {
         const file = await UploadService.openFilePicker('skill_image', 'image/*');
@@ -66,8 +85,32 @@ export default function SkillFormDialog({ open, onClose, category, initialSkill,
         }
     };
 
+    const parsedPct = Number(percentage);
+    const isPctValid =
+        String(percentage).trim() !== '' &&
+        !Number.isNaN(parsedPct) &&
+        parsedPct >= 0 &&
+        parsedPct <= 100;
+
+    const isFormValid =
+        name.trim().length > 0 &&
+        (category !== 'tech' || image.trim().length > 0) &&
+        (category === 'tech' || isPctValid) &&
+        (category !== 'lang' || level.trim().length > 0);
+
+    const snap = initialSnapshotRef.current;
+    const hasChanges =
+        name.trim() !== snap.name ||
+        (category === 'tech' && (isPendingImage || image.trim() !== snap.image)) ||
+        ((category === 'soft' || category === 'lang') &&
+            (parsedPct !== snap.percentage || color.toLowerCase() !== snap.color)) ||
+        (category === 'lang' && level.trim() !== snap.level);
+
+    const canSave = !submitting && isFormValid && (!isEdit || hasChanges);
+
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (!canSave) return;
         setError('');
         setSubmitting(true);
 
@@ -127,8 +170,8 @@ export default function SkillFormDialog({ open, onClose, category, initialSkill,
                     <button
                         type="submit"
                         form="skill-dialog-form"
-                        disabled={submitting}
-                        className="w-full min-h-11 px-6 py-2.5 rounded-xl bg-linear-to-r from-brand-light to-brand-dark text-white text-sm font-medium shadow-[0_6px_20px_-4px_rgba(33,150,243,0.45)] transition-all duration-150 flex items-center justify-center gap-2 sm:w-auto sm:min-h-10 hover:brightness-110 disabled:opacity-60"
+                        disabled={!canSave}
+                        className="w-full min-h-11 px-6 py-2.5 rounded-xl bg-linear-to-r from-brand-light to-brand-dark text-white text-sm font-medium shadow-[0_6px_20px_-4px_rgba(33,150,243,0.45)] transition-all duration-150 flex items-center justify-center gap-2 sm:w-auto sm:min-h-10 enabled:hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         {submitting ? (
                             <>

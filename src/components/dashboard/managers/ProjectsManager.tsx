@@ -205,7 +205,7 @@ export default function ProjectsManager() {
 
             <ProjectFormDialog
                 open={modalState.open}
-                onClose={() => setModalState({ open: false, index: -1 })}
+                onClose={() => setModalState((prev) => ({ ...prev, open: false }))}
                 isEdit={modalState.index >= 0}
                 initialProject={modalState.index >= 0 ? projects[modalState.index] : null}
                 onSave={handleSaveProject}

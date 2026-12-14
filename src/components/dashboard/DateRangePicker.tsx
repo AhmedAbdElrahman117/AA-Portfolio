@@ -72,7 +72,7 @@ export default function DateRangePicker({
             setVisible(false);
             closeTimer = window.setTimeout(() => {
                 setMounted(false);
-            }, 220);
+            }, 250);
         }
 
         return () => {
@@ -528,7 +528,7 @@ export default function DateRangePicker({
                     className={`calendar-popover-surface absolute right-0 top-[calc(100%+10px)] z-50 rounded-2xl bg-[#0e1015] border border-white/12 shadow-[0_24px_70px_-12px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.06)] overflow-hidden origin-top-right transform-gpu will-change-[transform,opacity] transition-[transform,opacity] ${
                         visible
                             ? 'duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] opacity-100 translate-y-0 scale-100'
-                            : 'duration-200 ease-[cubic-bezier(0.4,0,1,1)] opacity-0 -translate-y-2 scale-95 pointer-events-none'
+                            : 'duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] opacity-0 -translate-y-2 scale-95 pointer-events-none'
                     }`}
                 >
                     {pickerContent}
@@ -541,22 +541,25 @@ export default function DateRangePicker({
                 typeof document !== 'undefined' &&
                 createPortal(
                     <div
-                        className={`fixed inset-0 z-100 flex items-end justify-center transition-opacity duration-220 ease-out will-change-[opacity] ${
-                            visible ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                        className={`fixed inset-0 z-100 flex items-end justify-center ${
+                            visible ? 'pointer-events-auto' : 'pointer-events-none'
                         }`}
                     >
                         <div
-                            className="fixed inset-0 bg-black/80"
+                            className={`fixed inset-0 bg-black/75 will-change-[opacity] transition-opacity ${
+                                visible ? 'duration-250 ease-out opacity-100' : 'duration-200 ease-out opacity-0'
+                            }`}
                             aria-hidden="true"
                         />
                         <div
                             role="dialog"
                             aria-modal="true"
                             aria-label="Filter visits by date range"
-                            className={`calendar-popover-surface relative z-10 w-full max-h-[92dvh] flex flex-col bg-[#0e1015] border-t border-x border-white/12 rounded-t-[26px] shadow-[0_-20px_60px_rgba(0,0,0,0.9)] overflow-hidden transform-gpu will-change-[transform,opacity] transition-[transform,opacity] ${
+                            style={{ contain: 'layout style paint', backfaceVisibility: 'hidden' }}
+                            className={`calendar-popover-surface relative z-10 w-full max-h-[92dvh] flex flex-col bg-[#0e1015] border-t border-x border-white/12 rounded-t-[26px] shadow-[0_-16px_48px_rgba(0,0,0,0.85)] overflow-hidden transform-gpu will-change-[transform,opacity] transition-[transform,opacity] ${
                                 visible
-                                    ? 'duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] translate-y-0 opacity-100'
-                                    : 'duration-200 ease-[cubic-bezier(0.4,0,1,1)] translate-y-14 opacity-0'
+                                    ? 'duration-260 ease-[cubic-bezier(0.16,1,0.3,1)] translate-y-0 opacity-100'
+                                    : 'duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] translate-y-10 opacity-0 pointer-events-none'
                             }`}
                         >
                             {pickerContent}

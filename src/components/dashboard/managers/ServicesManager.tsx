@@ -173,7 +173,7 @@ export default function ServicesManager() {
 
             <ServiceFormDialog
                 open={modalState.open}
-                onClose={() => setModalState({ open: false, index: -1 })}
+                onClose={() => setModalState((prev) => ({ ...prev, open: false }))}
                 isEdit={modalState.index >= 0}
                 initialService={modalState.index >= 0 ? services[modalState.index] : null}
                 onSave={handleSaveService}

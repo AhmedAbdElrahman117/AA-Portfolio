@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import Script from 'next/script';
 import { Poppins } from 'next/font/google';
 import './globals.css';
 
@@ -47,7 +48,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     return (
         <html lang="en" className={poppins.variable} suppressHydrationWarning>
             <head>
-                <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
                 <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="anonymous" />
                 <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com" />
                 <link
@@ -59,6 +59,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 />
             </head>
             <body className="bg-primary text-text-primary antialiased overflow-x-hidden min-h-screen m-0">
+                <Script id="aa-theme-init" strategy="beforeInteractive">
+                    {themeInitScript}
+                </Script>
                 {children}
             </body>
         </html>

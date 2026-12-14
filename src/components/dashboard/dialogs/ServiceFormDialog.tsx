@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import BaseDialog from './BaseDialog';
 import { FieldLabel, TextInput, TextArea, ValidationBanner } from './FormFields';
 
@@ -10,6 +10,7 @@ export default function ServiceFormDialog({ open, onClose, initialService, isEdi
     const [description, setDescription] = useState('');
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState('');
+    const initialSnapshotRef = useRef({ title: '', icon: 'fas fa-star', description: '' });
 
     useEffect(() => {
         if (!open) return;
@@ -17,12 +18,31 @@ export default function ServiceFormDialog({ open, onClose, initialService, isEdi
         setTitle(svc.title || '');
         setIcon(svc.icon || 'fas fa-star');
         setDescription(svc.description || '');
+        initialSnapshotRef.current = {
+            title: (svc.title || '').trim(),
+            icon: (svc.icon || 'fas fa-star').trim(),
+            description: (svc.description || '').trim(),
+        };
         setError('');
         setSubmitting(false);
     }, [open, initialService, isEdit]);
 
+    const isFormValid =
+        title.trim().length > 0 &&
+        icon.trim().length > 0 &&
+        description.trim().length > 0;
+
+    const snap = initialSnapshotRef.current;
+    const hasChanges =
+        title.trim() !== snap.title ||
+        icon.trim() !== snap.icon ||
+        description.trim() !== snap.description;
+
+    const canSave = !submitting && isFormValid && (!isEdit || hasChanges);
+
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (!canSave) return;
         setError('');
         setSubmitting(true);
         try {
@@ -57,8 +77,8 @@ export default function ServiceFormDialog({ open, onClose, initialService, isEdi
                     <button
                         type="submit"
                         form="service-dialog-form"
-                        disabled={submitting}
-                        className="w-full min-h-11 px-6 py-2.5 rounded-xl bg-linear-to-r from-brand-light to-brand-dark text-white text-sm font-medium shadow-[0_6px_20px_-4px_rgba(33,150,243,0.45)] transition-all duration-150 flex items-center justify-center gap-2 sm:w-auto sm:min-h-10 hover:brightness-110 disabled:opacity-60"
+                        disabled={!canSave}
+                        className="w-full min-h-11 px-6 py-2.5 rounded-xl bg-linear-to-r from-brand-light to-brand-dark text-white text-sm font-medium shadow-[0_6px_20px_-4px_rgba(33,150,243,0.45)] transition-all duration-150 flex items-center justify-center gap-2 sm:w-auto sm:min-h-10 enabled:hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         {submitting ? (
                             <>
