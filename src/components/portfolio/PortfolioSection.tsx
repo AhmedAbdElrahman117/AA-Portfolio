@@ -21,13 +21,12 @@ export default function PortfolioSection({ projects, certificates }: PortfolioSe
     const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
     const [displayProject, setDisplayProject] = useState<ProjectItem | null>(null);
     const [modalMounted, setModalMounted] = useState(false);
-    const [modalVisible, setModalVisible] = useState(false);
     const [heroSrc, setHeroSrc] = useState('');
 
     // Full-screen Image Preview Lightbox state (mounted only on client interaction -> zero hydration mismatch)
     const [previewSrc, setPreviewSrc] = useState('');
+    const [previewOpen, setPreviewOpen] = useState(false);
     const [previewMounted, setPreviewMounted] = useState(false);
-    const [previewVisible, setPreviewVisible] = useState(false);
 
     useEffect(() => {
         const el = sectionRef.current;
@@ -50,10 +49,8 @@ export default function PortfolioSection({ projects, certificates }: PortfolioSe
         return () => observer.disconnect();
     }, []);
 
-    // Modal open/close animation + hi-res Cloudinary upgrade
+    // Modal mount lifecycle + hi-res Cloudinary upgrade
     useEffect(() => {
-        let raf1 = 0;
-        let raf2 = 0;
         let closeTimer = 0;
         let cancelled = false;
 
@@ -66,12 +63,6 @@ export default function PortfolioSection({ projects, certificates }: PortfolioSe
             setHeroSrc(thumb);
             setModalMounted(true);
 
-            raf1 = requestAnimationFrame(() => {
-                raf2 = requestAnimationFrame(() => {
-                    setModalVisible(true);
-                });
-            });
-
             if (hiResUrl && hiResUrl !== thumb) {
                 const img = new Image();
                 img.src = hiResUrl;
@@ -81,65 +72,60 @@ export default function PortfolioSection({ projects, certificates }: PortfolioSe
                     })
                     .catch(() => {});
             }
-        } else {
-            setModalVisible(false);
+        } else if (modalMounted) {
             closeTimer = window.setTimeout(() => {
                 setModalMounted(false);
                 setDisplayProject(null);
-            }, 250);
+            }, 210);
         }
 
         return () => {
             cancelled = true;
-            if (raf1) cancelAnimationFrame(raf1);
-            if (raf2) cancelAnimationFrame(raf2);
             if (closeTimer) clearTimeout(closeTimer);
         };
-    }, [selectedProject]);
+    }, [selectedProject, modalMounted]);
 
     // Lock scroll while modal or lightbox is mounted (prevents scrollbar reflow stutter during close)
     useEffect(() => {
         const locked = Boolean(modalMounted || previewMounted);
-        document.body.style.overflow = locked ? 'hidden' : '';
-        document.documentElement.style.overflow = locked ? 'hidden' : '';
+        if (!locked) return;
+        document.body.style.overflow = 'hidden';
+        document.documentElement.style.overflow = 'hidden';
+        return () => {
+            document.body.style.overflow = '';
+            document.documentElement.style.overflow = '';
+        };
+    }, [modalMounted, previewMounted]);
 
+    // Escape key handling for active modal or lightbox
+    useEffect(() => {
+        if (!selectedProject && !previewOpen) return;
         const onKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
-                if (previewVisible) {
+                if (previewOpen) {
                     closeImagePreview();
                 } else if (selectedProject) {
                     setSelectedProject(null);
                 }
             }
         };
-
-        if (selectedProject || previewVisible) {
-            document.addEventListener('keydown', onKeyDown);
-        }
-        return () => {
-            document.removeEventListener('keydown', onKeyDown);
-            document.body.style.overflow = '';
-            document.documentElement.style.overflow = '';
-        };
-    }, [modalMounted, previewMounted, selectedProject, previewVisible]);
+        document.addEventListener('keydown', onKeyDown);
+        return () => document.removeEventListener('keydown', onKeyDown);
+    }, [selectedProject, previewOpen]);
 
     const openImagePreview = (src: string) => {
         const safe = sanitizeSafeUrl(src);
         if (!safe) return;
         setPreviewSrc(safe);
         setPreviewMounted(true);
-        requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-                setPreviewVisible(true);
-            });
-        });
+        setPreviewOpen(true);
     };
 
     const closeImagePreview = () => {
-        setPreviewVisible(false);
+        setPreviewOpen(false);
         window.setTimeout(() => {
             setPreviewMounted(false);
-        }, 210);
+        }, 200);
     };
 
     const modalProject = displayProject;
@@ -369,26 +355,30 @@ export default function PortfolioSection({ projects, certificates }: PortfolioSe
                     <div
                         id="project-modal"
                         className={`fixed inset-0 z-1100 flex items-end justify-center sm:items-center sm:p-6 md:p-8 ${
-                            modalVisible ? 'pointer-events-auto' : 'pointer-events-none'
+                            selectedProject ? 'pointer-events-auto' : 'pointer-events-none'
                         }`}
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="project-modal-title"
                     >
                         <div
-                            className={`fixed inset-0 bg-black/75 will-change-[opacity] transition-opacity ${
-                                modalVisible ? 'duration-250 ease-out opacity-100' : 'duration-200 ease-out opacity-0'
+                            className={`fixed inset-0 bg-black/75 will-change-[opacity] ${
+                                selectedProject ? 'dialog-backdrop-in' : 'dialog-backdrop-out'
                             }`}
                             aria-hidden="true"
                         />
 
                         <div
                             id="modal-content"
+                            onAnimationEnd={(e) => {
+                                if (!selectedProject && e.target === e.currentTarget) {
+                                    setModalMounted(false);
+                                    setDisplayProject(null);
+                                }
+                            }}
                             style={{ contain: 'layout style paint', backfaceVisibility: 'hidden' }}
-                            className={`relative z-10 w-full max-h-[92dvh] flex flex-col bg-[#0e1015] border border-white/12 rounded-t-[26px] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.85),0_0_0_1px_rgba(255,255,255,0.06)] overflow-hidden transform-gpu will-change-[transform,opacity] transition-[transform,opacity] sm:max-w-205 sm:max-h-[88dvh] sm:rounded-2xl ${
-                                modalVisible
-                                    ? 'duration-260 ease-[cubic-bezier(0.16,1,0.3,1)] translate-y-0 opacity-100 sm:scale-100'
-                                    : 'duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] translate-y-10 opacity-0 sm:translate-y-3 sm:scale-[0.96] pointer-events-none'
+                            className={`relative z-10 w-full max-h-[92dvh] flex flex-col bg-[#0e1015] border border-white/12 rounded-t-[26px] shadow-[0_18px_42px_-12px_rgba(0,0,0,0.75),0_0_0_1px_rgba(255,255,255,0.06)] overflow-hidden will-change-[transform,opacity] sm:max-w-205 sm:max-h-[88dvh] sm:rounded-2xl ${
+                                selectedProject ? 'dialog-surface-in' : 'dialog-surface-out pointer-events-none'
                             }`}
                         >
                             <div className="h-0.5 w-full bg-linear-to-r from-brand-light via-brand-dark to-brand-accent opacity-90 shrink-0" />
@@ -604,8 +594,11 @@ export default function PortfolioSection({ projects, certificates }: PortfolioSe
                         onClick={(e) => {
                             if (e.target === e.currentTarget) closeImagePreview();
                         }}
-                        className={`fixed inset-0 z-99999 bg-black/95 flex items-center justify-center p-4 transition-opacity duration-200 will-change-[opacity] ${
-                            previewVisible ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
+                        onAnimationEnd={(e) => {
+                            if (!previewOpen && e.target === e.currentTarget) setPreviewMounted(false);
+                        }}
+                        className={`fixed inset-0 z-99999 bg-black/95 flex items-center justify-center p-4 will-change-[opacity] ${
+                            previewOpen ? 'dialog-backdrop-in' : 'dialog-backdrop-out pointer-events-none'
                         }`}
                         role="dialog"
                         aria-modal="true"

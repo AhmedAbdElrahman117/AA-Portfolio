@@ -4,12 +4,14 @@ import { useState, useEffect } from 'react';
 import { getTheme, toggleTheme, applyTheme, THEME_STORAGE_KEY } from '../../lib/theme';
 
 export default function ThemeToggle({ className = '' }) {
-    const [theme, setTheme] = useState(() => getTheme());
+    // Match SSR ('dark') on initial render, then sync with active client theme post-hydration
+    const [theme, setTheme] = useState<'dark' | 'light'>('dark');
 
     useEffect(() => {
+        setTheme(getTheme() === 'light' ? 'light' : 'dark');
         const handleThemeEvent = (e) => {
             if (e.detail?.theme) setTheme(e.detail.theme);
-            else setTheme(getTheme());
+            else setTheme(getTheme() === 'light' ? 'light' : 'dark');
         };
         const handleStorage = (e) => {
             if (e.key === THEME_STORAGE_KEY && (e.newValue === 'light' || e.newValue === 'dark')) {

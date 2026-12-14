@@ -49,7 +49,6 @@ export default function DateRangePicker({
 }) {
     const [open, setOpen] = useState(false);
     const [mounted, setMounted] = useState(false);
-    const [visible, setVisible] = useState(false);
     const [draftStart, setDraftStart] = useState(startDate);
     const [draftEnd, setDraftEnd] = useState(endDate);
     const [hoverDate, setHoverDate] = useState(null);
@@ -57,30 +56,14 @@ export default function DateRangePicker({
     const [isMobile, setIsMobile] = useState(false);
 
     useEffect(() => {
-        let raf1 = 0;
-        let raf2 = 0;
-        let closeTimer = 0;
-
         if (open) {
             setMounted(true);
-            raf1 = requestAnimationFrame(() => {
-                raf2 = requestAnimationFrame(() => {
-                    setVisible(true);
-                });
-            });
-        } else {
-            setVisible(false);
-            closeTimer = window.setTimeout(() => {
-                setMounted(false);
-            }, 250);
+            return;
         }
-
-        return () => {
-            if (raf1) cancelAnimationFrame(raf1);
-            if (raf2) cancelAnimationFrame(raf2);
-            if (closeTimer) clearTimeout(closeTimer);
-        };
-    }, [open]);
+        if (!mounted) return;
+        const closeTimer = window.setTimeout(() => setMounted(false), 200);
+        return () => clearTimeout(closeTimer);
+    }, [open, mounted]);
     const [validationMsg, setValidationMsg] = useState('');
 
     const containerRef = useRef(null);
@@ -525,10 +508,12 @@ export default function DateRangePicker({
                 <div
                     role="dialog"
                     aria-label="Filter visits by date range"
-                    className={`calendar-popover-surface absolute right-0 top-[calc(100%+10px)] z-50 rounded-2xl bg-[#0e1015] border border-white/12 shadow-[0_24px_70px_-12px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.06)] overflow-hidden origin-top-right transform-gpu will-change-[transform,opacity] transition-[transform,opacity] ${
-                        visible
-                            ? 'duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] opacity-100 translate-y-0 scale-100'
-                            : 'duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] opacity-0 -translate-y-2 scale-95 pointer-events-none'
+                    onAnimationEnd={(e) => {
+                        if (!open && e.target === e.currentTarget) setMounted(false);
+                    }}
+                    style={{ contain: 'layout style paint', backfaceVisibility: 'hidden' }}
+                    className={`calendar-popover-surface absolute right-0 top-[calc(100%+10px)] z-50 rounded-2xl bg-[#0e1015] border border-white/12 shadow-[0_18px_48px_-12px_rgba(0,0,0,0.8),0_0_0_1px_rgba(255,255,255,0.06)] overflow-hidden origin-top-right will-change-[transform,opacity] ${
+                        open ? 'popover-surface-in' : 'popover-surface-out pointer-events-none'
                     }`}
                 >
                     {pickerContent}
@@ -542,12 +527,12 @@ export default function DateRangePicker({
                 createPortal(
                     <div
                         className={`fixed inset-0 z-100 flex items-end justify-center ${
-                            visible ? 'pointer-events-auto' : 'pointer-events-none'
+                            open ? 'pointer-events-auto' : 'pointer-events-none'
                         }`}
                     >
                         <div
-                            className={`fixed inset-0 bg-black/75 will-change-[opacity] transition-opacity ${
-                                visible ? 'duration-250 ease-out opacity-100' : 'duration-200 ease-out opacity-0'
+                            className={`fixed inset-0 bg-black/75 will-change-[opacity] ${
+                                open ? 'dialog-backdrop-in' : 'dialog-backdrop-out'
                             }`}
                             aria-hidden="true"
                         />
@@ -555,11 +540,12 @@ export default function DateRangePicker({
                             role="dialog"
                             aria-modal="true"
                             aria-label="Filter visits by date range"
+                            onAnimationEnd={(e) => {
+                                if (!open && e.target === e.currentTarget) setMounted(false);
+                            }}
                             style={{ contain: 'layout style paint', backfaceVisibility: 'hidden' }}
-                            className={`calendar-popover-surface relative z-10 w-full max-h-[92dvh] flex flex-col bg-[#0e1015] border-t border-x border-white/12 rounded-t-[26px] shadow-[0_-16px_48px_rgba(0,0,0,0.85)] overflow-hidden transform-gpu will-change-[transform,opacity] transition-[transform,opacity] ${
-                                visible
-                                    ? 'duration-260 ease-[cubic-bezier(0.16,1,0.3,1)] translate-y-0 opacity-100'
-                                    : 'duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] translate-y-10 opacity-0 pointer-events-none'
+                            className={`calendar-popover-surface relative z-10 w-full max-h-[92dvh] flex flex-col bg-[#0e1015] border-t border-x border-white/12 rounded-t-[26px] shadow-[0_-16px_42px_rgba(0,0,0,0.75)] overflow-hidden will-change-[transform,opacity] ${
+                                open ? 'dialog-surface-in' : 'dialog-surface-out pointer-events-none'
                             }`}
                         >
                             {pickerContent}

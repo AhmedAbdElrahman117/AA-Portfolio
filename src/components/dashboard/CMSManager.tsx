@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { initSupabase } from '@/lib/supabase/client';
 import { useDialog } from './dialogs/DialogContext';
@@ -17,13 +17,17 @@ import ContactManager from './managers/ContactManager';
 export default function CMSManager({ user }) {
     const [activeTab, setActiveTab] = useState('analytics');
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-    const [isSidebarPinned, setIsSidebarPinned] = useState(() => {
+    const [isSidebarPinned, setIsSidebarPinned] = useState(false);
+
+    useEffect(() => {
         try {
-            return localStorage.getItem('aa-sidebar-pinned') === 'true';
+            if (localStorage.getItem('aa-sidebar-pinned') === 'true') {
+                setIsSidebarPinned(true);
+            }
         } catch {
-            return false;
+            // Ignore storage restrictions
         }
-    });
+    }, []);
     const { confirm } = useDialog();
     const router = useRouter();
     const portfolioUrl = '/';

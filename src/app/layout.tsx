@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import Script from 'next/script';
 import { Poppins } from 'next/font/google';
 import './globals.css';
 
@@ -57,11 +56,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                     crossOrigin="anonymous"
                     referrerPolicy="no-referrer"
                 />
+                <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
             </head>
-            <body className="bg-primary text-text-primary antialiased overflow-x-hidden min-h-screen m-0">
-                <Script id="aa-theme-init" strategy="beforeInteractive">
-                    {themeInitScript}
-                </Script>
+            <body className="bg-primary text-text-primary antialiased overflow-x-hidden min-h-screen m-0" suppressHydrationWarning>
                 {children}
             </body>
         </html>
