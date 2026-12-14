@@ -194,10 +194,10 @@ export default function SkillsManager() {
                 tabs={SKILLS_TABS}
                 activeTab={activeTab}
                 onChange={setActiveTab}
-                className="mb-7 flex-wrap sm:flex-nowrap"
+                className="mb-8 flex-wrap sm:flex-nowrap"
             />
 
-            <div className="overflow-x-hidden">
+            <div className="overflow-x-clip pt-2 pb-4 -mx-2 px-2">
                 <div key={activeTab} className={tabAnimationClass}>
                 <DraggableList
                 items={currentList}

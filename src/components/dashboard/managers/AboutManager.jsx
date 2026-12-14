@@ -11,7 +11,7 @@ const ABOUT_TABS = [
 ];
 
 export default function AboutManager() {
-    const { alert, notify, showLoading, hideLoading } = useDialog();
+    const { confirm, alert, notify, showLoading, hideLoading } = useDialog();
     const [profile, setProfile] = useState({ profileImage: '', fullName: '', paragraphs: [] });
     const [initialProfile, setInitialProfile] = useState({ profileImage: '', fullName: '', paragraphs: [] });
     const [hasPendingImage, setHasPendingImage] = useState(false);
@@ -157,7 +157,16 @@ export default function AboutManager() {
         setProfile({ ...profile, paragraphs: [...profile.paragraphs, ''] });
     };
 
-    const removeParagraph = (index) => {
+    const removeParagraph = async (index) => {
+        const confirmed = await confirm({
+            title: 'Delete Paragraph?',
+            description: 'Are you sure you want to remove this paragraph?',
+            confirmLabel: 'Delete',
+            cancelLabel: 'Cancel',
+            variant: 'danger',
+        });
+        if (!confirmed) return;
+
         const updated = [...profile.paragraphs];
         updated.splice(index, 1);
         setProfile({ ...profile, paragraphs: updated });

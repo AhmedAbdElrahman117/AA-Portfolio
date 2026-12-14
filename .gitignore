@@ -1,5 +1,7 @@
 # build output
 dist/
+dashboard-next/.next/
+dashboard-next/out/
 # generated types
 .astro/
 

@@ -11,7 +11,7 @@ const HOME_TABS = [
 ];
 
 export default function HomeManager() {
-    const { alert, notify, showLoading, hideLoading } = useDialog();
+    const { confirm, alert, notify, showLoading, hideLoading } = useDialog();
     const [activeTab, setActiveTab] = useState('typewriter');
     const tabAnimationClass = useTabTransition(HOME_TABS, activeTab);
     const [loading, setLoading] = useState(true);
@@ -170,7 +170,16 @@ export default function HomeManager() {
 
     const addTypewriter = () => setTypewriterTexts([...typewriterTexts, '']);
 
-    const removeTypewriter = (index) => {
+    const removeTypewriter = async (index) => {
+        const confirmed = await confirm({
+            title: 'Delete Typewriter Text?',
+            description: 'Are you sure you want to remove this typewriter text?',
+            confirmLabel: 'Delete',
+            cancelLabel: 'Cancel',
+            variant: 'danger',
+        });
+        if (!confirmed) return;
+
         const updated = [...typewriterTexts];
         updated.splice(index, 1);
         setTypewriterTexts(updated);
