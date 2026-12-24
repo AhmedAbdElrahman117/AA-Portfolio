@@ -28,6 +28,18 @@ export default function CMSManager({ user }) {
             // Ignore storage restrictions
         }
     }, []);
+
+    // Allow Escape key to smoothly close the mobile sidebar drawer
+    useEffect(() => {
+        if (!isSidebarOpen) return;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                setIsSidebarOpen(false);
+            }
+        };
+        document.addEventListener('keydown', onKeyDown);
+        return () => document.removeEventListener('keydown', onKeyDown);
+    }, [isSidebarOpen]);
     const { confirm } = useDialog();
     const router = useRouter();
     const portfolioUrl = '/';
@@ -79,22 +91,25 @@ export default function CMSManager({ user }) {
 
     return (
         <div className="dashboard-root h-dvh w-full bg-primary text-text-primary flex overflow-hidden font-sans relative">
-            {/* Mobile Sidebar Overlay */}
-            {isSidebarOpen && (
-                <div
-                    className="fixed inset-0 bg-black/50 z-40 md:hidden animate-fadeIn"
-                    onClick={() => setIsSidebarOpen(false)}
-                ></div>
-            )}
+            {/* Mobile Sidebar Overlay (smooth fade on open & close) */}
+            <div
+                aria-hidden="true"
+                onClick={() => setIsSidebarOpen(false)}
+                className={`fixed inset-0 bg-black/60 z-40 md:hidden will-change-[opacity] transition-opacity ${
+                    isSidebarOpen
+                        ? 'duration-280 ease-out opacity-100 pointer-events-auto'
+                        : 'duration-220 ease-in opacity-0 pointer-events-none'
+                }`}
+            />
 
-            {/* Full-Height Sidebar — Shrinks to 76px icon rail (expands on hover) or pins open at 260px */}
+            {/* Full-Height Sidebar — Mobile slides smoothly via GPU translate3d; Desktop shrinks to 76px icon rail or pins open at 260px */}
             <aside
                 style={{ contain: 'layout style' }}
-                className={`dashboard-sidebar group/sidebar fixed inset-y-0 left-0 h-dvh w-65 bg-[#0a0a0a] border-r border-white/10 flex flex-col z-50 overflow-hidden will-change-[width] transition-[width,transform,box-shadow] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`dashboard-sidebar group/sidebar fixed inset-y-0 left-0 h-dvh w-65 bg-[#0a0a0a] border-r border-white/10 flex flex-col z-50 overflow-hidden md:will-change-[width] md:transition-[width,box-shadow] md:duration-250 md:ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isSidebarPinned
                         ? 'md:w-65'
                         : 'md:w-19 md:hover:w-65 md:hover:shadow-[12px_0_40px_rgba(0,0,0,0.35)]'
-                } ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
+                } ${isSidebarOpen ? 'mobile-open pointer-events-auto' : 'pointer-events-none md:pointer-events-auto'}`}
             >
                 <div className="h-navbar shrink-0 flex items-center justify-between px-4 border-b border-white/10 overflow-hidden">
                     <div className="flex items-center gap-3 min-w-0">

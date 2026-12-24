@@ -311,6 +311,38 @@
   animation: popoverOut 150ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
+/* ---- Mobile Dashboard Sidebar Drawer Animation (60fps GPU-composited) ---- */
+@media (max-width: 767px) {
+  .dashboard-sidebar {
+    transform: translate3d(-100%, 0, 0);
+    opacity: 0.96;
+    box-shadow: none;
+    will-change: transform, opacity;
+    transition:
+      transform 240ms cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 200ms ease,
+      box-shadow 240ms ease;
+  }
+
+  .dashboard-sidebar.mobile-open {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+    box-shadow: 16px 0 48px rgba(0, 0, 0, 0.55);
+    transition:
+      transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 200ms ease,
+      box-shadow 300ms ease;
+  }
+
+  html[data-theme="light"] .dashboard-sidebar:not(.mobile-open) {
+    box-shadow: none;
+  }
+
+  html[data-theme="light"] .dashboard-sidebar.mobile-open {
+    box-shadow: 16px 0 48px rgba(15, 23, 42, 0.18);
+  }
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
